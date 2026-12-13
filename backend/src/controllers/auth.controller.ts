@@ -244,7 +244,6 @@ export class AuthController {
       });
       if (req.query.redirect === 'true') {
         // Keep the cross-origin popup's opener; global Helmet policy stays intact.
-        res.set({ 'Cross-Origin-Opener-Policy': 'unsafe-none', 'Cache-Control': 'no-store' });
         res.redirect(302, authorizationUrl);
         return;
       }
@@ -316,8 +315,6 @@ export class AuthController {
           .set({
             'Content-Security-Policy':
               "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-            'Cross-Origin-Opener-Policy': 'unsafe-none',
-            'Cache-Control': 'no-store',
             'Referrer-Policy': 'no-referrer',
           })
           .type('html')

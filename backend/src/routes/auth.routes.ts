@@ -67,6 +67,12 @@ router.post(
 );
 
 // Google OAuth (customer only)
+// Preserve the popup's opener through redirects and every callback outcome.
+// Keep Helmet's isolation policy on all other authentication routes.
+router.use(['/customer/google', '/customer/google/callback'], (_req, res, next) => {
+  res.set({ 'Cross-Origin-Opener-Policy': 'unsafe-none', 'Cache-Control': 'no-store' });
+  next();
+});
 router.get('/customer/google', authGeneralRateLimiter.middleware(), authController.googleStart);
 router.get(
   '/customer/google/callback',

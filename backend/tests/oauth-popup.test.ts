@@ -38,10 +38,21 @@ describe('First-party Google popup initiation and callback protections', () => {
     for (const [value, cookie] of [[state, ''], [state, 'nts_google_oauth=wrong'], [expired, 'nts_google_oauth=synthetic']]) {
       const callback = await request(app).get(`/api/v1/auth/customer/google/callback?code=synthetic&state=${encodeURIComponent(value)}`).set('Cookie', cookie);
       expect(callback.status).toBe(400);
+      expect(callback.headers['cross-origin-opener-policy']).toBe('unsafe-none');
+      expect(callback.headers['cache-control']).toBe('no-store');
       expect(callback.body.error.code).toBe('INVALID_OAUTH_STATE');
       expect(String(callback.headers['set-cookie'])).toContain('Expires=Thu, 01 Jan 1970');
       expect(String(callback.headers['set-cookie'])).toContain('Path=/api/v1/auth/customer/google');
     }
+  });
+  it('keeps the popup policy on validation and provider errors only within OAuth', async () => {
+    for (const path of ['/api/v1/auth/customer/google/callback', '/api/v1/auth/customer/google/callback?error=access_denied']) {
+      const response = await request(app).get(path);
+      expect(response.status).toBe(400);
+      expect(response.headers['cross-origin-opener-policy']).toBe('unsafe-none');
+      expect(response.headers['cache-control']).toBe('no-store');
+    }
+    expect((await request(app).get('/api/v1/auth/customer/me')).headers['cross-origin-opener-policy']).toBe('same-origin');
   });
   it('bridges completion only to the configured frontend, without token redirects or global COOP changes', async () => {
     jest.spyOn(AuthService.prototype, 'loginWithGoogle').mockResolvedValue({ customer: { id: 'synthetic' }, tokens: { accessToken: 'synthetic-access', refreshToken: 'synthetic-refresh' }, isNewCustomer: false } as never);
