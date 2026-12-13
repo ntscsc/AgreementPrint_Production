@@ -14,6 +14,8 @@ import { AdminGate, AdminDashboard, AdminOrder } from "./admin/Pages.jsx";
 import { Authentication, GoogleCallback } from "./auth/Pages.jsx";
 import { RoleGate } from "./auth/Gates.jsx";
 import LandingPage from "./App.jsx";
+import { trackVisit } from "./shared/visitor.js";
+import { usePageFocus } from "./shared/usePageFocus.js";
 import { Dashboard, RentalForm } from "./customer/Pages.jsx";
 
 export function navigate(to, replace = false) {
@@ -25,6 +27,14 @@ export default function Router() {
     window.location.pathname + window.location.search,
   );
   const path = location.split("?")[0];
+  usePageFocus(location);
+  useEffect(() => {
+    trackVisit(path);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") trackVisit(path);
+    }, 300000);
+    return () => window.clearInterval(timer);
+  }, [path]);
   useEffect(() => {
     const update = () => {
       setLocation(window.location.pathname + window.location.search);

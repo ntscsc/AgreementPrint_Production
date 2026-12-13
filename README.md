@@ -1,6 +1,10 @@
 # NetTimeSystems - Agreement Preparation & Delivery Platform
 
+> Current Cloudflare Pages / Render native Node / Supabase rollout: see the [cloud implementation report](docs/production-readiness/CLOUD_IMPLEMENTATION_REPORT.md). Production remains on hold pending renderer, storage and target-host acceptance.
+
 Online agreement preparation and physical document delivery platform.
+
+Responsive UI coverage, device-testing commands and remaining browser checks are documented in the [responsive UI verification report](docs/production-readiness/RESPONSIVE_UI_VERIFICATION_REPORT.md).
 
 ## Start the complete application (PowerShell)
 

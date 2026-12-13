@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { adminRequest } from "./api.js";
 import {
   Badge,
@@ -78,7 +78,7 @@ export function CustomizedRequests() {
         Refresh requests
       </button>
       <Remote state={remote}>
-        <div className="ops-table-scroll">
+        <div className="ops-table-scroll" role="region" aria-label="Customized agreement requests table. Use arrow keys to scroll." tabIndex={0}>
           <table>
             <thead>
               <tr>

@@ -852,6 +852,8 @@ export function DocumentView({ preview, zoom, fetchDocument = documentBlob }) {
   const [url, setUrl] = useState(""),
     [error, setError] = useState("");
   useEffect(() => {
+    setError("");
+    setUrl("");
     if (!preview?.sourceDocument || preview.pages) return;
     const c = new AbortController();
     let objectUrl;
@@ -874,7 +876,7 @@ export function DocumentView({ preview, zoom, fetchDocument = documentBlob }) {
     return <p role="status">Loading preview…</p>;
   if (preview.mode === "SOURCE_DOCUMENT" && !preview.pages)
     return (
-      <div className="flow-source">
+      <div className="flow-source" role="region" aria-label="Uploaded document. Use arrow keys to scroll." tabIndex={0}>
         <Notice error={error} />
         {url ? (
           preview.sourceDocument.mimeType.startsWith("image/") ? (
@@ -905,12 +907,16 @@ export function DocumentView({ preview, zoom, fetchDocument = documentBlob }) {
       <p role="alert">The agreement preview is unavailable. Please retry.</p>
     );
   return (
-    <div className="flow-document-scroll" aria-label="Agreement document pages">
+    <div className="flow-document-scroll" role="region" aria-label="Agreement document pages. Use arrow keys to scroll." tabIndex={0}>
       {preview.pages.map((page, index) => (
         <img
           key={index}
           src={page.image}
           alt={`Agreement page ${index + 1}`}
+          width={page.width}
+          height={page.height}
+          loading={index === 0 ? "eager" : "lazy"}
+          decoding="async"
           draggable={false}
           onContextMenu={(event) => event.preventDefault()}
           style={{
@@ -1336,7 +1342,7 @@ export function AgreementPreview({ type, agreementId }) {
                 </div>
                 {busy && (
                   <p className="flow-specimen-note" role="status">
-                    Updating agreement preview?
+                    Updating agreement preview…
                   </p>
                 )}
                 <DocumentView preview={preview} zoom={zoom} />

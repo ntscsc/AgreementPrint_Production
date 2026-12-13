@@ -28,7 +28,9 @@ morgan.token('url', (req) => (req as express.Request).originalUrl.split('?')[0])
 if (config.nodeEnv === 'development') {
   app.use(morgan('dev'));
 } else if (config.nodeEnv === 'production') {
-  app.use(morgan('combined'));
+  app.use(morgan('combined', {
+    skip: (req) => req.path === `/api/${config.apiVersion}/analytics/visit`,
+  }));
 }
 
 // Razorpay webhooks need the exact raw body for signature verification

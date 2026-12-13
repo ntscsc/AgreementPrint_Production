@@ -173,7 +173,7 @@ export default function MonthlyCommissions({ revision = 0, onSettled }) {
                 </div>
               ))}
             </div>
-            <div className="ops-table-scroll">
+            <div className="ops-table-scroll" role="region" aria-label="Broker commissions table. Use arrow keys to scroll." tabIndex={0}>
               <table className="monthly-table">
                 <thead>
                   <tr>
@@ -390,7 +390,7 @@ function MonthlyDetail({
                     </button>
                   )}
                   <h3>Individual Referred Orders</h3>
-                  <div className="ops-table-scroll">
+                  <div className="ops-table-scroll" role="region" aria-label="Broker commissions table. Use arrow keys to scroll." tabIndex={0}>
                     <table>
                       <thead>
                         <tr>

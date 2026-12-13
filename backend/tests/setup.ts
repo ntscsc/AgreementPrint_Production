@@ -15,6 +15,10 @@ const explicitFixtureDatabase = process.env.TEST_FIXTURE_DATABASE_URL;
 config({ path: path.join(__dirname, '../.env') });
 
 process.env.NODE_ENV = 'test';
+process.env.STORAGE_PROVIDER = 'local';
+delete process.env.SUPABASE_URL;
+delete process.env.SUPABASE_SECRET_KEY;
+delete process.env.SUPABASE_STORAGE_BUCKET;
 process.env.ALLOW_TEST_DB_RESET = 'false';
 if (explicitTestDatabase) {
   process.env.TEST_DATABASE_URL = assertTestDatabase(explicitTestDatabase);

@@ -9,6 +9,7 @@ import { adminSession, adminRequest, adminLogin } from "../admin/api.js";
 import { destination, move } from "./Gates.jsx";
 import { startGoogle, finishGoogleCallback } from "./google.js";
 import AppBrand from "../shared/AppBrand.jsx";
+import { useDialog } from "../shared/useDialog.js";
 import {
   CUSTOMER_SUPPORT_EMAIL,
   CUSTOMER_SUPPORT_HREF,
@@ -80,20 +81,18 @@ function Alert({ error, success }) {
   );
 }
 function Info({ title, onClose }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    ref.current.showModal();
-  }, []);
+  const { ref, titleId } = useDialog();
   return (
     <dialog
       ref={ref}
       className="auth-info"
+      aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
       }}
     >
-      <h2>{title}</h2>
+      <h2 id={titleId}>{title}</h2>
       <p>
         {title === "Password assistance"
           ? "Password reset is not available through this application. Contact your IT administrator for assistance."

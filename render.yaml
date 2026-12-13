@@ -1,0 +1,45 @@
+# Native Node service; no migrations, bucket provisioning or client writes during build.
+# Do not activate until the renderer acceptance gates in CLOUD_IMPLEMENTATION_REPORT pass.
+services:
+  - type: web
+    name: agreementprint-api
+    runtime: node
+    plan: free
+    buildCommand: cd backend && npm ci && npm run prisma:generate && npm run build && npm run renderer:install
+    startCommand: cd backend && npm run renderer:check && npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: STORAGE_PROVIDER
+        value: supabase
+      - key: SUPABASE_STORAGE_BUCKET
+        value: agreementprint-files
+      - key: TRUST_PROXY
+        value: "true"
+      - key: PLAYWRIGHT_BROWSERS_PATH
+        value: /opt/render/project/src/.cache/ms-playwright
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: OTP_PROVIDER
+        value: msg91
+      - key: MSG91_AUTH_KEY
+        sync: false
+      - key: MSG91_OTP_TEMPLATE_ID
+        sync: false

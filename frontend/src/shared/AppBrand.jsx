@@ -1,7 +1,7 @@
 import React from "react";
 import "./app-brand.css";
 
-export default function AppBrand({ className = "", subtitle, ...props }) {
+export default function AppBrand({ className = "", subtitle, title = "Agreement Print", ...props }) {
   return (
     <a {...props} className={`app-brand ${className}`}>
       <img
@@ -12,7 +12,7 @@ export default function AppBrand({ className = "", subtitle, ...props }) {
         height="166"
       />
       <span className="app-brand-copy">
-        <span className="app-brand-title">Agreement Print</span>
+        <span className="app-brand-title">{title}</span>
         {subtitle && <small className="app-brand-subtitle">{subtitle}</small>}
       </span>
     </a>

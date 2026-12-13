@@ -17,9 +17,9 @@ const services = [
     ["Aadhaar Card", "PAN Card", "Voter ID", "ID Cards — School & College"],
   ],
   ["Ration Card", ["New", "Address Change", "Name Addition", "Name Removal"]],
-  ["PAN Card", ["New", "Correction"]],
+  ["PAN Card", ["New & Correction Pan Card"]],
   ["Passport", ["New", "Renewal"]],
-  ["TNEB", ["New", "Name Transfer", "Tariff Change"]],
+  ["TNEB", ["New or additional Connections", "Name Transfer", "Tariff Change"]],
   ["Food Licence", ["New", "Renewal"]],
   ["Notary Services", ["Affidavits", "Indemnity Bond", "Attestation"]],
   [

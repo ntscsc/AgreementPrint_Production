@@ -48,8 +48,15 @@ const envSchema = z.object({
   RAZORPAY_ALLOW_LIVE: z.enum(['true', 'false']).default('false'),
 
   // File Upload
+  STORAGE_PROVIDER: z.enum(['local', 'supabase']).default('local'),
+  SUPABASE_URL: z.union([z.literal(''), z.string().url()]).optional(),
+  SUPABASE_SECRET_KEY: z.string().optional(),
+  SUPABASE_STORAGE_BUCKET: z.literal('agreementprint-files').default('agreementprint-files'),
   UPLOAD_DIR: z.string().default('uploads'),
-  MAX_FILE_SIZE: z.string().default('5242880'),
+  MAX_FILE_SIZE: z
+    .string()
+    .regex(/^[1-9]\d*$/)
+    .default('5242880'),
 
   // Rate limiting (requests per window per client IP)
   RATE_LIMIT_WINDOW_SECONDS: z.string().default('900'),
@@ -74,6 +81,14 @@ const parseEnv = () => {
 };
 
 const env = parseEnv();
+if (
+  env.STORAGE_PROVIDER === 'supabase' &&
+  (!env.SUPABASE_URL?.startsWith('https://') ||
+    !env.SUPABASE_SECRET_KEY ||
+    Number(env.MAX_FILE_SIZE) > 10485760)
+) {
+  throw new Error('Supabase storage requires HTTPS URL, server secret and MAX_FILE_SIZE <= 10 MB');
+}
 
 /**
  * Production safety checks. Fail fast on configuration that is unsafe in production.
@@ -81,6 +96,8 @@ const env = parseEnv();
 const assertProductionSafety = (): void => {
   if (env.NODE_ENV !== 'production') return;
   const problems: string[] = [];
+  if (env.STORAGE_PROVIDER !== 'supabase')
+    problems.push('Production requires persistent Supabase storage');
   const origins = env.ALLOWED_ORIGINS.split(',').map((o) => o.trim());
   if (origins.some((o) => o === '*' || o === '')) {
     problems.push('ALLOWED_ORIGINS must list explicit origins in production (no "*")');
@@ -165,6 +182,12 @@ export const config = {
   },
 
   // File Upload (resolved to an absolute directory)
+  storage: {
+    provider: env.STORAGE_PROVIDER,
+    url: env.SUPABASE_URL || '',
+    secret: env.SUPABASE_SECRET_KEY || '',
+    bucket: env.SUPABASE_STORAGE_BUCKET,
+  },
   upload: {
     dir: path.resolve(process.cwd(), env.UPLOAD_DIR),
     maxFileSize: parseInt(env.MAX_FILE_SIZE, 10),

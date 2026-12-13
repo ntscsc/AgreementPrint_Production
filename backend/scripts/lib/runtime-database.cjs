@@ -3,6 +3,7 @@
 const { Prisma } = require('@prisma/client');
 const quote = (name) => '"' + name.replace(/"/g, '""') + '"';
 const appendOnly = new Set([
+  'daily_visitors',
   'activity_logs',
   'order_status_history',
   'pricing_revisions',

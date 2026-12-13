@@ -1,5 +1,7 @@
 ﻿import React from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import AppBrand from "../shared/AppBrand.jsx";
+import { getAccessToken } from "../customer/api.js";
 export const navigation = [
   ["Home", "#home"],
   ["How It Works", "#how-it-works"],
@@ -8,16 +10,39 @@ export const navigation = [
 ];
 export default function Header({ notify }) {
   const [open, setOpen] = useState(false);
+  const menu = useRef(null);
+  const toggle = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    };
+    const closeOutside = (event) => {
+      if (!menu.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOutside);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOutside);
+    };
+  }, [open]);
   return (
-    <header className="header">
+    <header className="header" ref={menu} onBlur={(event) => {
+      if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
       <div className="navbar">
-        <a className="brand" href="#home">
-          Net Time Systems
-        </a>
+        <AppBrand href="#home" title="Agreement Print.in" />
         <button
+          ref={toggle}
+          type="button"
           className="menu-toggle"
           aria-expanded={open}
           aria-controls="primary-navigation"
+          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
           onClick={() => setOpen(!open)}
         >
           Menu
@@ -49,6 +74,7 @@ export default function Header({ notify }) {
               </button>
             ),
           )}
+          <a href={getAccessToken() ? "/customer/rent-receipts" : "/customer/login?next=%2Fcustomer%2Frent-receipts"} data-route onClick={() => setOpen(false)}>Rent Receipt</a>
         </nav>
         <div className="header-actions">
           <button className="login" onClick={() => notify("Login")}>

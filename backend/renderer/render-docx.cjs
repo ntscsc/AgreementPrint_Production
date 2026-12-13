@@ -56,15 +56,23 @@ async function convertLegacyDoc(source, work) {
 }
 
 async function rasterizeOnPage(page, pdf, customerPreview) {
+  const pairedSpecimens = customerPreview?.stampValue === 200;
   let specimen = null;
   if (customerPreview && [100, 200].includes(customerPreview.stampValue)) {
     try {
       specimen =
         'data:image/png;base64,' +
         (
-          await fs.readFile(path.join(__dirname, 'specimens', `${customerPreview.stampValue}.png`))
+          await fs.readFile(
+            path.join(
+              __dirname,
+              'specimens',
+              `${pairedSpecimens ? 100 : customerPreview.stampValue}.png`
+            )
+          )
         ).toString('base64');
     } catch {
+      if (pairedSpecimens) throw new Error('The approved Rs. 100 stamp specimen is unavailable');
       /* A missing specimen must not prevent viewing the agreement. */
     }
   }
@@ -74,7 +82,7 @@ async function rasterizeOnPage(page, pdf, customerPreview) {
     'utf8'
   );
   return await page.evaluate(
-    async ({ pdfBase64, pdfModule, workerModule, customerPreview, specimen }) => {
+    async ({ pdfBase64, pdfModule, workerModule, customerPreview, specimen, pairedSpecimens }) => {
       const moduleUrl = URL.createObjectURL(new Blob([pdfModule], { type: 'text/javascript' }));
       const workerUrl = URL.createObjectURL(new Blob([workerModule], { type: 'text/javascript' }));
       try {
@@ -103,6 +111,18 @@ async function rasterizeOnPage(page, pdf, customerPreview) {
             if (customerPreview) {
               const ctx = canvas.getContext('2d');
               if (i === 1 && customerPreview.stampValue) {
+                // Compose real raster pages without changing the legal PDF or its pagination.
+                const stampCanvas = pairedSpecimens
+                  ? window.document.createElement('canvas')
+                  : canvas;
+                if (pairedSpecimens) {
+                  stampCanvas.width = canvas.width;
+                  stampCanvas.height = canvas.height;
+                  const stampContext = stampCanvas.getContext('2d');
+                  stampContext.fillStyle = '#fff';
+                  stampContext.fillRect(0, 0, stampCanvas.width, stampCanvas.height);
+                }
+                const stampContext = stampCanvas.getContext('2d');
                 // Measure the first actual PDF text rather than assuming template margins.
                 const content = await page.getTextContent();
                 const top = Math.min(
@@ -128,7 +148,7 @@ async function rasterizeOnPage(page, pdf, customerPreview) {
                     );
                     const w = img.width * scale,
                       h = img.height * scale;
-                    ctx.drawImage(
+                    stampContext.drawImage(
                       img,
                       (canvas.width - w) / 2,
                       Math.max(8, (top - h - 18) / 2),
@@ -137,10 +157,14 @@ async function rasterizeOnPage(page, pdf, customerPreview) {
                     );
                     drawn = true;
                   } catch {
+                    if (pairedSpecimens)
+                      throw new Error('The approved Rs. 100 stamp specimen could not be decoded');
                     /* Invalid image data also uses the compact fallback. */
                   }
                 }
                 if (!drawn) {
+                  if (pairedSpecimens)
+                    throw new Error('The approved stamp specimen does not fit the preview page');
                   ctx.fillStyle = '#756b60';
                   ctx.font = `${canvas.width * 0.016}px Arial`;
                   ctx.textAlign = 'center';
@@ -149,6 +173,23 @@ async function rasterizeOnPage(page, pdf, customerPreview) {
                     canvas.width / 2,
                     Math.max(16, top / 2)
                   );
+                }
+                if (pairedSpecimens) {
+                  const stampPage = {
+                    image: stampCanvas.toDataURL('image/png'),
+                    width: canvas.width,
+                    height: canvas.height,
+                  };
+                  output.push(stampPage, { ...stampPage });
+                  stampContext.fillStyle = '#fff';
+                  stampContext.fillRect(0, 0, stampCanvas.width, stampCanvas.height);
+                  // Explicitly retain this unmarked blank page in the returned page list.
+                  output.push({
+                    ...stampPage,
+                    image: stampCanvas.toDataURL('image/png'),
+                  });
+                  stampCanvas.width = 0;
+                  stampCanvas.height = 0;
                 }
               }
               // Bake the watermark into every protected page image, above the opaque PDF canvas.
@@ -180,7 +221,14 @@ async function rasterizeOnPage(page, pdf, customerPreview) {
         URL.revokeObjectURL(workerUrl);
       }
     },
-    { pdfBase64: pdf.toString('base64'), pdfModule, workerModule, customerPreview, specimen }
+    {
+      pdfBase64: pdf.toString('base64'),
+      pdfModule,
+      workerModule,
+      customerPreview,
+      specimen,
+      pairedSpecimens,
+    }
   );
 }
 

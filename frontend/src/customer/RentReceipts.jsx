@@ -14,6 +14,7 @@ import {
   validateReceipt,
 } from "./rent-receipt-utils.js";
 import "./rent-receipts.css";
+import { randomUuid } from "../shared/random-uuid.js";
 
 const blank = (email) => ({
   tenantName: "",
@@ -48,10 +49,11 @@ export default function RentReceipts() {
     [historyError, setHistoryError] = useState(""),
     [historyPage, setHistoryPage] = useState(1),
     [revision, setRevision] = useState(0);
-  const key = useRef(crypto.randomUUID()),
+  const key = useRef(null),
     locked = useRef(false),
     emailInitialized = useRef(false),
     previewRef = useRef(null);
+  if (!key.current) key.current = randomUuid();
   useEffect(() => {
     if (customer && !emailInitialized.current) {
       emailInitialized.current = true;
@@ -82,7 +84,7 @@ export default function RentReceipts() {
     if (source === "existing" && agreements === null) loadAgreements();
   }, [source]);
   function changed() {
-    key.current = crypto.randomUUID();
+    key.current = randomUuid();
     setPreview(null);
     setErrors({});
     setError("");
@@ -160,7 +162,7 @@ export default function RentReceipts() {
     window.setTimeout(
       () =>
         previewRef.current?.scrollIntoView({
-          behavior: "smooth",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
           block: "start",
         }),
       50,
@@ -724,6 +726,8 @@ export default function RentReceipts() {
                   alt={`Rent receipt for ${monthLabel(preview.batch.snapshot.receipts[i].month)}`}
                   width={p.width}
                   height={p.height}
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
             ))}
@@ -749,7 +753,7 @@ export default function RentReceipts() {
             </div>
           ) : (
             <>
-              <div className="rr-table-scroll">
+              <div className="rr-table-scroll" role="region" aria-label="Rent receipt history table. Use arrow keys to scroll." tabIndex={0}>
                 <table>
                   <thead>
                     <tr>

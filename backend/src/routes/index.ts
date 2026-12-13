@@ -22,6 +22,7 @@ import {
 } from './commerce.routes';
 import config from '../config/env';
 import rentReceiptRoutes from './rent-receipt.routes';
+import visitorRoutes from './visitor.routes';
 
 const router = Router();
 
@@ -30,6 +31,7 @@ const apiVersion = `/${config.apiVersion}`;
 
 // Mount routes
 router.use(apiVersion, healthRoutes);
+router.use(`${apiVersion}/analytics`, visitorRoutes);
 router.use(`${apiVersion}/auth`, authRoutes);
 router.use(`${apiVersion}/auth`, adminAuthRoutes);
 router.use(`${apiVersion}/customer/notifications`, notificationRoutes);

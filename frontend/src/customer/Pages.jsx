@@ -108,7 +108,7 @@ export function Shell({
         </nav>
         <div className="customer-account">
           <div>
-            <strong>{customer?.fullName || "Customer"}</strong>
+            <strong title={customer?.fullName || "Customer"}>{customer?.fullName || "Customer"}</strong>
             {!rental && (
               <small>
                 {customer?.mobileVerified
@@ -129,8 +129,8 @@ export function Shell({
         </div>
       </header>
       {children}
-      <dialog id="customer-notice">
-        <h2>Available in a later release</h2>
+      <dialog id="customer-notice" aria-labelledby="customer-notice-title">
+        <h2 id="customer-notice-title">Available in a later release</h2>
         <p>
           This service is not available yet. For assistance, contact{" "}
           <a href={CUSTOMER_SUPPORT_HREF}>{CUSTOMER_SUPPORT_EMAIL}</a>.

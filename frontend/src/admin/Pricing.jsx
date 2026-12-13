@@ -96,7 +96,7 @@ export default function Pricing() {
                   Complete agreement prices in INR, including the selected stamp
                   paper value.
                 </p>
-                <div className="ops-table-scroll">
+                <div className="ops-table-scroll" role="region" aria-label="Agreement pricing table. Use arrow keys to scroll." tabIndex={0}>
                   <table>
                     <thead>
                       <tr>

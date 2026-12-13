@@ -1,5 +1,6 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { request } from "../customer/api.js";
+import { useDialog } from "./useDialog.js";
 export const money = (value) =>
   value == null
     ? "—"
@@ -45,7 +46,8 @@ export function useApi(path, client = request) {
       });
     return () => c.abort();
   }, [path, client, version]);
-  return { ...state, reload: () => setVersion((n) => n + 1) };
+  const reload = useCallback(() => setVersion((n) => n + 1), []);
+  return { ...state, reload };
 }
 export function Feedback({ error, success }) {
   return (
@@ -99,21 +101,19 @@ export function Pairs({ rows }) {
   );
 }
 export function Modal({ title, onClose, children, busy = false }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    ref.current.showModal();
-  }, []);
+  const { ref, titleId } = useDialog();
   return (
     <dialog
       ref={ref}
       className="ops-modal"
+      aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
         if (!busy) onClose();
       }}
     >
       <div className="ops-modal-head">
-        <h2>{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         <button
           type="button"
           disabled={busy}

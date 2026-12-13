@@ -778,7 +778,7 @@ export function OrderTracking({ orderId }) {
             </label>
             <Remote state={list}>
               {list.data?.orders.length ? (
-                <div className="ops-table-scroll">
+                <div className="ops-table-scroll" role="region" aria-label="Customer orders table. Use arrow keys to scroll." tabIndex={0}>
                   <table>
                     <thead>
                       <tr>

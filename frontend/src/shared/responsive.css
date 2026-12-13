@@ -1,0 +1,436 @@
+/* Shared layout safeguards. Keep document pixels and desktop page designs intact. */
+:root {
+  --touch-target: 44px;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+#root {
+  min-width: 0;
+}
+:where(main, section, article, aside, fieldset, form) {
+  min-inline-size: 0;
+}
+:where(input, select, textarea) {
+  max-inline-size: 100%;
+  font-family: inherit;
+}
+textarea {
+  resize: vertical;
+}
+:where(h1, h2, h3, p, dd, label, a, button, small, strong) {
+  overflow-wrap: anywhere;
+}
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #775928;
+  outline-offset: 3px;
+}
+:where(button, a, input, select, textarea) {
+  touch-action: manipulation;
+}
+:where(button, a):active {
+  opacity: 0.85;
+}
+:where(input, select, textarea, button, [tabindex]) {
+  scroll-margin-block: 24px;
+}
+.skip-link {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  transform: translateY(-160%);
+  z-index: 100;
+  background: #fff;
+  color: #775928;
+  padding: 12px 18px;
+  border: 2px solid currentColor;
+}
+.skip-link:focus {
+  transform: none;
+}
+dialog {
+  max-inline-size: calc(100% - 32px);
+  max-block-size: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.ops-modal,
+dialog.auth-info,
+dialog.flow-payment {
+  max-height: calc(100dvh - 32px);
+}
+/* The existing darker gold provides readable white labels without changing the palette. */
+.button:not(.secondary):not(.dark),
+.auth-app .auth-submit,
+.ops-primary,
+.customer-app .customer-button:not(.ink):not(.pale):not(.secondary),
+.collection button[type="submit"],
+.collection .collection-actions button:last-child {
+  background-color: #8c6f42;
+  color: #fff;
+}
+dialog :where(h2, p, label, input, select, textarea) {
+  min-width: 0;
+}
+.ops-modal-head {
+  align-items: flex-start;
+}
+.ops-modal-head > button {
+  flex: none;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+}
+.ops-modal-head > h2 {
+  min-width: 0;
+}
+.ops-table-scroll,
+.rr-table-scroll,
+.flow-document-scroll,
+.flow-source {
+  max-inline-size: 100%;
+  overscroll-behavior-inline: contain;
+}
+.ops-table-scroll,
+.rr-table-scroll {
+  scrollbar-gutter: stable;
+}
+.flow-viewer,
+.admin-preview {
+  min-width: 0;
+  max-width: 100%;
+}
+.flow-toolbar > div {
+  flex-wrap: wrap;
+}
+.flow-toolbar > span {
+  min-width: 0;
+}
+.flow-toolbar button {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+}
+.admin-preview .ops-card-head > button[aria-label^="Zoom"],
+.admin-preview .ops-card-head > button[aria-label="Fit to width"] {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+}
+.flow-toolbar button:disabled {
+  cursor: not-allowed;
+}
+.flow-document-scroll {
+  overflow: auto;
+}
+.flow-document-scroll img,
+.rr-document img {
+  /* Width/height attributes reserve the page aspect ratio while images decode. */
+  object-fit: contain;
+}
+.flow-source iframe {
+  display: block;
+  height: min(850px, 75dvh);
+  min-height: 240px;
+}
+.admin-metrics strong,
+.monthly-summary strong {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.monthly-summary > div,
+.collection-fields > div,
+.flow-fields > div {
+  min-width: 0;
+}
+.admin-metric-label > svg {
+  flex: none;
+}
+.admin-header > div strong {
+  overflow-wrap: anywhere;
+}
+.ops-pager,
+.rr-pagination,
+.customer-app .pagination {
+  flex-wrap: wrap;
+}
+.ops-loading {
+  min-height: 64px;
+}
+.customer-app .customer-account strong[title] {
+  cursor: default;
+}
+.customer-app .customer-signout {
+  white-space: nowrap;
+  flex: none;
+}
+
+@media (max-width: 1024px) {
+  /* Flowing headers adapt to names, text zoom and wrapping without covering forms. */
+  .customer-app .customer-header,
+  .customer-app.rental-app .customer-header {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    margin: 16px auto 0;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .customer-app .customer-header nav,
+  .customer-app.rental-app .customer-header nav {
+    order: 3;
+    width: 100%;
+    min-width: 0;
+    gap: 4px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .customer-app .customer-header nav a,
+  .customer-app.rental-app .customer-header nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-target);
+    padding: 8px;
+    font-size: 13px;
+  }
+  .customer-app .dashboard-main,
+  .customer-app .rental-main,
+  .customer-app .flow-main,
+  .customer-app .ops-main {
+    padding-top: 32px;
+  }
+  .customer-app .result-page {
+    min-height: 0;
+  }
+  .admin-header {
+    flex-wrap: wrap;
+  }
+  .admin-header nav {
+    margin-left: 0;
+    gap: 12px;
+  }
+  .collection {
+    width: 100%;
+    margin-block: 32px;
+  }
+}
+
+@media (max-width: 700px) {
+  :is(.auth-app, .customer-app, .admin-app)
+    :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+    /* Prevent iOS focus zoom; older page styles have more-specific font shorthands. */
+    font-size: 16px !important;
+    min-height: var(--touch-target);
+  }
+  :is(.header, .footer, .auth-app, .customer-app, .admin-app)
+    :is(button, a):not(.app-brand):not(.skip-link) {
+    min-height: var(--touch-target);
+  }
+  .auth-input-icon > button {
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+  }
+  .auth-input-icon {
+    padding-right: 4px;
+    gap: 4px;
+  }
+  .auth-main,
+  .auth-admin .auth-main,
+  .auth-signup .auth-main {
+    min-height: 0;
+    padding-block: 28px;
+  }
+  .auth-header {
+    min-height: 64px;
+    height: auto;
+    padding-block: 8px;
+    gap: 12px;
+  }
+  .auth-label-row {
+    flex-wrap: wrap;
+  }
+  .customer-app .customer-account {
+    min-width: 0;
+    flex: 1;
+  }
+  .customer-app .customer-account > div {
+    min-width: 0;
+  }
+  .admin-header {
+    gap: 12px;
+  }
+  .admin-header > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .admin-header nav {
+    order: 3;
+    flex-basis: 100%;
+    overflow: visible;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .admin-header nav a {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px;
+  }
+  .ops-card,
+  .rr-panel {
+    padding: 20px 16px;
+  }
+  .admin-filters > select,
+  .admin-filters > input,
+  .ops-inline > label,
+  .monthly-filters label {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ops-inline,
+  .collection .collection-actions,
+  .collection .collection-actions > div {
+    flex-wrap: wrap;
+  }
+  .ops-form-grid,
+  .collection-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .collection section {
+    padding: 20px 16px;
+  }
+  .collection nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .collection nav button {
+    min-width: 0;
+    padding: 12px 8px;
+  }
+  .collection nav button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .flow-actions > div {
+    flex-wrap: wrap;
+  }
+  .flow-drop {
+    min-width: 0;
+    padding-inline: 16px;
+  }
+  .flow-drop :is(strong, span, small),
+  .ops-card-head h2 {
+    overflow-wrap: anywhere;
+  }
+  .ops-fee-total {
+    flex-wrap: wrap;
+  }
+  .admin-metrics strong {
+    font-size: clamp(20px, 5.5vw, 25px);
+  }
+  .admin-metrics .visitor-retry {
+    /* Same line box as the count even with larger mobile touch targets. */
+    min-height: 44px;
+    height: 44px;
+  }
+  .admin-metrics strong {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .footer-top nav,
+  .footer-bottom > div {
+    flex-wrap: wrap;
+  }
+  .footer :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 430px) {
+  .customer-app .customer-header .customer-account {
+    flex: 1 1 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    gap: 12px;
+  }
+  .customer-app .customer-account > div {
+    flex: 1;
+  }
+  .customer-app .customer-signout {
+    flex: none;
+  }
+  .customer-app .customer-header nav,
+  .customer-app.rental-app .customer-header nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .customer-app .customer-header nav a,
+  .customer-app.rental-app .customer-header nav a {
+    white-space: normal;
+    font-size: 13px;
+  }
+  .customer-app .customer-account strong {
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+  }
+  .customer-app .customer-account small {
+    display: none;
+  }
+  .auth-header {
+    padding-inline: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Effective narrow widths reached by browser text/page zoom on small phones. */
+@media (max-width: 280px) {
+  .app-brand {
+    max-width: 100%;
+    flex-shrink: 1;
+  }
+  .app-brand,
+  .auth-header,
+  .navbar {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .app-brand .app-brand-copy {
+    min-width: 0;
+  }
+  .app-brand .app-brand-title {
+    white-space: normal;
+  }
+  .customer-app .customer-account,
+  .admin-header > div {
+    flex-basis: 100%;
+  }
+  .customer-app .customer-header nav,
+  .customer-app.rental-app .customer-header nav,
+  .admin-metrics,
+  .rr-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow-toolbar {
+    padding-inline: 8px;
+  }
+}

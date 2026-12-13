@@ -1,5 +1,7 @@
 # Agreement Print production deployment
 
+> Current Cloudflare Pages / Render native Node / Supabase rollout: see the [cloud implementation report](CLOUD_IMPLEMENTATION_REPORT.md). Production remains on hold pending renderer, storage and target-host acceptance.
+
 > **Database-security update:** Backend-only runtime authorizers and metadata-free runtime startup are implemented and locally verified (531/531 tests with the dedicated login). Production activation still requires manual client deployment, private provisioning/rotation and target-host/provider acceptance. See [current implementation report](DATABASE_SECURITY_HARDENING_REPORT.md) and [manual deployment guide](SUPABASE_SECURITY_DEPLOYMENT_GUIDE.md). Earlier application results below remain historical evidence.
 
 This guide matches the current Express/TypeScript backend, React/Vite frontend and Prisma **5.22** scripts. Infrastructure preparation may proceed subject to the release gates in FINAL_RELEASE_CHECKLIST.md. Client services have not been connected. Local verification used Windows, Node 22, PostgreSQL 17, Chromium and LibreOffice; Linux execution remains a target-host check.

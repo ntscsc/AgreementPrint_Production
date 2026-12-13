@@ -5,12 +5,29 @@ import { validate } from '../middleware/validate.middleware';
 import { adminOperationsController as c } from '../controllers/admin-operations.controller';
 import * as v from '../validators/admin-operations.validator';
 import * as monthly from '../validators/monthly-commission.validator';
+import { dailyVisitorCount, istDay } from '../services/visitor.service';
 
 /** /api/v1/admin - operational APIs (admin only) */
 const router = Router();
 router.use(requireAdminAccess);
 
 router.get('/dashboard/metrics', c.metrics);
+router.get('/dashboard/visitors', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const now = new Date();
+    res.json({
+      success: true,
+      data: {
+        count: await dailyVisitorCount(now),
+        day: istDay(now),
+        timezone: 'Asia/Kolkata',
+      },
+    });
+  } catch {
+    res.status(503).json({ success: false, message: 'Visitor analytics unavailable' });
+  }
+});
 
 router.get('/orders', validate(v.adminListOrdersSchema), c.listOrders);
 router.get('/orders/:orderId/courier-label', validate(v.adminOrderIdParams), c.courierLabel);

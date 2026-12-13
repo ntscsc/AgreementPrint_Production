@@ -224,6 +224,11 @@ export function AdminDashboard() {
     [brokerPage, setBrokerPage] = useState(1),
     [modal, setModal] = useState(null),
     [notice, setNotice] = useState("");
+  const visitors = useApi(`/admin/dashboard/visitors`, adminRequest);
+  useEffect(() => {
+    const timer = window.setInterval(visitors.reload, 60000);
+    return () => window.clearInterval(timer);
+  }, [visitors.reload]);
   const metrics = useApi(`/admin/dashboard/metrics`, adminRequest),
     orders = useApi(
       `/admin/orders?page=${page}&limit=5${search ? `&search=${encodeURIComponent(search)}` : ""}${status ? `&status=${status}` : ""}${brokerId ? `&brokerId=${brokerId}` : ""}`,
@@ -235,6 +240,7 @@ export function AdminDashboard() {
       adminRequest,
     );
   function refresh() {
+    visitors.reload();
     metrics.reload();
     orders.reload();
     brokers.reload();
@@ -266,26 +272,29 @@ export function AdminDashboard() {
                 "Successfully delivered",
               ],
               [
-                "Active Orders",
-                m.orders.paymentConfirmed +
-                  m.orders.processing +
-                  m.orders.printed +
-                  m.orders.dispatched,
-                "Paid orders in progress",
+                "Daily Visitors",
+                visitors.loading ? "…" : visitors.error ? "Unavailable" : (visitors.data?.count ?? "…"),
+                "Unique website visitors today",
               ],
               ["Active Brokers", m.brokers.active, "Registered brokers"],
             ].map(([title, value, caption], index) => (
               <div className="ops-card" key={title}>
                 <div className="admin-metric-label">
                   <small>{title}</small>
-                  <img
+                  {index === 3 ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="9" cy="7" r="3" /><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3" /></svg> : <img
                     src={`/assets/operations/metric-${index}.png`}
                     alt=""
                     width={[17, 12.75, 14.167, 13.458, 14.875][index]}
                     height={[8.5, 14.167, 14.167, 14.875, 14.875][index]}
-                  />
+                  />}
                 </div>
-                <strong>{value}</strong>
+                <strong aria-live={index === 3 ? "polite" : undefined}>
+                  {index === 3 && visitors.error ? (
+                    <button className="ops-link visitor-retry" onClick={visitors.reload} title="Visitor analytics unavailable. Retry" aria-label="Visitor analytics unavailable. Retry">
+                      Unavailable
+                    </button>
+                  ) : value}
+                </strong>
                 <p>{caption}</p>
               </div>
             ))}
@@ -367,7 +376,7 @@ export function AdminDashboard() {
         {brokerMatches.error && <Feedback error={brokerMatches.error} />}
         <Remote state={orders}>
           {orders.data && (
-            <div className="ops-table-scroll">
+            <div className="ops-table-scroll" role="region" aria-label="Orders table. Use arrow keys to scroll." tabIndex={0}>
               <table>
                 <thead>
                   <tr>
@@ -803,7 +812,7 @@ export function AdminOrder({ orderId }) {
                     >
                       +
                     </button>
-                    <button className="ops-link" onClick={() => setZoom(100)}>
+                    <button className="ops-link" aria-label="Fit to width" onClick={() => setZoom(100)}>
                       Fit
                     </button>
                     <button

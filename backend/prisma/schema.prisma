@@ -10,6 +10,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model DailyVisitor {
+  day         String @db.VarChar(10)
+  visitorHash String @db.VarChar(64)
+
+  @@id([day, visitorHash])
+  @@map("daily_visitors")
+}
+
 // ====================
 // AUTHENTICATION MODELS
 // ====================

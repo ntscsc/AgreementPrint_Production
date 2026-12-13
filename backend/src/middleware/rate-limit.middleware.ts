@@ -13,6 +13,8 @@ export interface RateLimitOptions {
   max: number;
   /** Key prefix so separate limiters do not share counters */
   name: string;
+  /** Optional hard bound for anonymous high-cardinality endpoints. */
+  maxKeys?: number;
   /** Optional custom key (defaults to client IP) */
   keyGenerator?: (req: Request) => string;
 }
@@ -32,6 +34,13 @@ export class RateLimiter {
   hit(key: string, now: number = Date.now()): number {
     const fullKey = `${this.options.name}:${key}`;
     let bucket = this.buckets.get(fullKey);
+    if (!bucket && this.options.maxKeys && this.buckets.size >= this.options.maxKeys) {
+      for (const [entry, value] of this.buckets) {
+        if (value.resetAt <= now) this.buckets.delete(entry);
+      }
+      if (this.buckets.size >= this.options.maxKeys)
+        throw new AppError('Too many requests', 429, 'RATE_LIMIT_EXCEEDED');
+    }
     if (!bucket || bucket.resetAt <= now) {
       bucket = { count: 0, resetAt: now + this.options.windowMs };
       this.buckets.set(fullKey, bucket);

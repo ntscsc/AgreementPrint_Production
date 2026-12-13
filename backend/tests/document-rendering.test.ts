@@ -2,7 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import JSZip from 'jszip';
 import { Browser, Page } from 'playwright-core';
-import { launchBrowser, rasterizePdf } from '../renderer/render-docx.cjs';
+import { launchBrowser, rasterizePdf, protectPdf } from '../renderer/render-docx.cjs';
 import { populateDocx } from '../renderer/populate-docx.cjs';
 import {
   readClientTemplates,
@@ -147,4 +147,42 @@ describe('Native document preparation', () => {
       expect(xml).not.toContain('lastRenderedPageBreak');
     }
   });
+  it('composes only the 200 customer preview and retains an entirely white third page', async () => {
+    await page.setContent(
+      '<!doctype html><body style="margin:0"><p style="padding-top:400px">Synthetic agreement beginning</p><p style="break-before:page">Synthetic agreement ending</p></body>'
+    );
+    const pdf = await page.pdf({ format: 'A4', printBackground: true });
+    const clean = await rasterizePdf(pdf);
+    const protectedLegal = await protectPdf(pdf, { stampValue: null });
+    const original = await protectPdf(pdf, { stampValue: 100 });
+    const paired = await protectPdf(pdf, { stampValue: 200 });
+    expect(original).toHaveLength(clean.length);
+    expect(original.slice(1)).toEqual(protectedLegal.slice(1));
+    expect(paired).toHaveLength(clean.length + 3);
+    expect(paired[0]).toEqual(paired[1]);
+    expect(paired[0].image).not.toBe(paired[2].image);
+    expect(paired.slice(3)).toEqual(protectedLegal);
+    expect(paired.every((p) => p.width === clean[0].width && p.height === clean[0].height)).toBe(
+      true
+    );
+    const blank = await page.evaluate(async (image) => {
+      const img = new Image();
+      img.src = image;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(img, 0, 0);
+      return context.getImageData(0, 0, img.width, img.height).data.every((v) => v === 255);
+    }, paired[2].image);
+    expect(blank).toBe(true);
+    const restored = await protectPdf(pdf, { stampValue: 100 });
+    expect(restored).toHaveLength(original.length);
+    expect(restored.slice(1)).toEqual(original.slice(1));
+    const repeated = await protectPdf(pdf, { stampValue: 200 });
+    expect(repeated).toHaveLength(paired.length);
+    expect(repeated[0]).toEqual(repeated[1]);
+    expect(repeated.slice(3)).toEqual(protectedLegal);
+  }, 180000);
 });

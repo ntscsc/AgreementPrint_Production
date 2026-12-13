@@ -7,7 +7,7 @@ export default function Footer({ notify }) {
         <div className="footer-top">
           <div>
             <a className="brand" href="#home">
-              NetTimeSystems
+              Net Time Systems
             </a>
             <p>Simple online rental and lease agreement preparation.</p>
           </div>
@@ -26,7 +26,7 @@ export default function Footer({ notify }) {
           </nav>
         </div>
         <div className="footer-bottom">
-          <p>© NetTimeSystems. All rights reserved.</p>
+          <p>© Net Time Systems. All rights reserved.</p>
           <div>
             <button onClick={() => notify("Privacy Policy")}>
               Privacy Policy
