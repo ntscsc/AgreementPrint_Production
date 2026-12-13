@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-trap 'echo "Renderer provisioning failed at line $LINENO (status $?)" >&2' ERR
+on_error() {
+  local status=$? line=$1
+  echo "Renderer provisioning failed at line $line (status $status)" >&2
+  if [[ -n ${runtime:-} && -d "$runtime/root" ]]; then
+    bash "$backend/scripts/diagnose-rootless-office.sh" "$runtime" >&2 || true
+  fi
+  exit "$status"
+}
+trap 'on_error "$LINENO"' ERR
 backend=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 runtime="$backend/.runtime/linux-renderer"
 [[ $(uname -s) == Linux ]] || { echo 'Provisioning requires Linux/Debian, not Windows.' >&2; exit 1; }
@@ -53,24 +61,20 @@ fi
 rm -rf -- "$runtime"
 mv -- "$stage" "$runtime"
 mkdir -p "$runtime/bin" "$runtime/libs" "$runtime/fonts" "$runtime/font-cache"
-# Debian packages contain absolute runtime symlinks and bootstrap paths; relocate
-# only those pointing into the extracted tree (no maintainer scripts are executed).
-while IFS= read -r -d '' link; do
-  target=$(readlink "$link")
-  if [[ "$target" == /* && -e "$runtime/root$target" ]]; then
-    ln -sfn -- "$runtime/root$target" "$link"
-  fi
-done < <(find "$runtime/root" -type l -print0)
-while IFS= read -r -d '' rc; do
-  sed -i "s|/usr/lib/libreoffice|$runtime/root/usr/lib/libreoffice|g; s|/usr/lib/ure|$runtime/root/usr/lib/ure|g; s|/usr/share/libreoffice|$runtime/root/usr/share/libreoffice|g" "$rc"
-done < <(find "$runtime/root/usr/lib/libreoffice" -type f \( -name '*rc' -o -name '*.ini' \) -print0)
+bash "$backend/scripts/initialize-rootless-office.sh" "$runtime"
 # Keep the host's glibc/loader paired. Use the extracted dependency closure for
 # other shared libraries, without changing Node's or Chromium's library lookup.
 while IFS= read -r -d '' library; do
+  [[ "$library" == "$runtime/root/usr/lib/libreoffice/program/"* ]] && continue
   name=$(basename "$library")
   case "$name" in ld-linux*|libc.so*|libm.so*|libmvec.so*|libanl.so*|libBrokenLocale.so*|libthread_db.so*|libdl.so*|libpthread.so*|librt.so*|libresolv.so*|libutil.so*|libnss_*.so*) continue;; esac
   target=$(realpath -e "$library" 2>/dev/null) || continue
   [[ "$target" == "$runtime/root/"* ]] || continue
+  [[ "$target" == "$runtime/root/usr/lib/libreoffice/program/"* ]] && continue
+  if [[ -e "$runtime/libs/$name" ]] && ! cmp -s -- "$target" "$runtime/libs/$name"; then
+    echo "Conflicting private library $name: $(readlink "$runtime/libs/$name") versus $target" >&2
+    exit 1
+  fi
   ln -sf -- "$target" "$runtime/libs/$name"
 done < <(find "$runtime/root" \( -type f -o -type l \) -name '*.so*' -print0)
 # Optional licensed source fonts take precedence over the approved free fallback.
@@ -98,7 +102,8 @@ cat > "$runtime/bin/soffice" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 export FONTCONFIG_FILE='$runtime/fonts.conf'
-export LD_LIBRARY_PATH='$runtime/libs:$runtime/root/usr/lib/libreoffice/program'
+export LD_LIBRARY_PATH='$runtime/root/usr/lib/libreoffice/program:$runtime/libs'
+export URE_BOOTSTRAP='vnd.sun.star.pathname:$runtime/root/usr/lib/libreoffice/program/fundamentalrc'
 exec '$runtime/root/usr/lib/libreoffice/program/soffice' "\$@"
 EOF
 chmod +x "$runtime/bin/soffice"
