@@ -30,11 +30,8 @@ const envSchema = z.object({
   OTP_MAX_ATTEMPTS: z.string().default('3'),
   OTP_RESEND_COOLDOWN_SECONDS: z.string().default('60'), // 1 minute
 
-  // OTP delivery provider: "console" (development/test only) or "msg91"
-  OTP_PROVIDER: z.enum(['console', 'msg91']).default('console'),
-  MSG91_AUTH_KEY: z.string().optional(),
-  MSG91_OTP_TEMPLATE_ID: z.string().optional(),
-  MSG91_OTP_VARIABLE: z.string().default('otp'),
+  // Legacy OTP is opt-in for local compatibility tests only.
+  OTP_PROVIDER: z.enum(['disabled', 'console']).default('disabled'),
 
   // Google OAuth (optional - Google login is disabled until configured)
   GOOGLE_CLIENT_ID: z.string().optional(),
@@ -102,11 +99,8 @@ const assertProductionSafety = (): void => {
   if (origins.some((o) => o === '*' || o === '')) {
     problems.push('ALLOWED_ORIGINS must list explicit origins in production (no "*")');
   }
-  if (env.OTP_PROVIDER === 'console') {
-    problems.push('OTP_PROVIDER=console is not allowed in production');
-  }
-  if (env.OTP_PROVIDER === 'msg91' && (!env.MSG91_AUTH_KEY || !env.MSG91_OTP_TEMPLATE_ID)) {
-    problems.push('MSG91_AUTH_KEY and MSG91_OTP_TEMPLATE_ID are required when OTP_PROVIDER=msg91');
+  if (env.OTP_PROVIDER !== 'disabled') {
+    problems.push('Production requires OTP_PROVIDER=disabled');
   }
   if (env.JWT_SECRET === env.JWT_REFRESH_SECRET) {
     problems.push('JWT_SECRET and JWT_REFRESH_SECRET must differ');
@@ -162,12 +156,6 @@ export const config = {
   OTP_RESEND_COOLDOWN_SECONDS: parseInt(env.OTP_RESEND_COOLDOWN_SECONDS, 10),
 
   otpProvider: env.OTP_PROVIDER,
-  msg91: {
-    authKey: env.MSG91_AUTH_KEY || '',
-    otpTemplateId: env.MSG91_OTP_TEMPLATE_ID || '',
-    otpVariable: env.MSG91_OTP_VARIABLE,
-  },
-
   // Google OAuth
   googleClientId: env.GOOGLE_CLIENT_ID || '',
   googleClientSecret: env.GOOGLE_CLIENT_SECRET || '',

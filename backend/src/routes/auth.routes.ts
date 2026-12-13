@@ -7,6 +7,7 @@ import { Router } from 'express';
 import { AuthController } from '../controllers/auth.controller';
 import { validate } from '../middleware/validate.middleware';
 import { requireCustomerAuth } from '../middleware/auth.middleware';
+import config from '../config/env';
 import {
   customerLoginSchema,
   customerSignupSchema,
@@ -21,7 +22,7 @@ import { otpRateLimiter, authGeneralRateLimiter } from '../config/rate-limits';
 const router = Router();
 const authController = new AuthController();
 
-// Legacy OTP endpoints remain for existing mobile verification clients.
+// Password and OAuth authentication are independent of legacy OTP.
 router.post(
   '/customer/signup',
   authGeneralRateLimiter.middleware(),
@@ -36,6 +37,14 @@ router.post(
 );
 
 // Customer authentication routes
+router.use(['/customer/request-otp', '/customer/verify-otp'], (_req, res, next) => {
+  if (config.otpProvider !== 'disabled') return next();
+  res.status(410).json({
+    success: false,
+    message: 'Legacy OTP authentication is disabled',
+    error: { code: 'OTP_DISABLED' },
+  });
+});
 router.post(
   '/customer/request-otp',
   otpRateLimiter.middleware(),

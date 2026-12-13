@@ -127,6 +127,9 @@ export class AuthService {
     mobileNumber: string,
     name?: string
   ): Promise<{ customerId: string; expiresAt: Date }> {
+    if (config.otpProvider === 'disabled') {
+      throw new AppError('OTP_DISABLED', 'Legacy OTP authentication is disabled', 410);
+    }
     const normalizedMobile = this.normalizeMobile(mobileNumber);
 
     let customer = await this.customerRepo.findByMobile(normalizedMobile);
@@ -184,6 +187,9 @@ export class AuthService {
     ipAddress?: string,
     userAgent?: string
   ): Promise<{ customer: Customer; tokens: TokenPair }> {
+    if (config.otpProvider === 'disabled') {
+      throw new AppError('OTP_DISABLED', 'Legacy OTP authentication is disabled', 410);
+    }
     const normalizedMobile = this.normalizeMobile(mobileNumber);
 
     const challenge = await this.otpChallengeRepo.findLatestByMobile(normalizedMobile);

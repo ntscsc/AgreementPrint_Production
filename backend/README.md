@@ -27,7 +27,7 @@ Prisma 5.22 and Zod.
 
 | Role           | Login                         | Notes                                                                      |
 | -------------- | ----------------------------- | -------------------------------------------------------------------------- |
-| Customer       | Mobile + OTP, or Google OAuth | The only public role (tenant, owner, family member, broker referral…)      |
+| Customer       | Username/email + password, or Google OAuth | The only public role (tenant, owner, family member, broker referral…)      |
 | Admin          | Email + password              | Internal staff. No public registration; provisioned with `npm run db:seed` |
 | Broker / agent | **No login**                  | Managed by admins; customers enter the broker's agent code                 |
 | Property owner | **No login**                  | Appears only as data inside agreements                                     |
@@ -72,8 +72,7 @@ Scripts:
 | `JWT_SECRET`, `JWT_REFRESH_SECRET`                                | yes        | 32 or more random characters each. They must differ in production                |
 | `JWT_EXPIRES_IN` / `JWT_REFRESH_EXPIRES_IN`                       | no         | Access token lifetime (default `15m`) and refresh token lifetime (default `30d`) |
 | `ALLOWED_ORIGINS`                                                 | prod       | Comma-separated CORS allow-list. `*` is rejected in production                   |
-| `OTP_PROVIDER`                                                    | prod       | `console` (development and test only, refused in production) or `msg91`          |
-| `MSG91_AUTH_KEY`, `MSG91_OTP_TEMPLATE_ID`, `MSG91_OTP_VARIABLE`   | with msg91 | SMS OTP delivery                                                                 |
+| `OTP_PROVIDER` | optional/default | `disabled`; production refuses console. Console is local compatibility only |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | optional   | Google login. It returns 503 until all three are set                             |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                          | optional   | Payments. They return 503 until set                                              |
 | `RAZORPAY_WEBHOOK_SECRET`                                         | optional   | Webhook signature secret. The webhook returns 503 until set                      |
@@ -153,8 +152,8 @@ List endpoints accept `page` and `limit` (maximum 100) and return a `pagination`
 
 | Method | Path                                   | Description                                                                         |
 | ------ | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| POST   | `/auth/customer/request-otp`           | Send an OTP to `{ mobileNumber, name? }` (rate limited, with resend cooldown)       |
-| POST   | `/auth/customer/verify-otp`            | Verify `{ mobileNumber, otp }` and receive tokens                                   |
+| POST   | `/auth/customer/request-otp`           | Legacy local-only; production/default returns 410 OTP_DISABLED       |
+| POST   | `/auth/customer/verify-otp`            | Legacy local-only; production/default returns 410 OTP_DISABLED                                   |
 | POST   | `/auth/customer/refresh`               | Rotate the refresh token                                                            |
 | POST   | `/auth/customer/logout` / `logout-all` | Revoke one or all sessions                                                          |
 | GET    | `/auth/customer/me`                    | Current customer                                                                    |
@@ -233,7 +232,7 @@ HMAC over the raw body.
 
 ## Customer flow
 
-1. The customer logs in (OTP or Google) and creates an agreement draft. It can be saved partially and continued later.
+1. The customer logs in (password or Google) and creates an agreement draft. It can be saved partially and continued later.
 2. `complete` validates all required fields, contact formats, amounts and date consistency, then
    moves `DRAFT → SUBMITTED`. The agreement becomes immutable, and the current default template
    version is locked to it.
@@ -268,7 +267,7 @@ Pricing configuration:
 
 ## Authentication
 
-- **Customer OTP:**
+- **Local compatibility OTP only (disabled by default and always disabled in production):**
   - OTPs are hashed (salted SHA-256), expire, and allow a limited number of attempts.
   - There is a resend cooldown, and the auth endpoints are rate limited.
   - A challenge is consumed atomically, so a retried or concurrent verification can't create two sessions.
@@ -304,16 +303,13 @@ Pricing configuration:
    bridge to `FRONTEND_URL`, while API requests continue to receive the JSON token response. For local
    development, use `FRONTEND_URL=http://localhost:3000` and the redirect URI shown above.
 
-### OTP / SMS provider manual setup (MSG91)
+### Legacy OTP compatibility
 
-1. Create an MSG91 account and complete DLT registration (sender ID and entity).
-2. Create a DLT-approved OTP SMS template containing a variable for the OTP, for example `##otp##`.
-3. Set `OTP_PROVIDER=msg91`, `MSG91_AUTH_KEY` (from the MSG91 dashboard), `MSG91_OTP_TEMPLATE_ID`, and
-   `MSG91_OTP_VARIABLE` (the template variable name, default `otp`).
+Production requires `OTP_PROVIDER=disabled` (also the default). Legacy request/verify
+endpoints return 410 and cannot create challenges or issue sessions. Password login,
+registration, Google OAuth and JWT refresh are independent. Explicit console OTP is
+available only for local compatibility tests. No MSG91 account or credentials are used.
 
-The application refuses to start in production with `OTP_PROVIDER=console`. To use another SMS vendor,
-implement `IOtpProvider` (`src/services/providers/otp-provider.interface.ts`) and register it in
-`src/services/providers/index.ts`.
 
 ## Payments (Razorpay)
 
@@ -418,7 +414,6 @@ Prerequisites:
 - Production secrets:
   - `JWT_SECRET` and `JWT_REFRESH_SECRET`
   - Razorpay keys and webhook secret
-  - MSG91 credentials
   - Google OAuth credentials
 - `ALLOWED_ORIGINS` set to the production frontend origin(s)
 - `NODE_ENV=production`
@@ -451,7 +446,7 @@ Everything in this list is configuration, not code:
 
 - Google Cloud OAuth client and the `GOOGLE_*` variables
 - Razorpay API keys, webhook and capture settings, and the `RAZORPAY_*` variables
-- MSG91 account, DLT template and the `MSG91_*` variables (or another SMS vendor)
+- No OTP/SMS account is required; keep OTP_PROVIDER=disabled in production
 - Business configuration in the admin APIs:
   - service fees per agreement type
   - stamp paper prices and applicability

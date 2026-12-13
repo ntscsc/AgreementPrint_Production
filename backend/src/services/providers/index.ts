@@ -1,7 +1,6 @@
 import config from '../../config/env';
 import { IOtpProvider } from './otp-provider.interface';
 import { ConsoleOtpProvider } from './console-otp.provider';
-import { Msg91OtpProvider } from './msg91-otp.provider';
 import { GoogleOAuthProvider, HttpGoogleOAuthProvider } from './google-oauth.provider';
 import { PaymentGateway, RazorpayGateway } from './razorpay.gateway';
 import { NotificationSender, LoggingNotificationSender } from './notification.provider';
@@ -11,13 +10,13 @@ import { NotificationSender, LoggingNotificationSender } from './notification.pr
  * from configuration; tests replace them with fakes via the setters.
  */
 const createOtpProvider = (): IOtpProvider =>
-  config.otpProvider === 'msg91'
-    ? new Msg91OtpProvider({
-        authKey: config.msg91.authKey,
-        templateId: config.msg91.otpTemplateId,
-        otpVariable: config.msg91.otpVariable,
-      })
-    : new ConsoleOtpProvider();
+  config.otpProvider === 'console'
+    ? new ConsoleOtpProvider()
+    : {
+        sendOtp: async () => {
+          throw new Error('Legacy OTP authentication is disabled');
+        },
+      };
 
 let otpProvider: IOtpProvider = createOtpProvider();
 let googleProvider: GoogleOAuthProvider = new HttpGoogleOAuthProvider({
