@@ -243,6 +243,8 @@ export class AuthController {
         path: OAUTH_COOKIE_PATH,
       });
       if (req.query.redirect === 'true') {
+        // Keep the cross-origin popup's opener; global Helmet policy stays intact.
+        res.set({ 'Cross-Origin-Opener-Policy': 'unsafe-none', 'Cache-Control': 'no-store' });
         res.redirect(302, authorizationUrl);
         return;
       }
@@ -264,7 +266,10 @@ export class AuthController {
     try {
       const { code, state, error } = req.query as { code?: string; state?: string; error?: string };
       const cookieNonce = readCookie(req, OAUTH_COOKIE);
-      res.clearCookie(OAUTH_COOKIE, { path: OAUTH_COOKIE_PATH });
+      res.clearCookie(OAUTH_COOKIE, {
+        path: OAUTH_COOKIE_PATH, httpOnly: true,
+        secure: config.nodeEnv === 'production', sameSite: 'lax',
+      });
       if (error) {
         throw new AppError('Google sign-in was cancelled or denied', 400, 'GOOGLE_AUTH_DENIED');
       }

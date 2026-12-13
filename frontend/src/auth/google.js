@@ -51,6 +51,7 @@ export function startGoogle({ onSuccess, onError, onFinish }) {
     cleanup();
   };
   const message = (event) => {
+    if (closed) return;
     if (
       (event.origin !== window.location.origin &&
         event.origin !== callbackOrigin) ||
@@ -64,29 +65,34 @@ export function startGoogle({ onSuccess, onError, onFinish }) {
   };
   void (async () => {
     try {
-      const { authorizationUrl } = await authRequest("/auth/customer/google");
-      if (closed) return;
-      const url = new URL(authorizationUrl);
-      if (url.protocol !== "https:" || url.hostname !== "accounts.google.com")
-        throw new Error("The Google authorization address is invalid.");
-      const redirect = new URL(url.searchParams.get("redirect_uri"));
-      const callbackPath = new URL(
-        `${base}/auth/customer/google/callback`,
+      // Navigate the popup itself so the nonce cookie is set first-party.
+      // No cross-site fetch or third-party cookie access is needed to start OAuth.
+      let start = new URL(
+        `${base}/auth/customer/google?redirect=true`,
         window.location.origin,
-      ).pathname;
-      const localHttp =
-        redirect.protocol === "http:" &&
-        ["localhost", "127.0.0.1"].includes(redirect.hostname);
-      if (
-        redirect.pathname !== callbackPath ||
-        (redirect.protocol !== "https:" && !localHttp)
-      )
-        throw new Error(
-          "The Google callback address is not configured safely.",
-        );
-      callbackOrigin = redirect.origin;
+      );
+      // A same-origin development proxy can use a callback on another port.
+      // Discover that configured origin through the proxy, never cross-site AJAX.
+      if (start.origin === window.location.origin) {
+        const { authorizationUrl } = await authRequest("/auth/customer/google");
+        if (closed) return;
+        const authorization = new URL(authorizationUrl);
+        const redirect = new URL(authorization.searchParams.get("redirect_uri"));
+        if (authorization.protocol !== "https:" || authorization.hostname !== "accounts.google.com" ||
+            redirect.pathname !== `${start.pathname}/callback`)
+          throw new Error("The Google callback address is not configured safely.");
+        start = new URL(redirect.href);
+        start.pathname = start.pathname.replace(/\/callback$/, "");
+        start.search = "?redirect=true";
+        start.hash = "";
+      }
+      const localHttp = start.protocol === "http:" &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(start.hostname);
+      if ((start.protocol !== "https:" && !localHttp) || start.username || start.password)
+        throw new Error("The Google sign-in address is not configured safely.");
+      callbackOrigin = start.origin;
       window.addEventListener("message", message);
-      popup.location.replace(authorizationUrl);
+      popup.location.replace(start.href);
       timer = setInterval(() => {
         try {
           if (popup.closed) {
