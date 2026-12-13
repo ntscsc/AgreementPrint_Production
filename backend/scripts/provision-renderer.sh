@@ -23,14 +23,17 @@ apt_options=(-o "Dir::Etc::sourcelist=$stage/sources.list" -o Dir::Etc::sourcepa
 # Empty private dpkg status asks APT for the complete dependency closure, not only
 # packages absent on the build machine. No system package is installed or changed.
 apt-get "${apt_options[@]}" update
-requested=(libreoffice-writer-nogui fontconfig fonts-noto-core)
+requested=(libreoffice-writer-nogui fontconfig fonts-noto-core fonts-liberation2)
 if [[ -n ${RENDERER_PACKAGES_LOCK:-} ]]; then
   [[ -r "$RENDERER_PACKAGES_LOCK" ]] || { echo 'RENDERER_PACKAGES_LOCK is not readable.' >&2; exit 1; }
   mapfile -t requested < "$RENDERER_PACKAGES_LOCK"
   ((${#requested[@]})) || { echo 'Empty package lock.' >&2; exit 1; }
+  liberation_locked=false
   for spec in "${requested[@]}"; do
     [[ "$spec" =~ ^[a-z0-9][a-z0-9+.-]*=[a-zA-Z0-9.+:~_-]+$ ]] || { echo 'Invalid package=version entry in lock.' >&2; exit 1; }
+    if [[ "$spec" == fonts-liberation2=* ]]; then liberation_locked=true; fi
   done
+  "$liberation_locked" || { echo 'Package lock must include fonts-liberation2; regenerate the older lock for the approved font policy.' >&2; exit 1; }
 fi
 apt-get "${apt_options[@]}" --download-only --no-install-recommends -y install "${requested[@]}"
 shopt -s nullglob
@@ -70,7 +73,7 @@ while IFS= read -r -d '' library; do
   [[ "$target" == "$runtime/root/"* ]] || continue
   ln -sf -- "$target" "$runtime/libs/$name"
 done < <(find "$runtime/root" \( -type f -o -type l \) -name '*.so*' -print0)
-# Operators supply licensed source fonts; no substitution or font-license bypass.
+# Optional licensed source fonts take precedence over the approved free fallback.
 if [[ -n ${ENGLISH_FONT_DIR:-} ]]; then
   for name in times.ttf timesbd.ttf timesi.ttf timesbi.ttf; do
     [[ -f "$ENGLISH_FONT_DIR/$name" ]] || { echo "Missing approved English font: $ENGLISH_FONT_DIR/$name" >&2; exit 1; }
@@ -107,13 +110,23 @@ EOF
 source "$runtime/environment.sh"
 fc-cache -f
 [[ $(fc-match -f '%{family}' 'Noto Sans Tamil') == *'Noto Sans Tamil'* ]] || { echo 'Noto Sans Tamil was not found by private fontconfig.' >&2; exit 1; }
+# Prefer Times New Roman only when its complete four-face family is available.
+declare -A source_faces=()
+for style in Regular Bold Italic 'Bold Italic'; do
+  if [[ $(fc-match -f '%{family}' "Times New Roman:style=$style") == *'Times New Roman'* ]]; then
+    source_faces["$(fc-match -f '%{file}' "Times New Roman:style=$style")"]=1
+  fi
+done
+if ((${#source_faces[@]} != 4)); then
+  sed -i 's|</fontconfig>|<alias binding="same"><family>Times New Roman</family><prefer><family>Liberation Serif</family></prefer></alias></fontconfig>|' "$runtime/fonts.conf"
+fi
 declare -A english_faces=()
 for style in Regular Bold Italic 'Bold Italic'; do
   match=$(fc-match -f '%{family}' "Times New Roman:style=$style")
-  [[ "$match" == *'Times New Roman'* ]] || { echo "Times New Roman ($style) unavailable. Supply licensed times.ttf/timesbd.ttf/timesi.ttf/timesbi.ttf via ENGLISH_FONT_DIR; no substitute is permitted." >&2; exit 1; }
+  [[ "$match" == *'Times New Roman'* || "$match" == *'Liberation Serif'* ]] || { echo "Approved English font ($style) unavailable: expected Times New Roman or Liberation Serif." >&2; exit 1; }
   english_faces["$(fc-match -f '%{file}' "Times New Roman:style=$style")"]=1
 done
-((${#english_faces[@]} == 4)) || { echo 'Four distinct Times New Roman faces (regular/bold/italic/bold italic) are required.' >&2; exit 1; }
+((${#english_faces[@]} == 4)) || { echo 'Four distinct approved English faces (regular/bold/italic/bold italic) are required.' >&2; exit 1; }
 if [[ -n ${ENGLISH_FONT_DIR:-} ]]; then
   for name in times.ttf timesbd.ttf timesi.ttf timesbi.ttf; do
     [[ $(fc-scan -f '%{family}' "$runtime/fonts/$name") == *'Times New Roman'* ]] || { echo "Not an approved Times New Roman face: $name" >&2; exit 1; }

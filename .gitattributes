@@ -1,0 +1,2 @@
+# Shell entrypoints run on the native Linux deployment.
+*.sh text eol=lf

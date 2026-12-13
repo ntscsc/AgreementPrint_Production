@@ -28,7 +28,13 @@ Runtime requirements:
   Linux: install fontconfig and Noto Sans Tamil. Font availability is checked; missing
   Tamil fonts cause TAMIL_FONT_UNAVAILABLE rather than silent glyph substitutions.
   The DOCX font declaration remains Latha; the selected font is embedded in the PDF.
-  Install legally licensed Times New Roman for matching English source typography.
+  Linux: genuine Times New Roman remains preferred. The client-approved free fallback
+  is Liberation Serif (fonts-liberation2), mapped through provisioned fontconfig.
+  Four distinct regular/bold/italic/bold italic faces are required. ENGLISH_FONT_DIR
+  is optional when the approved fallback is available. Windows policy is unchanged.
+  The Linux fontconfig fallback was checked with genuine Debian Liberation faces;
+  agreement pagination/visual equivalence on Render still requires verification.
+  An older RENDERER_PACKAGES_LOCK must be regenerated to include fonts-liberation2.
 - Run npm run renderer:check before deployment. Ship renderer/, config/, the twelve
   private source templates, dist/, and node_modules. The converter/fonts must also exist
   on the target host; the application does not install dependencies at startup.

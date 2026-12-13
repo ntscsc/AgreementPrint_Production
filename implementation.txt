@@ -1,0 +1,25 @@
+The latest native Render deployment successfully downloaded all 185 Debian dependency packages but failed with:
+
+Times New Roman (Regular) unavailable. Supply licensed times.ttf/timesbd.ttf/timesi.ttf/timesbi.ttf via ENGLISH_FONT_DIR; no substitute is permitted.
+
+I now approve using Liberation Serif as a free, metrically compatible alternative to Times New Roman, provided the agreement layout and pagination are preserved.
+
+Make only the following changes:
+
+- Add the Debian fonts-liberation2 package to scripts/provision-renderer.sh.
+- Configure fontconfig to map Times New Roman to Liberation Serif when Times New Roman is unavailable.
+- Update the font validation checks to accept genuine Liberation Serif regular, bold, italic and bold italic faces.
+- Update any existing renderer font policy checks that would incorrectly reject this explicitly approved substitution.
+- Retain Noto Sans Tamil and the existing LibreOffice and Chromium rendering pipeline.
+- Preserve original DOCX templates, legal content, stamp previews and signature positioning.
+- Remove the mandatory ENGLISH_FONT_DIR requirement when Liberation Serif is available.
+- Retain all other startup and provisioning checks.
+- Verify Bash syntax and perform focused font-related checks where possible.
+
+No Docker, paid services, new architecture, database changes, frontend changes or unrelated testing.
+
+Do not repeat the Chromium-only investigation or the entire test suite.
+
+Do not commit, push or deploy automatically.
+
+Provide a short summary of modified files and confirm whether the existing Render build and start commands remain unchanged. Clearly report any unverified Linux rendering or formatting limitations.

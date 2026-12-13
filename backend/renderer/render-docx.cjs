@@ -422,18 +422,32 @@ async function rendererFingerprint() {
           await fs.readFile(path.join(process.env.SystemRoot || 'C:/Windows', 'Fonts', name))
         );
     } else {
-      const { stdout } = await promisify(execFile)(
-        'fc-match',
-        ['-f', '%{family}\n%{file}', 'Times New Roman'],
-        { timeout: 10000, windowsHide: true }
-      );
-      const [family, file] = stdout.trim().split('\n');
-      if (!family.includes('Times New Roman')) throw new Error('Missing source font');
-      english.update(await fs.readFile(file));
+      const faces = new Set();
+      let selectedFamily;
+      for (const style of ['Regular', 'Bold', 'Italic', 'Bold Italic']) {
+        const { stdout } = await promisify(execFile)(
+          'fc-match',
+          ['-f', '%{family}\n%{file}', `Times New Roman:style=${style}`],
+          { timeout: 10000, windowsHide: true }
+        );
+        const [family, file] = stdout.trim().split('\n');
+        const approved = family.split(',').map((name) => name.trim());
+        const chosen = approved.includes('Times New Roman')
+          ? 'Times New Roman'
+          : approved.includes('Liberation Serif') ? 'Liberation Serif' : null;
+        if (!chosen || (selectedFamily && selectedFamily !== chosen))
+          throw new Error('Missing approved English font family');
+        selectedFamily = chosen;
+        faces.add(file);
+        english.update(chosen).update(style).update(await fs.readFile(file));
+      }
+      if (faces.size !== 4) throw new Error('Missing approved English font face');
     }
   } catch {
     throw unavailable(
-      'Install the licensed Times New Roman source font before rendering agreements.',
+      process.platform === 'win32'
+        ? 'Install the licensed Times New Roman source font before rendering agreements.'
+        : 'Install Times New Roman or the approved Liberation Serif regular, bold, italic and bold italic faces before rendering agreements.',
       'DOCUMENT_FONT_UNAVAILABLE'
     );
   }
