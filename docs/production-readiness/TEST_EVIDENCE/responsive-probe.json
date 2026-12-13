@@ -1,0 +1,102 @@
+{
+  "checks": [
+    {
+      "name": "320px /customer/orders",
+      "status": "FAIL",
+      "details": {
+        "viewport": 320,
+        "width": 328,
+        "overflow": [
+          {
+            "tag": "A",
+            "class": "selected",
+            "right": 328,
+            "width": 70
+          }
+        ]
+      }
+    },
+    {
+      "name": "320px /customer/agreements/house-rental",
+      "status": "FAIL",
+      "details": {
+        "viewport": 320,
+        "width": 328,
+        "overflow": [
+          {
+            "tag": "A",
+            "class": "",
+            "right": 328,
+            "width": 66
+          }
+        ]
+      }
+    },
+    {
+      "name": "320px /customer/agreements/lease",
+      "status": "FAIL",
+      "details": {
+        "viewport": 320,
+        "width": 328,
+        "overflow": [
+          {
+            "tag": "A",
+            "class": "",
+            "right": 328,
+            "width": 66
+          }
+        ]
+      }
+    },
+    {
+      "name": "320px /customer/agreements/shop-rental",
+      "status": "FAIL",
+      "details": {
+        "viewport": 320,
+        "width": 328,
+        "overflow": [
+          {
+            "tag": "A",
+            "class": "",
+            "right": 328,
+            "width": 66
+          }
+        ]
+      }
+    },
+    {
+      "name": "320px /customer/agreements/customized-legal",
+      "status": "FAIL",
+      "details": {
+        "viewport": 320,
+        "width": 328,
+        "overflow": [
+          {
+            "tag": "A",
+            "class": "",
+            "right": 328,
+            "width": 66
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "right": 333,
+            "width": 146
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "right": 510,
+            "width": 157
+          },
+          {
+            "tag": "SPAN",
+            "class": "",
+            "right": 376,
+            "width": 23
+          }
+        ]
+      }
+    }
+  ]
+}

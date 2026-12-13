@@ -1,0 +1,72 @@
+{
+  "checks": [
+    {
+      "name": "320px /customer/orders",
+      "status": "PASS",
+      "details": {
+        "viewport": 320,
+        "width": 320,
+        "overflow": []
+      }
+    },
+    {
+      "name": "320px /customer/agreements/house-rental",
+      "status": "PASS",
+      "details": {
+        "viewport": 320,
+        "width": 320,
+        "overflow": []
+      }
+    },
+    {
+      "name": "320px /customer/agreements/lease",
+      "status": "PASS",
+      "details": {
+        "viewport": 320,
+        "width": 320,
+        "overflow": []
+      }
+    },
+    {
+      "name": "320px /customer/agreements/shop-rental",
+      "status": "PASS",
+      "details": {
+        "viewport": 320,
+        "width": 320,
+        "overflow": []
+      }
+    },
+    {
+      "name": "320px /customer/agreements/customized-legal",
+      "status": "PASS",
+      "details": {
+        "viewport": 320,
+        "width": 320,
+        "overflow": [
+          {
+            "tag": "LI",
+            "class": "",
+            "right": 333,
+            "width": 146
+          },
+          {
+            "tag": "LI",
+            "class": "",
+            "right": 510,
+            "width": 157
+          },
+          {
+            "tag": "SPAN",
+            "class": "",
+            "right": 376,
+            "width": 23
+          }
+        ]
+      }
+    },
+    {
+      "name": "Browser dynamic pricing update, refresh persistence and authoritative customer total",
+      "status": "PASS"
+    }
+  ]
+}

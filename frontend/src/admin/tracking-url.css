@@ -1,0 +1,50 @@
+.admin-fulfillment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+.admin-fulfillment-grid > .ops-card {
+  margin-bottom: 0;
+  min-width: 0;
+}
+.admin-fulfillment-grid h2 {
+  font-size: 20px;
+  line-height: 28px;
+  margin-top: 0;
+}
+.admin-tracking-url > p {
+  margin: 16px 0;
+}
+.admin-tracking-url input {
+  width: 100%;
+  max-width: 100%;
+  margin-top: 8px;
+}
+.tracking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.customer-delivery-tracking {
+  margin-bottom: 24px;
+}
+.customer-delivery-tracking p {
+  margin: 12px 0 16px;
+}
+@media (max-width: 1000px) {
+  .admin-fulfillment-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .tracking-actions {
+    flex-direction: column;
+  }
+  .tracking-actions button {
+    min-height: 44px;
+    width: 100%;
+  }
+}

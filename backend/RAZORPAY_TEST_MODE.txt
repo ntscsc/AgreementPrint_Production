@@ -1,0 +1,39 @@
+Razorpay Test Mode setup
+
+Use Node 22 and the existing PostgreSQL/Supabase configuration. No Prisma schema change or new migration is required by this integration. Do not reset the database.
+
+Backend-only configuration in backend/.env:
+RAZORPAY_KEY_ID=<your Test Mode public key beginning rzp_test_>
+RAZORPAY_KEY_SECRET=<matching Test Mode API secret>
+RAZORPAY_WEBHOOK_SECRET=<secret configured for your Test Mode webhook>
+The .env.example contains empty placeholders only. Never put either secret in VITE_ variables. Live keys are rejected by the SDK adapter, regardless of NODE_ENV. Missing test credentials disable payment initiation/verification with 503.
+
+The official razorpay Node SDK 2.9.8 was already installed; this implementation uses it for Orders.create and Payments.fetch. HTTP calls are limited to ten seconds; provider error details are sanitized. Restart backend after configuring environment variables.
+
+Test dashboard: enable automatic capture for this application. An authorized payment remains PROCESSING and does not confirm fulfillment or create commission until captured. Subscribe to payment.authorized, payment.captured, payment.failed and order.paid. Point a reachable HTTPS test webhook at /api/v1/payments/razorpay/webhook. This endpoint must receive exact raw bytes and X-Razorpay-Signature; configure its dashboard secret to match backend/.env. Localhost needs a securely configured development tunnel for actual dashboard delivery. This task does not configure a tunnel or change dashboard settings.
+
+Existing endpoints (no parallel architecture):
+POST /api/v1/orders -- existing submitted agreement, selected stamp, delivery fields; server pricing snapshot.
+POST /api/v1/payments/razorpay/order -- JWT customer, { orderId }; returns public key, provider order ID, amount in paise, currency and internal identifiers. No client amount accepted.
+POST /api/v1/payments/razorpay/verify -- JWT customer; { razorpayOrderId, razorpayPaymentId, razorpaySignature }. HMAC verified against stored order ID, then fetches provider payment and reconciles identifiers, amount, currency and status.
+POST /api/v1/payments/razorpay/failure -- JWT customer; { razorpayOrderId, code?, description? }. Informational checkout report, cannot change authoritative payment state.
+POST /api/v1/payments/razorpay/webhook -- signature authentication; raw JSON.
+GET /api/v1/payments -- only the authenticated customer's records.
+GET /api/v1/orders/:orderId and /tracking -- existing customer order/tracking.
+
+Durable webhook deduplication uses an existing ActivityLog row keyed by SHA-256 of the exact signed body; INSERT ON CONFLICT DO NOTHING prevents duplicate-delivery races. The receipt is written after reconciliation. A crash before receipt is safely replayed because capture has an order row lock, conditional payment update, unique gateway payment ID, unique Commission.orderId and a single fulfillment transition. Completed/refunded payments cannot be overwritten by late failure/authorization. No new webhook table or migration is needed. Keep these audit receipts when retaining payment history.
+
+Cancelled/failed browser Checkout can reuse the unpaid Razorpay order; it cannot assert payment status. Captured events can recover a missed browser callback. Captures at stale prices/cancelled orders are audited and do not confirm fulfillment. A retry after such a capture requires operational reconciliation rather than automatic fulfillment/refund. Refund automation and Live Mode are outside this release.
+
+Verification commands:
+backend: npm run build; npm run lint; npm run typecheck
+backend: TEST_DATABASE_URL=<DEDICATED DISPOSABLE DATABASE> npm test
+frontend: npm run build; npm run test:payments
+Never run database tests against an existing customer database; the existing integration test helper clears the explicitly designated test database.
+
+Real acceptance must use Test Mode only: customer payment page, agent code, server amount, Checkout success/failure/dismissal; verify Payment COMPLETED, Order PAYMENT_CONFIRMED, Commission PENDING (To Commission), refresh, duplicate delivery/callbacks. A mocked provider/browser cannot establish actual Razorpay success. See the root RAZORPAY_IMPLEMENTATION_REPORT.txt for this environment's actual results and blockers.
+
+References:
+https://razorpay.com/docs/payments/server-integration/nodejs/integration-steps/
+https://github.com/razorpay/razorpay-node
+https://github.com/razorpay/markdown-docs/blob/master/webhooks/validate-test.md

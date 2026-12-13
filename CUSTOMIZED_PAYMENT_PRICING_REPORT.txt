@@ -1,0 +1,60 @@
+UPDATE: USER-APPROVED CUSTOMIZED SERVICE FEE CONFIGURED
+The user approved a service charge of INR 200.00. Applied through the existing authenticated Admin AgreementType PATCH API to CUSTOMIZED_LEGAL (49201429-c4d7-4656-a1cf-54779ba81000) in the running application's database. Read-back confirmed serviceFee 200.00; all other agreement-type records remained unchanged.
+Actual browser confirmation -> payment verification passed: service fee 200.00, stampPaperCost 0.00, totalAmount 200.00, stampPaper null; enabled Pay 200.00 via Razorpay button; no unavailable-pricing warning. Zero preview/render and stamp requests. No gateway initialization/payment was attempted in this configuration-only check.
+This update supersedes the earlier zero-fee/configuration-blocked statements below. Real Customized Test Mode payment and the earlier backend-runtime/customer-browser limitations remain unverified.
+Evidence: .verify/custom-pricing-200/configuration.json, browser.json, payment-after.png.
+
+EARLIER INVESTIGATION (HISTORICAL)
+CUSTOMIZED PAYMENT PRICING INVESTIGATION
+
+STATUS: PARTIALLY IMPLEMENTED; NON-ZERO RUNNING-APP VERIFICATION BLOCKED BY CONFIGURATION
+
+ROOT CAUSE
+The actual running application (frontend localhost:3000, API 127.0.0.1:5000) stores CUSTOMIZED_LEGAL AgreementType.serviceFee = 0. Admin API returned type ID 49201429-c4d7-4656-a1cf-54779ba81000 with serviceFee "0". Its createdAt and updatedAt were identical, consistent with its seeded default. The idempotent seed does not specify a service fee; the schema defaults it to 0 and seed preserves existing records.
+The real browser uploaded multipage.pdf, saved it, opened confirmation, and clicked Proceed to Payment. The pricing response was serviceFee "0.00", stampPaperCost "0.00", totalAmount "0.00", stampPaper null. The frontend read these exact fields correctly. There was no type, ID, currency, endpoint, or response-property mismatch and no frontend fallback creating this zero.
+Order creation already rejects nonpositive totals with PRICING_NOT_CONFIGURED. Since Customized correctly has no stamp cost, its total remains zero. House/Lease/Shop in this running database also have serviceFee 0, but their stamp selection can supply a positive total.
+The previous non-zero verification used a separate local verification database with an existing fee 500. It did not establish that the running app had that fee configured. That distinction explains the earlier misleading conclusion.
+
+CHANGES
+frontend/src/commerce/Pages.jsx: check that the quoted total is present, finite and positive before enabling payment; show a pricing configuration warning immediately for unavailable totals; guard submission too. The displayed amounts still come from the shared quote or locked-order snapshot. No price was invented or copied between databases.
+backend/tests/customized-pricing.test.ts: three integration regressions exercise real persisted configuration through the existing Admin API, customer quote, order snapshot, and payment initialization. They verify zero configuration fails order creation and two non-zero decimal fees (307.45 and 618.90, test fixtures only) propagate through repricing and exact paise conversion. The gateway is faked only in automated tests; no successful payment is simulated by these new tests. Other agreement-type fee rows remain unchanged.
+No backend production pricing/order/payment/gateway code, seed, schema, migration, stamp logic, template logic or uploaded-source handling was changed.
+Verification scripts/results/screenshots are under .verify/custom-pricing-live and .verify/custom-pricing-configured, with scripts under .verify.
+
+CONFIGURED FEE
+Running app: 0.00 INR, confirmed through authenticated Admin API and actual customer pricing API/browser.
+Separate existing verification database agreementprint_preview: 500.00 INR. Its value was read as-is and never written into the running app. This value is evidence for the separate environment only, not an approved price for the running app.
+The intended non-zero running-app fee/configuration source was requested from the user and remains pending. No configuration was altered without that information.
+
+VERIFIED: ACTUAL RUNNING APP BROWSER
+Supported multipage PDF uploaded, saved and submitted through confirmation -> Proceed to Payment.
+Agreement ID 5e38ee0f-a47d-4c8a-8d4c-e5d3a7578973 belongs to clearly named test customer CUSTOMIZED PRICING TEST.
+Before: service fee and total 0.00; Pay 0.00 via Razorpay enabled.
+After: actual configured zero still accurately displayed; Pay disabled; explicit configuration warning visible.
+Zero customer preview/rendering requests and zero stamp requests/UI. No gateway initialization was attempted at zero. No successful payment was created.
+Artifacts: .verify/custom-pricing-live/results.json (before), after-results.json, confirmation.png, payment.png, payment-after.png.
+
+VERIFIED: SEPARATE EXISTING NON-ZERO CONFIGURATION BROWSER
+Normal upload -> confirmation -> Proceed to Payment showed service fee 500.00, total 500.00, Pay 500.00 via Razorpay enabled. No pricing warning and no stamp UI/requests or preview/render requests.
+Clicking the shared Pay button created pending order 016ee907-39a9-49d6-ae3a-93f06fdaf02d with baseAmount=500, totalAmount=500, stampPaperCost=0, stampPaperOptionId=null and paidAt=null.
+The existing shared Razorpay initialization endpoint returned HTTP 502 PAYMENT_GATEWAY_ERROR. Checkout UI did not appear. No custom gateway implementation or fake browser checkout was used. Underlying gateway failure details are deliberately not exposed by the existing adapter, so a particular network/credential cause is NOT claimed.
+Artifacts: .verify/custom-pricing-configured/results.json, payment.png, gateway.png.
+
+TESTS
+Full backend suite: 25 suites, 311 tests passed, 0 failed (121.521 seconds). Includes Customized pricing/submission/payment initialization, order/commerce, and Razorpay security coverage.
+New persisted-pricing regression: 3 passed. An initial new-test expectation incorrectly required HTTP 201 for an existing pending-order update; corrected to the established HTTP 200 update contract, then reran the entire suite successfully.
+Frontend payment tests: 6 passed, 0 failed.
+Backend typecheck: passed, including test types. Backend lint: passed.
+Frontend production build: passed, 47 modules.
+Browser assertions and screenshots verified the configuration failure and the separate non-zero path. Screenshots visually inspected.
+Full suite used only disposable agreementprint_preview_tests on task-owned local PostgreSQL port 55439; the running app database was not reset. Browser checks add clearly named test customers/agreements and the separate pending order; they do not fabricate captured payments.
+
+NOT VERIFIED / BLOCKED
+Non-zero fee on the actual running application and its real Razorpay pending-order initialization: BLOCKED until the intended configured fee/environment is supplied. The running application's authoritative value is genuinely zero.
+Real gateway acceptance of exact paise amount and Test Mode checkout UI: NOT VERIFIED. The separate browser run reached the shared endpoint but received 502; automated integration tests verified exact gateway input using the test adapter.
+No payment success/capture was performed during browser verification. Do not present this as a completed pricing-data fix: the missing non-zero configuration is still required.
+
+REGRESSION: ACTUAL RUNNING APP HOUSE / LEASE / SHOP
+All three browser payment-page checks passed using new test drafts and the existing STAMP_100 selection. Each quote preserved its configured service fee 0.00 plus configured stamp price 100.00 = total 100.00. Each browser displayed Pay 100.00 via Razorpay enabled and the stamp cost row, with no pricing warning. No Pay action/payment was performed for these regression drafts.
+Details and agreement IDs: .verify/custom-pricing-live/fixed-type-regression.json; individual payment screenshots in the same directory.
+This also directly confirms why fixed-type payment pages can show positive totals in this environment despite their zero service fees. Their pricing and shared payment implementation remain unchanged; only invalid totals are blocked before submission.

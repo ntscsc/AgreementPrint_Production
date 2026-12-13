@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "compiledLatestSource": true,
+  "productionMode": true,
+  "readiness": 200,
+  "adminLogin": 200,
+  "customerSignup": 201,
+  "privateCacheHeaders": true,
+  "invalidToken": 401,
+  "existingAdminAndPricingSurviveRestart": true,
+  "externalServicesDisabled": true
+}

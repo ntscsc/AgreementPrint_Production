@@ -1,0 +1,181 @@
+.customer-app .agreement-selection-panel {
+  padding: 24px;
+  background: white;
+  border: 1px solid var(--line, #e5e1d8);
+  border-radius: 4px;
+  box-shadow: 0 1px 2px #0000000d;
+}
+.agreement-selection-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: end;
+}
+.agreement-selection-field {
+  min-width: 0;
+}
+.agreement-selection-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4e453a;
+  margin-bottom: 8px;
+}
+.agreement-selection-dropdown {
+  position: relative;
+}
+.customer-app .agreement-selection-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #d9d3c6;
+  border-radius: 4px;
+  background: #faf9f5;
+  color: var(--cm);
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+}
+.customer-app .agreement-selection-trigger.has-selection {
+  color: #1c1b1b;
+  font-weight: 500;
+}
+.agreement-selection-trigger > img {
+  flex: none;
+  object-fit: contain;
+}
+.agreement-selection-trigger > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.agreement-selection-chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid #775928;
+  border-bottom: 1.5px solid #775928;
+  transform: rotate(45deg);
+  flex: none;
+  margin: 0 2px 4px 8px;
+}
+.agreement-selection-trigger[aria-expanded="true"] {
+  border-color: #b08d57;
+}
+.agreement-selection-trigger[aria-expanded="true"]
+  .agreement-selection-chevron {
+  transform: rotate(225deg);
+  margin-bottom: 0;
+}
+.agreement-selection-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  max-height: min(360px, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  background: white;
+  border: 1px solid #ded5c4;
+  border-radius: 4px;
+  box-shadow: 0 6px 16px #00000012;
+}
+.agreement-selection-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  min-height: 64px;
+}
+.agreement-selection-option.is-active {
+  background: #f3f1ec;
+  outline: 1px solid #e5dfd4;
+  outline-offset: -1px;
+}
+.agreement-selection-option[aria-selected="true"] {
+  background: #faf4e8;
+}
+.agreement-selection-option[aria-selected="true"].is-active {
+  outline-color: #b08d57;
+}
+.agreement-selection-option-icon {
+  flex: none;
+  width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.agreement-selection-option-copy {
+  flex: 1;
+  min-width: 0;
+}
+.agreement-selection-option-copy strong {
+  display: block;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 600;
+}
+.agreement-selection-option-copy small {
+  display: block;
+  color: var(--cm);
+  font-size: 11px;
+  line-height: 17px;
+  margin-top: 3px;
+}
+.agreement-selection-indicator {
+  width: 12px;
+  flex: none;
+  color: #775928;
+}
+.customer-app .agreement-selection-panel .agreement-selection-create {
+  min-height: 48px;
+  padding: 12px 20px;
+  font-size: 14px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.customer-app .agreement-selection-description {
+  margin-top: 14px;
+  color: var(--cm);
+  font-size: 13px;
+  line-height: 21px;
+}
+@media (max-width: 900px) {
+  .agreement-selection-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .customer-app .agreement-selection-panel .agreement-selection-create {
+    justify-self: start;
+    grid-row: 2;
+  }
+}
+@media (max-width: 600px) {
+  .customer-app .agreement-selection-panel {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .agreement-selection-controls {
+    display: contents;
+  }
+  .customer-app .agreement-selection-description {
+    margin: 12px 0 20px;
+    order: 1;
+  }
+  .customer-app .agreement-selection-panel .agreement-selection-create {
+    order: 2;
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+  .agreement-selection-option {
+    padding-inline: 8px;
+    gap: 8px;
+  }
+}

@@ -1,0 +1,19 @@
+House Rental corrections
+Files changed:
+frontend/src/customer/Collection.jsx
+frontend/src/customer/Pages.jsx
+backend/src/services/house-rental.service.ts
+backend/src/services/agreement-lifecycle.service.ts
+backend/tests/house-rental.test.ts
+
+House execution-date input removed from collection and its group-driven Review. Backend executionDate schema/database field retained for compatibility with existing records/APIs and other agreement types; source template mapping/rendering unchanged, so no execution-date placement invented. Place of execution remains collected, saved and reviewed with its existing template mapping.
+Duration is displayed as a read-only 11 months. New House form state and saved payload supply durationMonths=11 and leasePeriodMonths=11. Existing House drafts display the configured term and persist it when saved. Customer names/addresses/financial particulars remain intact.
+House service rejects any provided durationMonths or leasePeriodMonths other than11 on create/update. Partial updates merge existing persisted details before date checks, so changing only one date cannot bypass validation. Completion/preview lifecycle independently validates term and dates. Existing inclusive date semantics are preserved: round(((end-start)/86400000+1)/30.4375) must equal11; no one-month tolerance is allowed for House. Lease/Shop shared validation remains unchanged.
+Electricity responsibility, notice period and renewal were already absent from Collection's customer inputs and group-driven Review; they remain absent. Their fixed source wording and the source template files were not modified.
+The shared Shell navbar now contains one customer brand and Home/My Agreements/Track Order navigation. Sign Out and the existing reload-current-page brand click behavior remain. No profile dropdown was introduced.
+
+Browser: actual isolated local PostgreSQL/backend/Vite stack. All seven House steps; no execution-date input; read-only duration; exactly one header brand asserted on each step; save/edit/reload; English100/200 and Tamil100/200 previews; Proceed to Payment: PASS. Evidence: .verify/house-corrections-browser/results.json. Existing client template renderer was used unchanged.
+Frontend production build passed. Backend typecheck/build passed. Final lint/test results will be appended after the final run. Earlier failures were outdated 12-month House fixtures; these now use valid11-month dates, and reverse-date requests are expected to fail at creation rather than completion. Added crafted2/6/12/24-month and partial-date-update rejection tests.
+No schema migration, existing database reset, authentication, payment or client-template changes. Verification uses only the existing isolated local test databases; the test suite clears its explicitly designated disposable test database.
+
+FINAL: backend 23 suites / 301 tests passed. Backend typecheck/build and final lint passed; frontend build passed. Actual browser verification of four House variants, all collection steps, brand count, edit/save/refresh and payment navigation passed. All12 source template hashes unchanged. No remaining observed failure in the requested checks. Date semantics retain the application's rounded inclusive-month calculation, rather than introducing a new calendar-day rule.

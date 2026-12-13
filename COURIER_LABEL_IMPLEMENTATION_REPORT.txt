@@ -1,0 +1,182 @@
+﻿COURIER FROM & TO PDF IMPLEMENTATION REPORT
+Date: 9 December 2026
+
+Implemented and verified: order-based courier PDF generation and actual browser
+file downloads for all four agreement types. Full live paid-checkout acceptance
+remains blocked by the external Razorpay Checkout script failing to load.
+
+CONFIRMED ROOT CAUSE
+The existing sender/recipient models, protected endpoint and binary download
+mechanism already existed. The checkout collected only recipient data. Customer
+profiles have fullName/mobile but no contact-address fields. OrderService then
+explicitly assigned senderAddress/senderCity/senderState/senderPincode from the
+previous snapshot or null, discarding submitted sender address values. Thus new
+orders had incomplete sender snapshots and the label endpoint returned 409.
+
+Actual application reproduction: administrator login 200, orders request 200,
+courier endpoint 409 INCOMPLETE_COURIER_ADDRESS, with senderMobile, senderAddress,
+senderCity, senderState and senderPincode missing on the inspected historical
+order. The admin button was disabled because these details were missing.
+Evidence: .verify/courier-label/live-probe.json and historical-missing-details.png.
+Previous task evidence also documented a stale backend rejecting recipient fields;
+that is separate from the confirmed missing-sender-data failure reproduced here.
+
+CHANGES
+- Added compact customer contact completion to checkout. Existing account name
+  and mobile are prefilled/read-only; absent values can be supplied. The customer's
+  own contact address is explicit and separate from the existing delivery section.
+- Checkout validates and submits sender contact fields along with delivery fields.
+- Backend validates the sender snapshot before order creation. Authenticated
+  customer identity takes priority over submitted identity; missing account values
+  can be completed. Earlier sender snapshots take priority on pending retries.
+- Reused the existing six sender and six recipient/delivery order fields. No new
+  data model, database columns, migration or destructive operation was necessary.
+- Existing courier endpoint remains administrator-only with UUID validation.
+- PDF uses black text, A4 paper, a compact bordered label, bold headings and names,
+  divider, larger recipient type, automatic wrapping, local Tamil fonts and safely
+  inserted text. Excessive line breaks are normalized; long labels reduce type
+  size within readable bounds. No external PDF generation service is used.
+- Binary response has application/pdf, private/no-store caching and attachment
+  filename Courier_Label_<actual orderNumber>.pdf.
+- Existing admin button now says Download FROM & TO PDF, uses the order reference
+  in its filename, and retains loading, request locking and error handling.
+- Courier-specific binary validation rejects JSON/non-PDF responses before saving.
+  Other administrator document binary downloads retain their original behavior.
+- Existing Blob object-URL cleanup is retained.
+
+FIELD SOURCES
+FROM full name: existing order snapshot, otherwise authenticated Customer.fullName;
+  explicit customer completion is used only when that account field is missing.
+FROM mobile: existing order snapshot, otherwise authenticated Customer.mobile;
+  explicit customer completion is used when missing, including Google accounts.
+FROM address/city/state/PIN: existing order snapshot, otherwise customer's own
+  explicit contact information completed at checkout.
+TO full name/mobile: payment-page recipientName/recipientMobile.
+TO address/city/state/PIN: payment-page deliveryAddress/deliveryCity/deliveryState/
+  deliveryPincode. Values are trimmed and mobiles normalized by existing validation.
+Every displayed PDF value comes from that requested order's persisted snapshot.
+No owner/tenant, administrator, office or recipient address is inferred as FROM.
+
+MISSING HISTORICAL DATA
+Historical orders remain readable. The existing administrator completion form
+collects only genuinely missing sender details, protects existing saved fields,
+and leaves recipient details unchanged. Whitespace-only values can be completed.
+The backend returns actionable 409 errors for incomplete courier details rather
+than generating an incomplete label or inventing customer information. A historical
+order also missing recipient fields gets a named-field error; no recipient data
+is silently replaced.
+
+MODIFIED IMPLEMENTATION FILES
+backend/src/services/order.service.ts
+backend/src/services/courier-label.service.ts
+backend/src/validators/delivery.validator.ts
+backend/src/controllers/admin-operations.controller.ts
+frontend/src/commerce/CustomerContact.jsx (new)
+frontend/src/commerce/Pages.jsx (checkout contact integration only)
+frontend/src/commerce/delivery.js
+frontend/src/admin/CourierLabel.jsx
+frontend/src/admin/api.js
+frontend/package.json (test:courier command)
+
+REGRESSION TEST FILES
+backend/tests/delivery.test.ts
+backend/tests/checkout-contract.test.ts
+frontend/tests/delivery-workflow.test.cjs
+frontend/tests/courier-download.test.cjs (new)
+Reproducible verification scripts and evidence are under .verify/courier-label/.
+
+DATABASE AND RUNTIME
+Actual frontend: http://localhost:3000
+Actual API: http://127.0.0.1:5000, proxied by Vite through /api/v1.
+Configured application database: PostgreSQL on
+aws-1-ap-northeast-1.pooler.supabase.com:5432, database postgres.
+Direct standalone database inspection initially could not connect; application
+API access subsequently succeeded. Existing schema-readiness checks, successful
+order creation and persisted field reads confirm the required columns are usable.
+No application database schema or historical record was altered/deleted.
+A dedicated existing local database, document_render_tests on port 55448, was used
+for destructive test-fixture resets; these were never run against the application
+database. Its existing seven migrations were verified up to date.
+No migration, backup, database reset or client regeneration was needed for this
+implementation because schema and Prisma model fields were reused unchanged.
+Relevant backend source was reloaded by its existing nodemon watcher. Restart was
+confirmed by port 5000 changing process owner from 7728 to 19960. All four persisted
+orders remained downloadable after this restart.
+
+AUTOMATED VERIFICATION
+Backend: all 395 tests in 32 suites PASS, including payment verification with an
+isolated FakeRazorpayGateway and real database snapshots for all four types.
+Targeted delivery/checkout suites: 29 tests PASS.
+Frontend: all 47 delivery, courier binary, payment and operations tests PASS.
+Backend typecheck (application and tests), build and lint: PASS.
+Frontend production build: PASS. No frontend lint/typecheck scripts are defined.
+Renderer runtime check: PASS; Chromium, LibreOffice, Nirmala UI Tamil font and
+client source hashes available.
+Existing document rendering and preview regression suites passed unchanged.
+Evidence: all-backend-tests.json, targeted-tests.json, frontend-tests.log.
+
+ACTUAL APPLICATION BROWSER VERIFICATION
+Used safe test customer courier1796817266221 and synthetic contact data.
+Customer username/password login and administrator login were exercised in the
+actual browser. Test agreements were prepared via authenticated application APIs;
+contact/delivery entry and order creation were exercised using the actual checkout
+UI. No browser/API responses were mocked during this application verification.
+
+House Rental: NTS-20261209-F2064210, Rs.100 stamp, downloaded successfully.
+Lease: NTS-20261209-1A097E84, Rs.200 stamp, downloaded successfully.
+Shop Rental: NTS-20261209-4F1BC75F, Rs.100 stamp, downloaded successfully with Tamil.
+Customized Legal: NTS-20261209-3348622C, long name/address, downloaded successfully.
+
+For each order, checked sender/recipient snapshots against submitted data, normal
+admin Delivery visibility, enabled courier button, real browser download event,
+reference-based filename, PDF signature, page refresh and repeated download.
+No page JavaScript errors were recorded. After changing the synthetic customer's
+profile name, all four original sender snapshots and PDF downloads remained
+unchanged; the test profile name was then restored. All four labels downloaded
+again after restarting the actual backend. Historical missing-sender UI was also
+verified in the browser. Google-backed customers missing profile mobile were
+covered by backend integration tests, not a live Google OAuth login.
+
+Independent PyMuPDF inspection opened the downloaded files, extracted every
+expected field and rendered them to PNG. All four are single-page A4 PDFs, with
+embedded fonts, black text and every text bounding box inside the paper. Inspected
+rendered English, Tamil/mixed, long-name and long-address labels visually: readable,
+properly aligned, no overlap/clipping and ready for printing.
+Evidence: actual-browser-results.json, pdf-inspection.json,
+profile-snapshot-results.json, restart-browser-results.json.
+
+SCREENSHOTS AND ACTUAL DOWNLOADED FILES
+Directory (absolute):
+D:\Madhesh\Freelancing\Project AgreementPrint\Codebase\.verify\courier-label\
+
+Corrected admin courier section: house-rental-label-section.png
+Full admin details including normal Delivery: house-rental-admin.png
+Tamil downloaded PDF rendering: shop-rental-pdf.png
+Long-name/address downloaded PDF rendering: customized-legal-pdf.png
+English sample: Courier_Label_NTS-20261209-F2064210.pdf
+Tamil/mixed sample: Courier_Label_NTS-20261209-4F1BC75F.pdf
+Long-name/address sample: Courier_Label_NTS-20261209-3348622C.pdf
+Lease sample: Courier_Label_NTS-20261209-1A097E84.pdf
+Each type also has its own checkout/admin/section screenshots. Repeated and
+post-restart downloads are saved with repeat- and after-restart- prefixes.
+
+PRESERVED FUNCTIONALITY AND LIMITATIONS
+Agreement DOCX templates, legal content, preview components, document layout,
+pagination, watermark/stamp rendering and agreement PDF services were not edited.
+Pricing, commission, tracking, fulfillment and Razorpay calculation/verification
+code was not changed. Existing preview regression tests and source checks pass.
+The synthetic API-created agreement fixtures show a missing-template message in
+the admin preview panel for their template configuration; this was not modified
+as part of the courier-only task. Courier PDFs download independently of that
+agreement rendering configuration.
+
+Live payment limitation: actual Razorpay initialization returns 201 and the
+returned key is confirmed rzp_test_. However, external Razorpay Checkout fails to
+load in this browser and the UI reports "Could not load the payment gateway.
+Please try again." Thus no live test payment was completed, the four synthetic
+orders remain PENDING_PAYMENT, and the complete paid-order -> Orders-list -> label
+workflow cannot be claimed verified. No real financial transaction was performed.
+Evidence: actual-payment-results.json and razorpay-checkout.png. Authenticated
+paid-order payment/label integration tests pass with the isolated test provider.
+This external checkout dependency must be available to complete that remaining
+acceptance check; it was not bypassed or replaced in the running application.

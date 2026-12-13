@@ -1,0 +1,13 @@
+{
+  "isolated": true,
+  "clientDatabaseContacted": false,
+  "verificationSql": 0,
+  "migration-status": 0,
+  "migration-redeploy": 0,
+  "seed": 0,
+  "candidateRejectsMissingTarget": true,
+  "candidateRejectsOwner": true,
+  "runtimeCutoverBlocked": true,
+  "runtimeBlockMessage": "Migration history is missing, modified, failed or invisible to the candidate; do not switch DATABASE_URL",
+  "compiledProductionHealth": 200
+}

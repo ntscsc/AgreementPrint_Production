@@ -1,0 +1,32 @@
+MONTHLY COMMISSION SEARCH ? CURRENT STATUS: LIVE RESTART BLOCKED
+
+Confirmed actual-dashboard reproduction:
+GET http://localhost:3000/api/v1/admin/commissions/monthly?month=2026-12&page=1&limit=5&search=JANAR001
+HTTP 400 VALIDATION_ERROR, params.id: Invalid UUID format.
+The monthly path segment is being handled as the generic commission UUID identifier by the old backend process on port 5000 (PID 6564). This is independent of the search string. Agent codes are correctly sent as query text, not broker UUIDs.
+Source and rebuilt dist register the static monthly routes before /commissions/:id. That existing correct implementation cannot update the old process until it restarts. Backend compile/build is complete.
+
+Files modified in this task:
+backend/tests/monthly-commission.test.ts ? actual Express HTTP regression covering no search, JANAR001/lowercase/name/partial/whitespace, no-referral broker, unknown broker, clear search, status/month filters, summary invariance, authorization, valid and invalid UUID detail routes. Uses isolated test-only fixtures.
+backend/src/routes/admin-operations.routes.ts ? document mandatory static-before-dynamic route ordering; no UUID validation weakened.
+frontend/src/admin/MonthlyCommissions.jsx ? use readable field labels and a retry message instead of exposing internal params.id paths. Errors are still reported; requests are not fabricated as successful.
+Existing backend/dist and frontend/dist were rebuilt.
+No delivery, courier label, agreement preview/template, payment, tracking or calculation changes were made.
+
+Executed checks:
+PASS backend build, lint and TypeScript checks.
+PASS frontend production build and 43 frontend tests.
+PASS monthly commission integration suite: 9 tests, including the new routing/search regression. PostgreSQL test data was confined to agreementprint_task07 on the isolated local test cluster. No active customer orders, brokers, referrals or payouts were changed for testing.
+Actual dashboard browser reproduction PASS (failure captured); successful live acceptance NOT yet passed.
+
+Evidence:
+.verify/commission-search-fix/actual-network-before-restart.json ? exact real browser request and backend response.
+.verify/commission-search-fix/actual-dashboard-before-restart.png ? actual admin dashboard reproduction.
+.verify/commission-search-fix/tests.txt ? HTTP integration results.
+.verify/commission-search-fix/frontend-tests.txt ? frontend tests.
+.verify/verify-commission-active.cjs ? prepared live acceptance runner for the actual localhost:3000 dashboard and configured database, including name/code/case/whitespace, summary checks, Search/Enter, filters, clear and refresh. No mocked API responses.
+
+Operational blockers and recovery:
+Windows denied access to stop PID 6564. A replacement process on port 5001 was attempted, but this restricted session could not connect that process to the configured Supabase database. That replacement was stopped, frontend proxy changes were fully reverted, and the temporary .env.local override was removed. The normal dashboard still points to the original port 5000. No inaccessible process was forcibly terminated or security restriction bypassed.
+Required action: in the terminal owning the old backend, stop it, then run npm start from Codebase/backend. The rebuilt output already contains the static monthly routes. After restart, run the prepared live runner and verify the normal dashboard before declaring the issue fixed. I requested this restart during the task.
+A successful after-restart screenshot/network response is not claimed. Current active database records were not altered to manufacture search results. No unnecessary dependency or schema migration was added.

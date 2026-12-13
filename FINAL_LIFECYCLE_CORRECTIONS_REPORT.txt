@@ -1,0 +1,35 @@
+FINAL LIFECYCLE CORRECTIONS REPORT
+
+STATUS: CORRECTION IMPLEMENTED; REQUIRED REAL-BROWSER ACCEPTANCE BLOCKED, NOT COMPLETE
+
+Exact source files changed in this pass
+- backend/src/services/order.service.ts: customer tracking now resolves timeline completion against the current operational state, rather than every state ever visited. A backward correction clears future completion markers in the response. Full history remains intact. Timeline dates use the most recent occurrence of a state; payment confirmation can use persisted paidAt. Cancellation retains the existing history-based presentation.
+- frontend/src/commerce/Pages.jsx: a completed timeline stage with no recorded timestamp displays a dash rather than incorrectly saying Pending. No date is fabricated for a skipped stage.
+- backend/tests/admin-operational-orders.test.ts: strengthened the existing operational correction test to verify completed markers, absence of future timestamps after backward corrections and latest history timestamps.
+Additional artifacts: FINAL_LIFECYCLE_CORRECTIONS_REPORT.txt; .verify/verify-final-lifecycle-payment.cjs; .verify/final-lifecycle-browser/browser.json and payment-after.png; full test/lint logs. Builds regenerated compiled output.
+
+Existing implementation reviewed and retained
+Admin operational choices: PROCESSING, PRINTED, DISPATCHED, DELIVERED, CANCELLED. The current state is displayed separately and omitted from alternatives. PAYMENT_CONFIRMED remains system/payment-controlled. Paid active operational states allow forward/backward corrections; CANCELLED remains terminal to preserve existing cancellation/commission semantics. Same-state requests are idempotent. Unpaid orders cannot advance fulfillment. Payment records are not modified by operational changes; existing audit/history/notification infrastructure persists changes.
+Customer paid-order queries use the same paidAt-not-null AND related COMPLETED-payment rule as Admin, plus customer ownership. Agreement APIs expose isPaid/displayStatus/checkoutAllowed from persisted payments/order while retaining the separate draft/submission lifecycle. Paid View actions open the order, direct checkout links redirect, and server-side order/payment initialization reject already-paid agreements. Unpaid agreements/drafts remain resumable and excluded from the paid order list.
+No pricing, Razorpay integration, template, schema or migration changes. Customized remains INR 200 service fee, zero stamp charge.
+
+Browser verification performed in this pass
+Actual customer test account login -> existing uploaded multipage PDF confirmation -> payment page -> Pay with Razorpay.
+Verified serviceFee 200.00, stampPaperCost 0.00, totalAmount 200.00, stampPaper null; Pay 200.00 enabled; zero preview/render and stamp requests.
+Actual Razorpay initialization returned HTTP 201 with Test Mode key and exact amount 20000 paise. A real pending gateway order was initialized through the unchanged shared integration.
+BLOCKED: https://checkout.razorpay.com/v1/checkout.js failed net::ERR_NETWORK_ACCESS_DENIED. Checkout UI did not appear and no payment succeeded. No successful payment was faked or simulated.
+Evidence: .verify/final-lifecycle-browser/browser.json and payment-after.png. Artifact status is PARTIAL, pricing/initialization passed; gateway/browser acceptance blocked.
+
+Backend restart
+Attempted a staged replacement on port 5507 before stopping the working port-5000 backend. The replacement could not connect to the configured Supabase database (Prisma P1001). It could start the development HTTP listener without a database, which is insufficient for acceptance. The staged replacement was stopped; the working backend was preserved. Restart/switch to the new build is therefore NOT VERIFIED/NOT COMPLETED: it requires an environment with database connectivity. No database reset or destructive action was used.
+
+Remaining browser acceptance
+NOT PERFORMED: a successful new Test Mode payment; real paid agreement logout/login/navigation without another checkout; paid-only customer order list after relogin; Admin forward/backward corrections and corresponding customer tracking/history refresh using the newly built backend.
+Reasons: gateway script network denial, replacement backend database connectivity, and unavailable paid-order-owner customer credentials/session. The user was asked for a test customer account. Automated API tests cover those lifecycle/auth/history/payment-preservation rules but do not substitute for the requested real-browser acceptance.
+No claim of complete implementation acceptance is made.
+
+Final executed checks
+Full backend suite: 25 suites / 319 tests passed, 0 failed (150.314 seconds).
+Frontend existing payment tests: 6 passed, 0 failed.
+Backend application/test typecheck, backend build, backend lint and frontend production build all passed.
+The full suite used only disposable agreementprint_preview_tests on task-owned PostgreSQL port 55439. The task-owned cluster was stopped after testing; the working application backend/frontend were preserved.

@@ -1,0 +1,894 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ====================
+// AUTHENTICATION MODELS
+// ====================
+
+// Customer - Single customer-facing login role
+// Supports username/password and Google OAuth; legacy mobile verification is retained.
+model Customer {
+  username         String?   @unique
+  passwordHash     String?
+  id               String    @id @default(uuid())
+  mobile           String?   @unique
+  email            String?
+  googleId         String?   @unique
+  fullName         String?
+  isActive         Boolean   @default(true)
+  isEmailVerified  Boolean   @default(false)
+  mobileVerified   Boolean   @default(false)
+  mobileVerifiedAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  // Relations
+  agreements    Agreement[]
+  orders        Order[]
+  refreshTokens RefreshToken[]
+  otpChallenges OtpChallenge[]
+  notifications Notification[]
+  rentReceiptBatches RentReceiptBatch[]
+
+  @@index([mobile])
+  @@index([googleId])
+  @@index([email])
+  @@map("customers")
+}
+
+// Immutable receipt snapshots; independent of agreement orders and payments.
+model RentReceiptBatch {
+  id String @id @default(uuid())
+  customerId String
+  requestKey String
+  templateVersion Int @default(1)
+  tenantName String
+  startDate String
+  endDate String
+  monthlyRent Decimal @db.Decimal(10, 2)
+  totalPaid Decimal @db.Decimal(12, 2)
+  receiptCount Int
+  snapshot Json
+  createdAt DateTime @default(now())
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@unique([customerId, requestKey])
+  @@index([customerId, createdAt])
+  @@map("rent_receipt_batches")
+}
+
+// Admin - Internal staff authentication
+model Admin {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  fullName     String
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  // Relations
+  refreshTokens      AdminRefreshToken[]
+  orderStatusChanges OrderStatusHistory[]
+
+  @@index([email])
+  @@map("admins")
+}
+
+// ====================
+// AUTHENTICATION TOKENS & OTP
+// ====================
+
+// RefreshToken - Secure refresh token storage for customer sessions
+model RefreshToken {
+  id         String    @id @default(uuid())
+  customerId String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+  revokedAt  DateTime?
+  ipAddress  String?
+  userAgent  String?
+
+  // Relations
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// AdminRefreshToken - Secure refresh token storage for admin sessions
+model AdminRefreshToken {
+  id        String    @id @default(uuid())
+  adminId   String
+  tokenHash String    @unique
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+  ipAddress String?
+  userAgent String?
+
+  // Relations
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("admin_refresh_tokens")
+}
+
+// OtpChallenge - OTP verification challenges for customer authentication
+model OtpChallenge {
+  id         String    @id @default(uuid())
+  customerId String?
+  mobile     String
+  otpHash    String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  verified   Boolean   @default(false)
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  // Relations
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([mobile])
+  @@index([expiresAt])
+  @@map("otp_challenges")
+}
+
+// ====================
+// BROKER / AGENT MODEL
+// ====================
+
+// Broker - Referral agents (NOT login users, managed by admins)
+model Broker {
+  id             String   @id @default(uuid())
+  name           String
+  mobile         String
+  email          String?
+  agentCode      String   @unique
+  commissionRate Decimal  @default(0) @db.Decimal(5, 2) // Percentage (e.g., 5.00 for 5%)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  agreements  Agreement[]
+  orders      Order[]
+  commissions Commission[]
+
+  @@index([agentCode])
+  @@index([mobile])
+  @@map("brokers")
+}
+
+// ====================
+// AGREEMENT TYPE MODEL
+// ====================
+
+// AgreementType - Types of agreements supported
+model AgreementType {
+  id           String   @id @default(uuid())
+  name         String
+  code         String   @unique // e.g., "HOUSE_RENTAL", "LEASE", "SHOP_RENTAL", "CUSTOMIZED_LEGAL"
+  description  String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  // Service/preparation fee charged for this agreement type (configured by admin, INR)
+  serviceFee   Decimal  @default(0) @db.Decimal(10, 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  agreements Agreement[]
+  templates  AgreementTemplate[]
+
+  @@index([code])
+  @@index([displayOrder])
+  @@map("agreement_types")
+}
+
+// ====================
+// AGREEMENT TEMPLATE MODEL
+// ====================
+
+// AgreementTemplate - Template versions for agreement types
+model AgreementTemplate {
+  id              String   @id @default(uuid())
+  agreementTypeId String
+  name            String
+  version         String // e.g., "1.0", "1.1", "2.0"
+  description     String?
+  isActive        Boolean  @default(false)
+  isDefault       Boolean  @default(false) // Only one default per agreement type
+  // Approved template body supplied by admin. Supports {{placeholder}} substitution.
+  // Immutable once any agreement references the template (create a new version instead).
+  content         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  agreementType AgreementType @relation(fields: [agreementTypeId], references: [id], onDelete: Cascade)
+  agreements    Agreement[]
+
+  @@unique([agreementTypeId, version])
+  @@index([agreementTypeId])
+  @@index([isActive])
+  @@index([isDefault])
+  @@map("agreement_templates")
+}
+
+// ====================
+// AGREEMENT MODELS
+// ====================
+
+// Agreement - Main agreement entity
+model Agreement {
+  id              String          @id @default(uuid())
+  referenceNumber String          @unique
+  customerId      String
+  agreementTypeId String
+  brokerId        String?
+  status          AgreementStatus @default(DRAFT)
+
+  // Stamp paper selection
+  stampPaperValue    Int? // 100 or 200 (in rupees)
+  stampPaperOptionId String?
+
+  // Template version locked at completion (historical agreements never change)
+  templateId  String?
+  submittedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  customer         Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  agreementType    AgreementType      @relation(fields: [agreementTypeId], references: [id])
+  broker           Broker?            @relation(fields: [brokerId], references: [id], onDelete: Restrict)
+  stampPaperOption StampPaperOption?  @relation(fields: [stampPaperOptionId], references: [id], onDelete: Restrict)
+  template         AgreementTemplate? @relation(fields: [templateId], references: [id], onDelete: Restrict)
+
+  // Agreement-specific details (one-to-one)
+  houseRentalDetails HouseRentalAgreementDetails?
+  leaseDetails       LeaseAgreementDetails?
+  shopRentalDetails  ShopRentalAgreementDetails?
+  customizedDetails  CustomizedAgreementDetails?
+
+  // Related entities
+  documents Document[]
+  order     Order?
+
+  @@index([customerId])
+  @@index([agreementTypeId])
+  @@index([brokerId])
+  @@index([status])
+  @@index([referenceNumber])
+  @@map("agreements")
+}
+
+// Agreement-specific details models
+
+// HouseRentalAgreementDetails - Structured data for house rental agreements
+model HouseRentalAgreementDetails {
+  executionPlace String?
+  executionDate DateTime?
+  ownerRelationship String?
+  ownerAge Int?
+  tenantRelationship String?
+  tenantAge Int?
+  shopName String?
+  agreementLanguage String?
+  premisesUsage String?
+  doorNumber String?
+  street String?
+  locality String?
+  city String?
+  district String?
+  state String?
+  pincode String?
+  ownerParentName String?
+  ownerAddress String?
+  ownerEmail String?
+  tenantParentName String?
+  tenantAddress String?
+  tenantEmail String?
+  rentDueDay Int?
+  durationMonths Int?
+  electricityResponsibility String?
+  electricityDepositResponsibility String?
+  propertyTaxResponsibility String?
+  noticePeriodMonths Int?
+  renewal String?
+  permittedUse String?
+  witness1Name String?
+  witness1Address String?
+  witness2Name String?
+  witness2Address String?
+  reviewConfirmed Boolean?
+  id          String @id @default(uuid())
+  agreementId String @unique
+
+  // Property details
+  propertyAddress String?
+  propertyType    String? // e.g., "apartment", "house", "villa"
+
+  // Party details
+  landlordName    String?
+  landlordContact String?
+  tenantName      String?
+  tenantContact   String?
+
+  // Financial terms
+  monthlyRent     Decimal? @db.Decimal(10, 2)
+  securityDeposit Decimal? @db.Decimal(10, 2)
+
+  // Agreement terms
+  leasePeriodMonths Int?
+  startDate         DateTime?
+  endDate           DateTime?
+
+  // Additional structured data (JSON for flexible fields)
+  additionalTerms Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  agreement Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@index([agreementId])
+  @@map("house_rental_agreement_details")
+}
+
+// LeaseAgreementDetails - Structured data for lease agreements
+model LeaseAgreementDetails {
+  executionPlace String?
+  executionDate DateTime?
+  ownerRelationship String?
+  ownerAge Int?
+  tenantRelationship String?
+  tenantAge Int?
+  shopName String?
+  agreementLanguage String?
+  premisesUsage String?
+  doorNumber String?
+  street String?
+  locality String?
+  city String?
+  district String?
+  state String?
+  pincode String?
+  ownerParentName String?
+  ownerAddress String?
+  ownerEmail String?
+  tenantParentName String?
+  tenantAddress String?
+  tenantEmail String?
+  rentDueDay Int?
+  durationMonths Int?
+  electricityResponsibility String?
+  electricityDepositResponsibility String?
+  propertyTaxResponsibility String?
+  noticePeriodMonths Int?
+  renewal String?
+  permittedUse String?
+  witness1Name String?
+  witness1Address String?
+  witness2Name String?
+  witness2Address String?
+  reviewConfirmed Boolean?
+  id          String @id @default(uuid())
+  agreementId String @unique
+
+  // Property details
+  propertyAddress String?
+  propertyType    String?
+
+  // Party details
+  lessorName    String?
+  lessorContact String?
+  lesseeName    String?
+  lesseeContact String?
+
+  // Financial terms
+  leaseAmount     Decimal? @db.Decimal(10, 2)
+  securityDeposit Decimal? @db.Decimal(10, 2)
+
+  // Lease terms
+  leasePeriodYears Int?
+  startDate        DateTime?
+  endDate          DateTime?
+
+  // Additional structured data
+  additionalTerms Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  agreement Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@index([agreementId])
+  @@map("lease_agreement_details")
+}
+
+// ShopRentalAgreementDetails - Structured data for shop rental agreements
+model ShopRentalAgreementDetails {
+  executionPlace String?
+  executionDate DateTime?
+  ownerRelationship String?
+  ownerAge Int?
+  tenantRelationship String?
+  tenantAge Int?
+  shopName String?
+  agreementLanguage String?
+  premisesUsage String?
+  doorNumber String?
+  street String?
+  locality String?
+  city String?
+  district String?
+  state String?
+  pincode String?
+  ownerParentName String?
+  ownerAddress String?
+  ownerEmail String?
+  tenantParentName String?
+  tenantAddress String?
+  tenantEmail String?
+  rentDueDay Int?
+  durationMonths Int?
+  electricityResponsibility String?
+  electricityDepositResponsibility String?
+  propertyTaxResponsibility String?
+  noticePeriodMonths Int?
+  renewal String?
+  permittedUse String?
+  witness1Name String?
+  witness1Address String?
+  witness2Name String?
+  witness2Address String?
+  reviewConfirmed Boolean?
+  id          String @id @default(uuid())
+  agreementId String @unique
+
+  // Property details
+  shopAddress String?
+  shopArea    String? // e.g., "500 sq ft"
+
+  // Party details
+  landlordName    String?
+  landlordContact String?
+  tenantName      String?
+  tenantContact   String?
+
+  // Financial terms
+  monthlyRent     Decimal? @db.Decimal(10, 2)
+  securityDeposit Decimal? @db.Decimal(10, 2)
+
+  // Agreement terms
+  leasePeriodMonths Int?
+  startDate         DateTime?
+  endDate           DateTime?
+
+  // Additional structured data
+  additionalTerms Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  agreement Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@index([agreementId])
+  @@map("shop_rental_agreement_details")
+}
+
+// CustomizedAgreementDetails - For customer-uploaded legal documents
+model CustomizedAgreementDetails {
+  id          String @id @default(uuid())
+  agreementId String @unique
+
+  // Customer notes/description
+  description String?
+
+  contactMobile String?
+  contactEmail String?
+  reviewStatus String?
+  quotationVersion Int @default(0)
+  quotationAmount Decimal? @db.Decimal(10, 2)
+  quotationNotes String?
+  quotationPublishedAt DateTime?
+  quotationAdminId String?
+
+  // Reference to uploaded document (one-to-one)
+  sourceDocumentId String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  agreement      Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  sourceDocument Document? @relation(fields: [sourceDocumentId], references: [id], onDelete: SetNull)
+
+  @@index([agreementId])
+  @@map("customized_agreement_details")
+}
+
+// ====================
+// DOCUMENT MODEL
+// ====================
+
+// Document - Generic document/file metadata storage
+model Document {
+  id               String         @id @default(uuid())
+  documentType     DocumentType
+  originalFilename String
+  storagePath      String // Storage key/path/reference (S3, Supabase, etc.)
+  mimeType         String
+  fileSize         Int // in bytes
+  status           DocumentStatus @default(ACTIVE)
+
+  // Optional foreign keys
+  agreementId String?
+  orderId     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  agreement Agreement? @relation(fields: [agreementId], references: [id], onDelete: Restrict)
+  order     Order?     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  // Reverse relation for customized agreement source
+  customizedAgreementSource CustomizedAgreementDetails?
+
+  @@index([agreementId])
+  @@index([orderId])
+  @@index([documentType])
+  @@index([status])
+  @@map("documents")
+}
+
+// ====================
+// ORDER MODEL
+// ====================
+
+// Order - Order/fulfillment entity
+model Order {
+  id          String  @id @default(uuid())
+  orderNumber String  @unique
+  customerId  String
+  agreementId String  @unique
+  brokerId    String?
+
+  // Order status
+  status OrderStatus @default(PENDING_PAYMENT)
+
+  // Pricing snapshot (server-calculated at order creation; never changes with future pricing)
+  baseAmount         Decimal @db.Decimal(10, 2) // service fee
+  stampPaperCost     Decimal @default(0) @db.Decimal(10, 2)
+  totalAmount        Decimal @db.Decimal(10, 2)
+  currency           String  @default("INR")
+  stampPaperOptionId String?
+  stampPaperValue    Int?
+  stampPaperLabel    String?
+  referralCode       String?
+
+  courierCharge Decimal? @db.Decimal(10, 2)
+  deliveryRegion String?
+  pricingVersion Int?
+  quotationVersion Int?
+  pricingSnapshot Json?
+
+  // Delivery information
+  senderName String?
+  senderMobile String?
+  senderAddress String?
+  senderCity String?
+  senderState String?
+  senderPincode String?
+  recipientName String?
+  recipientMobile String?
+  deliveryAddressSource String?
+  deliveryConfirmedAt DateTime?
+  deliveryAddress String?
+  deliveryCity    String?
+  deliveryState   String?
+  deliveryPincode String?
+
+  // Timestamps
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  paidAt         DateTime?
+  processingAt   DateTime?
+  printedAt      DateTime?
+  dispatchedAt   DateTime?
+  deliveredAt    DateTime?
+  cancelledAt    DateTime?
+  trackingNumber String?
+  trackingUrl    String?
+  courierName    String?
+
+  // Relations
+  customer         Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  agreement        Agreement         @relation(fields: [agreementId], references: [id], onDelete: Restrict)
+  broker           Broker?           @relation(fields: [brokerId], references: [id], onDelete: Restrict)
+  stampPaperOption StampPaperOption? @relation(fields: [stampPaperOptionId], references: [id], onDelete: Restrict)
+
+  payments      Payment[]
+  documents     Document[]
+  commission    Commission?
+  statusHistory OrderStatusHistory[]
+
+  @@index([customerId])
+  @@index([agreementId])
+  @@index([brokerId])
+  @@index([status])
+  @@index([orderNumber])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+// ====================
+// PAYMENT MODEL
+// ====================
+
+// Payment - Payment transaction records
+model Payment {
+  id      String @id @default(uuid())
+  orderId String
+
+  // Razorpay integration
+  razorpayOrderId   String? @unique
+  razorpayPaymentId String? @unique
+  razorpaySignature String?
+
+  // Payment details
+  amount        Decimal       @db.Decimal(10, 2)
+  currency      String        @default("INR")
+  status        PaymentStatus @default(PENDING)
+  paymentMethod String? // e.g., "upi", "card", "netbanking"
+
+  // Gateway response (store as JSON for flexibility)
+  gatewayResponse Json?
+
+  // Verification / failure audit
+  signatureVerified  Boolean   @default(false)
+  verifiedAt         DateTime?
+  verificationSource String? // "checkout_callback" | "webhook"
+  failureCode        String?
+  failureReason      String?
+  failedAt           DateTime?
+
+  // Timestamps
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  paidAt    DateTime?
+
+  // Relations
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([razorpayOrderId])
+  @@index([razorpayPaymentId])
+  @@index([status])
+  @@map("payments")
+}
+
+// ====================
+// COMMISSION MODEL
+// ====================
+
+// Commission - Broker commission tracking
+model Commission {
+  id       String @id @default(uuid())
+  orderId  String @unique
+  brokerId String
+
+  // Commission calculation
+  orderAmount      Decimal @db.Decimal(10, 2)
+  commissionRate   Decimal @db.Decimal(5, 2)
+  commissionAmount Decimal @db.Decimal(10, 2)
+
+  // Payment status
+  status           CommissionStatus @default(PENDING)
+  paidAt           DateTime?
+  approvedAt       DateTime?
+  cancelledAt      DateTime?
+  paymentReference String?
+  notes            String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  order  Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  broker Broker @relation(fields: [brokerId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([brokerId])
+  @@index([status])
+  @@map("commissions")
+}
+
+// ====================
+// PRICING
+// ====================
+
+// StampPaperOption - Stamp paper denominations and their applicability/pricing
+model StampPaperOption {
+  id                       String   @id @default(uuid())
+  code                     String   @unique // e.g. "STAMP_100"
+  label                    String
+  stampValue               Int // face value in rupees (100, 200)
+  price                    Decimal  @db.Decimal(10, 2) // amount charged for the stamp paper (INR)
+  applicableAgreementTypes String[] // agreement type codes; empty = all types
+  isActive                 Boolean  @default(true)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  agreements Agreement[]
+  orders     Order[]
+
+  @@map("stamp_paper_options")
+}
+
+// ====================
+// ORDER STATUS HISTORY
+// ====================
+
+model OrderStatusHistory {
+  id         String       @id @default(uuid())
+  orderId    String
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  note       String?
+  actorType  ActorType
+  adminId    String?
+  createdAt  DateTime     @default(now())
+
+  order Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([createdAt])
+  @@map("order_status_history")
+}
+
+// ====================
+// ACTIVITY LOG & NOTIFICATIONS
+// ====================
+
+// ActivityLog - Append-only operational audit trail
+model ActivityLog {
+  id         String    @id @default(uuid())
+  actorType  ActorType
+  actorId    String?
+  action     String // e.g. "ORDER_STATUS_CHANGED", "PAYMENT_CAPTURED"
+  entityType String // e.g. "ORDER", "PAYMENT", "BROKER"
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime  @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorType, actorId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+// Notification - Customer notifications and their delivery status per channel
+model Notification {
+  id         String              @id @default(uuid())
+  customerId String?
+  channel    NotificationChannel
+  event      String
+  title      String
+  message    String
+  status     NotificationStatus  @default(PENDING)
+  error      String?
+  metadata   Json?
+  readAt     DateTime?
+  sentAt     DateTime?
+  createdAt  DateTime            @default(now())
+
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+// ====================
+// ENUMS
+// ====================
+
+enum ActorType {
+  CUSTOMER
+  ADMIN
+  SYSTEM
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum AgreementStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAYMENT_CONFIRMED
+  PROCESSING
+  PRINTED
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum CommissionStatus {
+  PENDING
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+enum DocumentType {
+  CUSTOMIZED_SOURCE // Customer uploaded source document
+  GENERATED_AGREEMENT // System generated agreement PDF
+  SUPPORTING_DOCUMENT // Other supporting documents
+}
+
+enum DocumentStatus {
+  ACTIVE
+  ARCHIVED
+  DELETED
+}
+
+// Append-only complete configuration revisions. Latest version is authoritative.
+model PricingRevision {
+  version Int @id @default(autoincrement())
+  configuration Json
+  adminId String?
+  adminName String?
+  createdAt DateTime @default(now())
+  @@map("pricing_revisions")
+}

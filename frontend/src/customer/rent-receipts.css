@@ -1,0 +1,345 @@
+.customer-app:has(.rr-main) > .customer-header {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  margin: 16px auto 0;
+}
+.customer-app .rr-main {
+  max-width: 1072px;
+  padding: 38px 24px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.rr-intro h1 {
+  margin: 8px 0 12px;
+}
+.rr-intro > p {
+  max-width: 780px;
+  margin: 6px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.rr-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #e5e1d8;
+  padding-bottom: 12px;
+}
+.rr-tabs a {
+  font-weight: 600;
+  color: #775928;
+}
+.rr-panel {
+  background: #fff;
+  border: 1px solid #e5e1d8;
+  border-radius: 12px;
+  padding: 28px;
+  min-width: 0;
+  scroll-margin-top: 20px;
+}
+.rr-panel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.rr-panel fieldset:disabled {
+  opacity: 0.7;
+}
+.rr-panel section + section {
+  border-top: 1px solid #eeebe4;
+  padding-top: 24px;
+  margin-top: 24px;
+}
+.rr-panel h2 {
+  margin: 0 0 14px;
+}
+.rr-panel section > p {
+  margin: 0 0 14px;
+}
+.rr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+.rr-wide {
+  grid-column: 1/-1;
+}
+.rr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.rr-field > span {
+  font-weight: 500;
+}
+.rr-field input,
+.rr-field textarea,
+.rr-field select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #dedbd3;
+  border-radius: 6px;
+  background: white;
+  color: #1c1b1b;
+  font: inherit;
+  padding: 10px 12px;
+  min-height: 42px;
+}
+.rr-field textarea {
+  resize: vertical;
+}
+.rr-field input:focus,
+.rr-field textarea:focus,
+.rr-field select:focus {
+  outline: 2px solid #b48c48;
+  outline-offset: 1px;
+}
+.rr-field small {
+  color: #6e6d69;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rr-field [aria-invalid="true"] {
+  border-color: #b42318;
+}
+.rr-source {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.rr-source label,
+.rr-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.rr-check input,
+.rr-source input {
+  flex: none;
+  accent-color: #977233;
+  margin-top: 3px;
+}
+.rr-common {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  margin: 18px 0;
+}
+.rr-common .rr-field {
+  max-width: 240px;
+  flex: 1;
+}
+.rr-payment {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1fr;
+  gap: 14px;
+  align-items: start;
+  padding: 16px 0;
+  border-top: 1px solid #eeebe4;
+}
+.rr-payment strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.rr-payment > div > small {
+  display: block;
+  color: #6e6d69;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.rr-payment .rr-field > span {
+  font-size: 12px;
+}
+.rr-summary {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 16px;
+  background: #f8f7f3;
+  border: 1px solid #e5e1d8;
+  border-radius: 8px;
+  padding: 18px;
+  margin: 20px 0;
+}
+.rr-summary span {
+  font-size: 12px;
+  color: #6e6d69;
+}
+.rr-summary strong {
+  display: block;
+  color: #1c1b1b;
+  font-size: 14px;
+  margin-top: 5px;
+}
+.rr-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.rr-panel .rr-actions {
+  margin-top: 20px;
+}
+.rr-panel .customer-button.secondary {
+  background: white;
+  border: 1px solid #dedbd3;
+  color: #433b2d;
+}
+.rr-panel button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.rr-error,
+.rr-field .rr-error {
+  color: #b42318;
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rr-error-box {
+  background: #fff3f0;
+  color: #9d2219;
+  padding: 16px;
+  border: 1px solid #f3c6bb;
+  border-radius: 8px;
+}
+.rr-error-box span {
+  display: block;
+  margin-top: 4px;
+}
+.rr-status {
+  text-align: center;
+}
+.rr-section-heading {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rr-section-heading h2 {
+  margin-bottom: 5px;
+}
+.rr-section-heading .rr-actions {
+  margin-top: 0;
+}
+.rr-document {
+  margin-top: 24px;
+  min-width: 0;
+}
+.rr-document img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 14px;
+  border: 1px solid #dedbd3;
+  background: white;
+}
+.rr-document .rr-section-heading {
+  gap: 8px;
+}
+.rr-table-scroll {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+.rr-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.rr-panel th,
+.rr-panel td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid #eeebe4;
+  vertical-align: top;
+}
+.rr-panel th {
+  color: #6e6d69;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.rr-panel td {
+  min-width: 80px;
+  max-width: 210px;
+  overflow-wrap: anywhere;
+}
+.rr-panel td button {
+  color: #775928;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.rr-pagination {
+  display: flex;
+  gap: 20px;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 20px;
+}
+.rr-empty {
+  padding: 24px 0;
+  color: #6e6d69;
+}
+@media (max-width: 1000px) {
+  .rr-payment {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rr-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .customer-app .rr-main {
+    padding: 28px 16px 40px;
+    gap: 18px;
+  }
+  .rr-panel {
+    padding: 20px 16px;
+  }
+  .rr-grid,
+  .rr-payment {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rr-common {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .rr-common .rr-field {
+    max-width: none;
+  }
+  .rr-summary {
+    padding: 14px;
+    gap: 18px;
+  }
+  .rr-summary strong {
+    font-size: 12px;
+  }
+  .rr-panel .rr-actions {
+    justify-content: stretch;
+  }
+  .rr-actions > button {
+    flex: 1;
+  }
+  .rr-source {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rr-document .rr-section-heading > button {
+    padding: 8px;
+  }
+  .rr-panel td {
+    min-width: 100px;
+  }
+}
+
+@media (max-width: 390px) {
+  .customer-app .customer-header nav a {
+    padding: 6px;
+    font-size: 11px;
+  }
+}

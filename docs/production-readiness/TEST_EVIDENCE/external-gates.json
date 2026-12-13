@@ -1,0 +1,50 @@
+[
+  {
+    "id": "EXT-01",
+    "name": "Actual Razorpay Test Mode checkout/capture and payment-to-delivery browser flows",
+    "status": "Blocked",
+    "reason": "Authorized working test account/credentials unavailable; fake-provider integration evidence is distinct."
+  },
+  {
+    "id": "EXT-02",
+    "name": "Real Google OAuth consent/callback/account association",
+    "status": "Blocked",
+    "reason": "Requires client OAuth configuration and user consent."
+  },
+  {
+    "id": "EXT-03",
+    "name": "MSG91 OTP and outbound notification delivery",
+    "status": "Blocked",
+    "reason": "Requires client service configuration/provider decisions; in-app behavior tested."
+  },
+  {
+    "id": "EXT-04",
+    "name": "Dependency advisory assessment",
+    "status": "Blocked",
+    "reason": "npm advisory endpoint unreachable; fallback advisory API unavailable. Full package inventory retained."
+  },
+  {
+    "id": "EXT-05",
+    "name": "Client Supabase grants/RLS/pooling/TLS/actual history",
+    "status": "Blocked",
+    "reason": "Client production services not connected or authorized for this audit."
+  },
+  {
+    "id": "EXT-06",
+    "name": "Production host/Linux/fonts/persistent storage and restore",
+    "status": "Blocked",
+    "reason": "Local Windows runtime verified; actual target host not supplied."
+  },
+  {
+    "id": "EXT-07",
+    "name": "Public DNS/HTTPS/proxy/CSP/webhook delivery",
+    "status": "Blocked",
+    "reason": "Requires configured production domain/server."
+  },
+  {
+    "id": "EXT-08",
+    "name": "Active malware scanner/quarantine engine",
+    "status": "Blocked",
+    "reason": "No engine configured; current no-op explicitly documented; deployment adapter/operational decision required."
+  }
+]

@@ -1,0 +1,4472 @@
+[
+  {
+    "file": "HOUSE RENTAL AGREEMENT_rs100 StampPaper1.docx",
+    "sha256": "9bf734946b972574f9b488762f9101bd6da4e8938dff75527f613748e983de44",
+    "agreementType": "HOUSE_RENTAL",
+    "language": "ENGLISH",
+    "stampValue": 100,
+    "format": "DOCX",
+    "pageCount": 3,
+    "rules": [
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "S. CHIDAMBARAM",
+        "field": "landlordName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "Shenbagaperumal",
+        "field": "ownerParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "R. MAYAKUTHAN",
+        "field": "tenantName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "Ramasami",
+        "field": "tenantParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "This RENTAL AGREEMENT",
+        "sample": "CHENNAI",
+        "field": "executionPlace",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The rental premises at No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "7,000",
+        "field": "monthlyRent",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "Seven Thousand",
+        "field": "monthlyRent",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "5th",
+        "field": "rentDueDay",
+        "transform": "ordinal",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant will take possession",
+        "sample": "01/09/2026",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant will take possession",
+        "sample": "31/07/2027",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Rental Agreement will be",
+        "sample": "Eleven",
+        "field": "durationMonths",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant has pay/paid",
+        "sample": "20,000",
+        "field": "securityDeposit",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant has pay/paid",
+        "sample": "Twenty Thousand",
+        "field": "securityDeposit",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "It is hereby mutually agreed",
+        "sample": "11(Eleven)",
+        "field": "durationMonths",
+        "transform": "numberWords",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "1.",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "2.",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "endDate",
+      "executionPlace",
+      "landlordName",
+      "monthlyRent",
+      "ownerAddress",
+      "ownerParentName",
+      "propertyAddress",
+      "rentDueDay",
+      "securityDeposit",
+      "startDate",
+      "tenantAddress",
+      "tenantName",
+      "tenantParentName",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "HouseRentalAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.premisesUsage"
+      },
+      "propertyType": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.propertyType"
+      },
+      "shopName": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantEmail"
+      },
+      "monthlyRent": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.monthlyRent"
+      },
+      "securityDeposit": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.securityDeposit"
+      },
+      "rentDueDay": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.durationMonths"
+      },
+      "leasePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.leasePeriodMonths"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.additionalTerms"
+      },
+      "landlordName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.landlordName"
+      },
+      "landlordContact": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.landlordContact"
+      },
+      "tenantName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantName"
+      },
+      "tenantContact": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantContact"
+      },
+      "propertyAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.propertyAddress"
+      }
+    }
+  },
+  {
+    "file": "HOUSE RENTAL AGREEMENT_rs200 StampPaper1.docx",
+    "sha256": "a87e16e0c5ef94a01128d2efd0ebb53499183d64a69bcb628da8ee7829e8536a",
+    "agreementType": "HOUSE_RENTAL",
+    "language": "ENGLISH",
+    "stampValue": 200,
+    "format": "DOCX",
+    "pageCount": 3,
+    "rules": [
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "S. CHIDAMBARAM",
+        "field": "landlordName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "Shenbagaperumal",
+        "field": "ownerParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "R. MAYAKUTHAN",
+        "field": "tenantName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "Ramasami",
+        "field": "tenantParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "This RENTAL AGREEMENT",
+        "sample": "CHENNAI",
+        "field": "executionPlace",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The rental premises at No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "7,000",
+        "field": "monthlyRent",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "Seven Thousand",
+        "field": "monthlyRent",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "5th",
+        "field": "rentDueDay",
+        "transform": "ordinal",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant will take possession",
+        "sample": "01/09/2026",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant will take possession",
+        "sample": "31/07/2027",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Rental Agreement will be",
+        "sample": "Eleven",
+        "field": "durationMonths",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant has pay/paid",
+        "sample": "20,000",
+        "field": "securityDeposit",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant has pay/paid",
+        "sample": "Twenty Thousand",
+        "field": "securityDeposit",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "It is hereby mutually agreed",
+        "sample": "11(Eleven)",
+        "field": "durationMonths",
+        "transform": "numberWords",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "  2.",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "  2.",
+        "sample": "  ",
+        "field": "witness1",
+        "transform": "witnessSlot",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "endDate",
+      "executionPlace",
+      "landlordName",
+      "monthlyRent",
+      "ownerAddress",
+      "ownerParentName",
+      "propertyAddress",
+      "rentDueDay",
+      "securityDeposit",
+      "startDate",
+      "tenantAddress",
+      "tenantName",
+      "tenantParentName",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "HouseRentalAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.premisesUsage"
+      },
+      "propertyType": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.propertyType"
+      },
+      "shopName": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantEmail"
+      },
+      "monthlyRent": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.monthlyRent"
+      },
+      "securityDeposit": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.securityDeposit"
+      },
+      "rentDueDay": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.durationMonths"
+      },
+      "leasePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.leasePeriodMonths"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.additionalTerms"
+      },
+      "landlordName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.landlordName"
+      },
+      "landlordContact": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.landlordContact"
+      },
+      "tenantName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantName"
+      },
+      "tenantContact": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantContact"
+      },
+      "propertyAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.propertyAddress"
+      }
+    }
+  },
+  {
+    "file": "LEASE_AGREEMENT_rs100.docx",
+    "sha256": "9156018a6f24c6d9497f973d161e2c674ec540093d51b9b4e18fbeac05c4eec4",
+    "agreementType": "LEASE",
+    "language": "ENGLISH",
+    "stampValue": 100,
+    "format": "DOCX",
+    "pageCount": 3,
+    "rules": [
+      {
+        "context": "Mrs. S. SUBHASHREE",
+        "sample": "S. SUBHASHREE",
+        "field": "lessorName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mrs. S. SUBHASHREE",
+        "sample": "No.36/23, 82nd Street, Ashok Nagar, Chennai - 600083",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. THIYAGARAJAN",
+        "sample": "R. THIYAGARAJAN",
+        "field": "lesseeName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. THIYAGARAJAN",
+        "sample": "Flat No.S-3, A.R. Avenue, Irandamkattalai, Chennai - 600128",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "WHEREAS the Lessee",
+        "sample": "Flat No.S-3, A.R. Avenue, Irandamkattalai, Chennai - 600128",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "This deed of lease",
+        "sample": "Chennai",
+        "field": "executionPlace",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "IN WITNESS WHEREOF",
+        "sample": "CHENNAI",
+        "field": "executionPlace",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The premises shall be leased",
+        "sample": "01/09/2026",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The premises shall be leased",
+        "sample": "31/07/2027",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The premises shall be leased",
+        "sample": "11",
+        "field": "durationMonths",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lessee shall deposit",
+        "sample": "5,00,000",
+        "field": "leaseAmount",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lessee shall deposit",
+        "sample": "Five Lakhs",
+        "field": "leaseAmount",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lessee shall deposit",
+        "sample": "11",
+        "field": "durationMonths",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lease Period shall",
+        "sample": "11",
+        "field": "durationMonths",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "1. ",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "2. ",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "endDate",
+      "executionPlace",
+      "leaseAmount",
+      "lesseeName",
+      "lessorName",
+      "ownerAddress",
+      "propertyAddress",
+      "startDate",
+      "tenantAddress",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "LeaseAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.premisesUsage"
+      },
+      "propertyType": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.propertyType"
+      },
+      "shopName": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantEmail"
+      },
+      "securityDeposit": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.securityDeposit"
+      },
+      "leaseAmount": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.leaseAmount"
+      },
+      "rentDueDay": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.durationMonths"
+      },
+      "leasePeriodYears": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.leasePeriodYears"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.additionalTerms"
+      },
+      "lessorName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.lessorName"
+      },
+      "lessorContact": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.lessorContact"
+      },
+      "lesseeName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.lesseeName"
+      },
+      "lesseeContact": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.lesseeContact"
+      },
+      "propertyAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.propertyAddress"
+      }
+    }
+  },
+  {
+    "file": "LEASE_AGREEMENT_rs200.docx",
+    "sha256": "cdab4800bd24a52d5c750a89a6eece7342fb2c3cb60364d7d4f3dd3a73d0d4a8",
+    "agreementType": "LEASE",
+    "language": "ENGLISH",
+    "stampValue": 200,
+    "format": "DOCX",
+    "pageCount": 3,
+    "rules": [
+      {
+        "context": "Mrs. S. SUBHASHREE",
+        "sample": "S. SUBHASHREE",
+        "field": "lessorName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mrs. S. SUBHASHREE",
+        "sample": "No.36/23, 82nd Street, Ashok Nagar, Chennai - 600083",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. THIYAGARAJAN",
+        "sample": "R. THIYAGARAJAN",
+        "field": "lesseeName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. THIYAGARAJAN",
+        "sample": "Flat No.S-3, A.R. Avenue, Irandamkattalai, Chennai - 600128",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "WHEREAS the Lessee",
+        "sample": "Flat No.S-3, A.R. Avenue, Irandamkattalai, Chennai - 600128",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "This deed of lease",
+        "sample": "Chennai",
+        "field": "executionPlace",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "IN WITNESS WHEREOF",
+        "sample": "CHENNAI",
+        "field": "executionPlace",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The premises shall be leased",
+        "sample": "01/09/2026",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The premises shall be leased",
+        "sample": "31/07/2027",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The premises shall be leased",
+        "sample": "11",
+        "field": "durationMonths",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lessee shall deposit",
+        "sample": "5,00,000",
+        "field": "leaseAmount",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lessee shall deposit",
+        "sample": "Five Lakhs",
+        "field": "leaseAmount",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lessee shall deposit",
+        "sample": "11",
+        "field": "durationMonths",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lease Period shall",
+        "sample": "11",
+        "field": "durationMonths",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "1. ",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "2. ",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "endDate",
+      "executionPlace",
+      "leaseAmount",
+      "lesseeName",
+      "lessorName",
+      "ownerAddress",
+      "propertyAddress",
+      "startDate",
+      "tenantAddress",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "LeaseAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.premisesUsage"
+      },
+      "propertyType": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.propertyType"
+      },
+      "shopName": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantEmail"
+      },
+      "securityDeposit": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.securityDeposit"
+      },
+      "leaseAmount": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.leaseAmount"
+      },
+      "rentDueDay": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.durationMonths"
+      },
+      "leasePeriodYears": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.leasePeriodYears"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.additionalTerms"
+      },
+      "lessorName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.lessorName"
+      },
+      "lessorContact": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.lessorContact"
+      },
+      "lesseeName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.lesseeName"
+      },
+      "lesseeContact": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.lesseeContact"
+      },
+      "propertyAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.propertyAddress"
+      }
+    }
+  },
+  {
+    "file": "SHOP RENTAL AGREEMENT_rs100 StampPaper.docx",
+    "sha256": "1556516da25f5b50186a4c7aab54404eddd83fbcb0db1368039bb146697f6656",
+    "agreementType": "SHOP_RENTAL",
+    "language": "ENGLISH",
+    "stampValue": 100,
+    "format": "DOCX",
+    "pageCount": 3,
+    "rules": [
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "S. CHIDAMBARAM",
+        "field": "landlordName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "Shenbagaperumal",
+        "field": "ownerParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "R. MAYAKUTHAN",
+        "field": "tenantName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "Ramasami",
+        "field": "tenantParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "This RENTAL AGREEMENT",
+        "sample": "CHENNAI",
+        "field": "executionPlace",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The shop rental premises at ‘ABC STORE’ No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai - 600 061",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai - 600 061",
+        "field": "shopAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The shop rental premises at ‘ABC STORE’ No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai - 600 061",
+        "sample": "ABC STORE",
+        "field": "shopName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "7,000",
+        "field": "monthlyRent",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "Seven Thousand",
+        "field": "monthlyRent",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "5th",
+        "field": "rentDueDay",
+        "transform": "ordinal",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant will take possession",
+        "sample": "01/09/2026",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant will take possession",
+        "sample": "31/07/2027",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Rental Agreement will be",
+        "sample": "Eleven",
+        "field": "durationMonths",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant has pay/paid",
+        "sample": "20,000",
+        "field": "securityDeposit",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant has pay/paid",
+        "sample": "Twenty Thousand",
+        "field": "securityDeposit",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "It is hereby mutually agreed",
+        "sample": "11(Eleven)",
+        "field": "durationMonths",
+        "transform": "numberWords",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "1.",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "2.",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "endDate",
+      "executionPlace",
+      "landlordName",
+      "monthlyRent",
+      "ownerAddress",
+      "ownerParentName",
+      "rentDueDay",
+      "securityDeposit",
+      "shopAddress",
+      "shopName",
+      "startDate",
+      "tenantAddress",
+      "tenantName",
+      "tenantParentName",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "ShopRentalAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.premisesUsage"
+      },
+      "shopArea": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.shopArea"
+      },
+      "shopName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantEmail"
+      },
+      "monthlyRent": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.monthlyRent"
+      },
+      "securityDeposit": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.securityDeposit"
+      },
+      "rentDueDay": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.durationMonths"
+      },
+      "leasePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.leasePeriodMonths"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.additionalTerms"
+      },
+      "landlordName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.landlordName"
+      },
+      "landlordContact": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.landlordContact"
+      },
+      "tenantName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantName"
+      },
+      "tenantContact": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantContact"
+      },
+      "shopAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.shopAddress"
+      }
+    }
+  },
+  {
+    "file": "SHOP RENTAL AGREEMENT_rs200 StampPaper.docx",
+    "sha256": "732771c2dd7911ed540a2d70868362f744d3f2191acb60063e7fb81c8224e295",
+    "agreementType": "SHOP_RENTAL",
+    "language": "ENGLISH",
+    "stampValue": 200,
+    "format": "DOCX",
+    "pageCount": 3,
+    "rules": [
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "S. CHIDAMBARAM",
+        "field": "landlordName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "Shenbagaperumal",
+        "field": "ownerParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. S. CHIDAMBARAM",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "R. MAYAKUTHAN",
+        "field": "tenantName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "Ramasami",
+        "field": "tenantParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Mr. R. MAYAKUTHAN",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai 600 061",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "This RENTAL AGREEMENT",
+        "sample": "CHENNAI",
+        "field": "executionPlace",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The shop rental premises at ‘ABC STORE’ No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai - 600 061",
+        "sample": "No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai - 600 061",
+        "field": "shopAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The shop rental premises at ‘ABC STORE’ No.2, Ganesh Nagar 2nd Street, Nanganallur, Chennai - 600 061",
+        "sample": "ABC STORE",
+        "field": "shopName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "7,000",
+        "field": "monthlyRent",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "Seven Thousand",
+        "field": "monthlyRent",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached",
+        "sample": "5th",
+        "field": "rentDueDay",
+        "transform": "ordinal",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant will take possession",
+        "sample": "01/09/2026",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant will take possession",
+        "sample": "31/07/2027",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Rental Agreement will be",
+        "sample": "Eleven",
+        "field": "durationMonths",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant has pay/paid",
+        "sample": "20,000",
+        "field": "securityDeposit",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant has pay/paid",
+        "sample": "Twenty Thousand",
+        "field": "securityDeposit",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "It is hereby mutually agreed",
+        "sample": "11(Eleven)",
+        "field": "durationMonths",
+        "transform": "numberWords",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "1. 2.",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "1. 2.",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "endDate",
+      "executionPlace",
+      "landlordName",
+      "monthlyRent",
+      "ownerAddress",
+      "ownerParentName",
+      "rentDueDay",
+      "securityDeposit",
+      "shopAddress",
+      "shopName",
+      "startDate",
+      "tenantAddress",
+      "tenantName",
+      "tenantParentName",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "ShopRentalAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.premisesUsage"
+      },
+      "shopArea": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.shopArea"
+      },
+      "shopName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantEmail"
+      },
+      "monthlyRent": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.monthlyRent"
+      },
+      "securityDeposit": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.securityDeposit"
+      },
+      "rentDueDay": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.durationMonths"
+      },
+      "leasePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.leasePeriodMonths"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.additionalTerms"
+      },
+      "landlordName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.landlordName"
+      },
+      "landlordContact": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.landlordContact"
+      },
+      "tenantName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantName"
+      },
+      "tenantContact": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantContact"
+      },
+      "shopAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.shopAddress"
+      }
+    }
+  },
+  {
+    "file": "கடை வாடகை ஒப்பந்தப் பத்திரம்_rs100 StampPaper.docx",
+    "sha256": "d732434aeb02019963ed3dfff910653546b8ac1d0fbd9ba5cb847858bb2b33f6",
+    "agreementType": "SHOP_RENTAL",
+    "language": "TAMIL",
+    "stampValue": 100,
+    "format": "DOCX",
+    "pageCount": 3,
+    "rules": [
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி",
+        "field": "executionDate",
+        "transform": "tamilDate",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "ஜனாப் சதக்கதுல்லா",
+        "field": "ownerParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "பதுருன்னிசா",
+        "field": "landlordName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "78",
+        "field": "ownerAge",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "மனைவி",
+        "field": "ownerRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
+        "sample": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
+        "sample": "முனுசாமி",
+        "field": "tenantParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
+        "sample": "பாபு",
+        "field": "tenantName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
+        "sample": "மகன்",
+        "field": "tenantRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள கடை 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி முகவரியில் அமைந்துள்ள கடையை 2வது பார்ட்டி ”கடை” நடத்துவதற்க்கு 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 11 மாதம் வரை.",
+        "sample": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2",
+        "field": "shopAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள ”கடை” கடை  மட்டும்.",
+        "sample": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2",
+        "field": "shopAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள கடை 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி முகவரியில் அமைந்துள்ள கடையை 2வது பார்ட்டி ”கடை” நடத்துவதற்க்கு 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 11 மாதம் வரை.",
+        "sample": "01/07/2026",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள கடை 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி முகவரியில் அமைந்துள்ள கடையை 2வது பார்ட்டி ”கடை” நடத்துவதற்க்கு 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 11 மாதம் வரை.",
+        "sample": "31/05/2027",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள கடை 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி முகவரியில் அமைந்துள்ள கடையை 2வது பார்ட்டி ”கடை” நடத்துவதற்க்கு 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 11 மாதம் வரை.",
+        "sample": "11 மாதம்",
+        "field": "durationMonths",
+        "transform": "tamilMonths",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "கடைக்கு அட்வான்ஸ் தொகை ரூ.1,50,000/- (எழுத்தால் ரூபாய் ஒரு லட்சத்து ஐம்பதாயிரம் மட்டும்) பெற்றுக் கொண்டதற்கு இதுவே ரசீதாகும். இதற்கு வட்டி ஏதும் கிடையாது. ",
+        "sample": "1,50,000",
+        "field": "securityDeposit",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "கடைக்கு அட்வான்ஸ் தொகை ரூ.1,50,000/- (எழுத்தால் ரூபாய் ஒரு லட்சத்து ஐம்பதாயிரம் மட்டும்) பெற்றுக் கொண்டதற்கு இதுவே ரசீதாகும். இதற்கு வட்டி ஏதும் கிடையாது. ",
+        "sample": "ஒரு லட்சத்து ஐம்பதாயிரம்",
+        "field": "securityDeposit",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "கடையின் மாத வாடகையாக வாடகைதாரர் உரிமையாளருக்கு ரூ.7,000/- (எழுத்தால் ரூபாய் ஏழாயிரம் மட்டும்) ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் கடையின் உரிமையாளரிடம் செலுத்த வேண்டும்.",
+        "sample": "7,000",
+        "field": "monthlyRent",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "கடையின் மாத வாடகையாக வாடகைதாரர் உரிமையாளருக்கு ரூ.7,000/- (எழுத்தால் ரூபாய் ஏழாயிரம் மட்டும்) ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் கடையின் உரிமையாளரிடம் செலுத்த வேண்டும்.",
+        "sample": "ஏழாயிரம்",
+        "field": "monthlyRent",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "கடையின் மாத வாடகையாக வாடகைதாரர் உரிமையாளருக்கு ரூ.7,000/- (எழுத்தால் ரூபாய் ஏழாயிரம் மட்டும்) ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் கடையின் உரிமையாளரிடம் செலுத்த வேண்டும்.",
+        "sample": "5-க்குள்",
+        "field": "rentDueDay",
+        "transform": "tamilDueDay",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள கடை 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி முகவரியில் அமைந்துள்ள கடையை 2வது பார்ட்டி ”கடை” நடத்துவதற்க்கு 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 11 மாதம் வரை.",
+        "sample": "”கடை”",
+        "field": "permittedUse",
+        "transform": "quotedShop",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள ”கடை” கடை  மட்டும்.",
+        "sample": "”கடை”",
+        "field": "shopName",
+        "transform": "quotedShop",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "1.",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "2.",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "endDate",
+      "executionDate",
+      "landlordName",
+      "monthlyRent",
+      "ownerAddress",
+      "ownerAge",
+      "ownerParentName",
+      "ownerRelationship",
+      "permittedUse",
+      "rentDueDay",
+      "securityDeposit",
+      "shopAddress",
+      "shopName",
+      "startDate",
+      "tenantAddress",
+      "tenantName",
+      "tenantParentName",
+      "tenantRelationship",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "ShopRentalAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.premisesUsage"
+      },
+      "shopArea": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.shopArea"
+      },
+      "shopName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantEmail"
+      },
+      "monthlyRent": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.monthlyRent"
+      },
+      "securityDeposit": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.securityDeposit"
+      },
+      "rentDueDay": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.durationMonths"
+      },
+      "leasePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.leasePeriodMonths"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.additionalTerms"
+      },
+      "landlordName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.landlordName"
+      },
+      "landlordContact": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.landlordContact"
+      },
+      "tenantName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantName"
+      },
+      "tenantContact": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantContact"
+      },
+      "shopAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.shopAddress"
+      }
+    }
+  },
+  {
+    "file": "கடை வாடகை ஒப்பந்தப் பத்திரம்_rs200 StampPaper.docx",
+    "sha256": "af3bf54c4e078bcc91f1e61393cb843bd6ab9033078ca12a22e83459d477f0fc",
+    "agreementType": "SHOP_RENTAL",
+    "language": "TAMIL",
+    "stampValue": 200,
+    "format": "DOCX",
+    "pageCount": 4,
+    "rules": [
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி",
+        "field": "executionDate",
+        "transform": "tamilDate",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "ஜனாப் சதக்கதுல்லா",
+        "field": "ownerParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "பதுருன்னிசா",
+        "field": "landlordName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "78",
+        "field": "ownerAge",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "மனைவி",
+        "field": "ownerRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
+        "sample": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
+        "sample": "முனுசாமி",
+        "field": "tenantParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
+        "sample": "பாபு",
+        "field": "tenantName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
+        "sample": "மகன்",
+        "field": "tenantRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள கடை 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி முகவரியில் அமைந்துள்ள கடையை 2வது பார்ட்டி ”கடை” நடத்துவதற்க்கு 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 11 மாதம் வரை.",
+        "sample": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2",
+        "field": "shopAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள ”கடை” கடை  மட்டும்.",
+        "sample": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2",
+        "field": "shopAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள கடை 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி முகவரியில் அமைந்துள்ள கடையை 2வது பார்ட்டி ”கடை” நடத்துவதற்க்கு 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 11 மாதம் வரை.",
+        "sample": "01/07/2026",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள கடை 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி முகவரியில் அமைந்துள்ள கடையை 2வது பார்ட்டி ”கடை” நடத்துவதற்க்கு 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 11 மாதம் வரை.",
+        "sample": "31/05/2027",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள கடை 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி முகவரியில் அமைந்துள்ள கடையை 2வது பார்ட்டி ”கடை” நடத்துவதற்க்கு 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 11 மாதம் வரை.",
+        "sample": "11 மாதம்",
+        "field": "durationMonths",
+        "transform": "tamilMonths",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "கடைக்கு அட்வான்ஸ் தொகை ரூ.1,50,000/- (எழுத்தால் ரூபாய் ஒரு லட்சத்து ஐம்பதாயிரம் மட்டும்) பெற்றுக் கொண்டதற்கு இதுவே ரசீதாகும். இதற்கு வட்டி ஏதும் கிடையாது. ",
+        "sample": "1,50,000",
+        "field": "securityDeposit",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "கடைக்கு அட்வான்ஸ் தொகை ரூ.1,50,000/- (எழுத்தால் ரூபாய் ஒரு லட்சத்து ஐம்பதாயிரம் மட்டும்) பெற்றுக் கொண்டதற்கு இதுவே ரசீதாகும். இதற்கு வட்டி ஏதும் கிடையாது. ",
+        "sample": "ஒரு லட்சத்து ஐம்பதாயிரம்",
+        "field": "securityDeposit",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "கடையின் மாத வாடகையாக வாடகைதாரர் உரிமையாளருக்கு ரூ.7,000/- (எழுத்தால் ரூபாய் ஏழாயிரம் மட்டும்) ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் கடையின் உரிமையாளரிடம் செலுத்த வேண்டும்.",
+        "sample": "7,000",
+        "field": "monthlyRent",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "கடையின் மாத வாடகையாக வாடகைதாரர் உரிமையாளருக்கு ரூ.7,000/- (எழுத்தால் ரூபாய் ஏழாயிரம் மட்டும்) ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் கடையின் உரிமையாளரிடம் செலுத்த வேண்டும்.",
+        "sample": "ஏழாயிரம்",
+        "field": "monthlyRent",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "கடையின் மாத வாடகையாக வாடகைதாரர் உரிமையாளருக்கு ரூ.7,000/- (எழுத்தால் ரூபாய் ஏழாயிரம் மட்டும்) ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் கடையின் உரிமையாளரிடம் செலுத்த வேண்டும்.",
+        "sample": "5-க்குள்",
+        "field": "rentDueDay",
+        "transform": "tamilDueDay",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள கடை 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி முகவரியில் அமைந்துள்ள கடையை 2வது பார்ட்டி ”கடை” நடத்துவதற்க்கு 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 11 மாதம் வரை.",
+        "sample": "”கடை”",
+        "field": "permittedUse",
+        "transform": "quotedShop",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 114, நங்கநல்லூர், 5வது மெயின் ரோடு, கதவு எண்.2, என்ற விலாசத்தில் அமைந்துள்ள ”கடை” கடை  மட்டும்.",
+        "sample": "”கடை”",
+        "field": "shopName",
+        "transform": "quotedShop",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "1.",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "2.",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "endDate",
+      "executionDate",
+      "landlordName",
+      "monthlyRent",
+      "ownerAddress",
+      "ownerAge",
+      "ownerParentName",
+      "ownerRelationship",
+      "permittedUse",
+      "rentDueDay",
+      "securityDeposit",
+      "shopAddress",
+      "shopName",
+      "startDate",
+      "tenantAddress",
+      "tenantName",
+      "tenantParentName",
+      "tenantRelationship",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "ShopRentalAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.premisesUsage"
+      },
+      "shopArea": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.shopArea"
+      },
+      "shopName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "ShopRentalAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantEmail"
+      },
+      "monthlyRent": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.monthlyRent"
+      },
+      "securityDeposit": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.securityDeposit"
+      },
+      "rentDueDay": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.durationMonths"
+      },
+      "leasePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.leasePeriodMonths"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.additionalTerms"
+      },
+      "landlordName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.landlordName"
+      },
+      "landlordContact": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.landlordContact"
+      },
+      "tenantName": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.tenantName"
+      },
+      "tenantContact": {
+        "classification": "stored_metadata_only",
+        "database": "ShopRentalAgreementDetails.tenantContact"
+      },
+      "shopAddress": {
+        "classification": "rendered",
+        "database": "ShopRentalAgreementDetails.shopAddress"
+      }
+    }
+  },
+  {
+    "file": "வீடு குத்தகை ஒப்பந்தம்_rs100 StampPaper.docx",
+    "sha256": "3b5a9c7ed42a6d865e53772a739282b0f854618e59deba12b2e749746730d41b",
+    "agreementType": "LEASE",
+    "language": "TAMIL",
+    "stampValue": 100,
+    "format": "DOCX",
+    "pageCount": 3,
+    "rules": [
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "வேலு",
+        "field": "ownerParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "A.V.தர்மலிங்கம்",
+        "field": "lessorName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "மகன்",
+        "field": "ownerRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
+        "sample": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
+        "sample": "சேகர்",
+        "field": "tenantParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
+        "sample": "G.தேன்மொழி",
+        "field": "lesseeName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
+        "sample": "மனைவி",
+        "field": "tenantRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம், என்ற விலாசத்தில் உள்ள வீடு 1வது பார்டிக்கு சொந்தமானது. மேற்காணும் முகவரியில் உள்ள வீட்டை 1-வது பார்ட்டி குத்தகைக்கு விட இருப்பதை 2-வது பார்ட்டி அறிந்து வீட்டை குத்தகைக்கு கேட்டதன் பேரில் 1-வது பார்ட்டியும் 2வது பார்ட்டிக்கு குத்தகைக்கு விட சம்மதித்து இருபார்டிகளும் சேர்ந்து கீழ்கண்ட நிபந்தனைகளுக்கு கட்டுப்பட்டு இந்த குத்தகை ஒப்பந்தப் பத்திரம் எழுதிக்கொள்கிறோம். குத்தகை காலம் 01/12/2021 முதல் 11 மாதம் வரை.",
+        "sample": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம்",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம், என்ற விலாசத்தில் உள்ள வீட்டை 1-வது பார்ட்டி 2-பார்டிக்கு குத்தகைக்கு விட சம்மதிக்கிறார். ",
+        "sample": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம்",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம், என்ற விலாசத்தில் உள்ள வீடு 1வது பார்டிக்கு சொந்தமானது. மேற்காணும் முகவரியில் உள்ள வீட்டை 1-வது பார்ட்டி குத்தகைக்கு விட இருப்பதை 2-வது பார்ட்டி அறிந்து வீட்டை குத்தகைக்கு கேட்டதன் பேரில் 1-வது பார்ட்டியும் 2வது பார்ட்டிக்கு குத்தகைக்கு விட சம்மதித்து இருபார்டிகளும் சேர்ந்து கீழ்கண்ட நிபந்தனைகளுக்கு கட்டுப்பட்டு இந்த குத்தகை ஒப்பந்தப் பத்திரம் எழுதிக்கொள்கிறோம். குத்தகை காலம் 01/12/2021 முதல் 11 மாதம் வரை.",
+        "sample": "01/12/2021",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம், என்ற விலாசத்தில் உள்ள வீடு 1வது பார்டிக்கு சொந்தமானது. மேற்காணும் முகவரியில் உள்ள வீட்டை 1-வது பார்ட்டி குத்தகைக்கு விட இருப்பதை 2-வது பார்ட்டி அறிந்து வீட்டை குத்தகைக்கு கேட்டதன் பேரில் 1-வது பார்ட்டியும் 2வது பார்ட்டிக்கு குத்தகைக்கு விட சம்மதித்து இருபார்டிகளும் சேர்ந்து கீழ்கண்ட நிபந்தனைகளுக்கு கட்டுப்பட்டு இந்த குத்தகை ஒப்பந்தப் பத்திரம் எழுதிக்கொள்கிறோம். குத்தகை காலம் 01/12/2021 முதல் 11 மாதம் வரை.",
+        "sample": "11 மாதம்",
+        "field": "durationMonths",
+        "transform": "tamilMonths",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "மேற்படி விட்டிற்கு குத்தகை தொகை ரூ.9,00,000/- (ரூபாய் ஒன்பது லட்சம் மட்டும்) கீழ்கண்ட சாட்சிகள் முன்னிலையில் 2-வது பார்ட்டி 1-வது பார்ட்டியிடம் கொடுக்க வேண்டும்.",
+        "sample": "9,00,000",
+        "field": "leaseAmount",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "மேற்படி விட்டிற்கு குத்தகை தொகை ரூ.9,00,000/- (ரூபாய் ஒன்பது லட்சம் மட்டும்) கீழ்கண்ட சாட்சிகள் முன்னிலையில் 2-வது பார்ட்டி 1-வது பார்ட்டியிடம் கொடுக்க வேண்டும்.",
+        "sample": "ஒன்பது லட்சம்",
+        "field": "leaseAmount",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "1.",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "2.",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "leaseAmount",
+      "lesseeName",
+      "lessorName",
+      "ownerAddress",
+      "ownerParentName",
+      "ownerRelationship",
+      "propertyAddress",
+      "startDate",
+      "tenantAddress",
+      "tenantParentName",
+      "tenantRelationship",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "LeaseAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.premisesUsage"
+      },
+      "propertyType": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.propertyType"
+      },
+      "shopName": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantEmail"
+      },
+      "securityDeposit": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.securityDeposit"
+      },
+      "leaseAmount": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.leaseAmount"
+      },
+      "rentDueDay": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.durationMonths"
+      },
+      "leasePeriodYears": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.leasePeriodYears"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.additionalTerms"
+      },
+      "lessorName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.lessorName"
+      },
+      "lessorContact": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.lessorContact"
+      },
+      "lesseeName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.lesseeName"
+      },
+      "lesseeContact": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.lesseeContact"
+      },
+      "propertyAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.propertyAddress"
+      }
+    }
+  },
+  {
+    "file": "வீடு குத்தகை ஒப்பந்தம்_rs200 StampPaper.docx",
+    "sha256": "c270553b998272d354b89352ea27709af1d774d2b3fbe369229e444e52788829",
+    "agreementType": "LEASE",
+    "language": "TAMIL",
+    "stampValue": 200,
+    "format": "DOCX",
+    "pageCount": 4,
+    "rules": [
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "வேலு",
+        "field": "ownerParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "A.V.தர்மலிங்கம்",
+        "field": "lessorName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
+        "sample": "மகன்",
+        "field": "ownerRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
+        "sample": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
+        "sample": "சேகர்",
+        "field": "tenantParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
+        "sample": "G.தேன்மொழி",
+        "field": "lesseeName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
+        "sample": "மனைவி",
+        "field": "tenantRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம், என்ற விலாசத்தில் உள்ள வீடு 1வது பார்டிக்கு சொந்தமானது. மேற்காணும் முகவரியில் உள்ள வீட்டை 1-வது பார்ட்டி குத்தகைக்கு விட இருப்பதை 2-வது பார்ட்டி அறிந்து வீட்டை குத்தகைக்கு கேட்டதன் பேரில் 1-வது பார்ட்டியும் 2வது பார்ட்டிக்கு குத்தகைக்கு விட சம்மதித்து இருபார்டிகளும் சேர்ந்து கீழ்கண்ட நிபந்தனைகளுக்கு கட்டுப்பட்டு இந்த குத்தகை ஒப்பந்தப் பத்திரம் எழுதிக்கொள்கிறோம். குத்தகை காலம் 01/12/2021 முதல் 11 மாதம் வரை.",
+        "sample": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம்",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம், என்ற விலாசத்தில் உள்ள வீட்டை 1-வது பார்ட்டி 2-பார்டிக்கு குத்தகைக்கு விட சம்மதிக்கிறார். ",
+        "sample": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம்",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம், என்ற விலாசத்தில் உள்ள வீடு 1வது பார்டிக்கு சொந்தமானது. மேற்காணும் முகவரியில் உள்ள வீட்டை 1-வது பார்ட்டி குத்தகைக்கு விட இருப்பதை 2-வது பார்ட்டி அறிந்து வீட்டை குத்தகைக்கு கேட்டதன் பேரில் 1-வது பார்ட்டியும் 2வது பார்ட்டிக்கு குத்தகைக்கு விட சம்மதித்து இருபார்டிகளும் சேர்ந்து கீழ்கண்ட நிபந்தனைகளுக்கு கட்டுப்பட்டு இந்த குத்தகை ஒப்பந்தப் பத்திரம் எழுதிக்கொள்கிறோம். குத்தகை காலம் 01/12/2021 முதல் 11 மாதம் வரை.",
+        "sample": "01/12/2021",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம், என்ற விலாசத்தில் உள்ள வீடு 1வது பார்டிக்கு சொந்தமானது. மேற்காணும் முகவரியில் உள்ள வீட்டை 1-வது பார்ட்டி குத்தகைக்கு விட இருப்பதை 2-வது பார்ட்டி அறிந்து வீட்டை குத்தகைக்கு கேட்டதன் பேரில் 1-வது பார்ட்டியும் 2வது பார்ட்டிக்கு குத்தகைக்கு விட சம்மதித்து இருபார்டிகளும் சேர்ந்து கீழ்கண்ட நிபந்தனைகளுக்கு கட்டுப்பட்டு இந்த குத்தகை ஒப்பந்தப் பத்திரம் எழுதிக்கொள்கிறோம். குத்தகை காலம் 01/12/2021 முதல் 11 மாதம் வரை.",
+        "sample": "11 மாதம்",
+        "field": "durationMonths",
+        "transform": "tamilMonths",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "மேற்படி விட்டிற்கு குத்தகை தொகை ரூ.9,00,000/- (ரூபாய் ஒன்பது லட்சம் மட்டும்) கீழ்கண்ட சாட்சிகள் முன்னிலையில் 2-வது பார்ட்டி 1-வது பார்ட்டியிடம் கொடுக்க வேண்டும்.",
+        "sample": "9,00,000",
+        "field": "leaseAmount",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "மேற்படி விட்டிற்கு குத்தகை தொகை ரூ.9,00,000/- (ரூபாய் ஒன்பது லட்சம் மட்டும்) கீழ்கண்ட சாட்சிகள் முன்னிலையில் 2-வது பார்ட்டி 1-வது பார்ட்டியிடம் கொடுக்க வேண்டும்.",
+        "sample": "ஒன்பது லட்சம்",
+        "field": "leaseAmount",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "1.",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "2.",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "leaseAmount",
+      "lesseeName",
+      "lessorName",
+      "ownerAddress",
+      "ownerParentName",
+      "ownerRelationship",
+      "propertyAddress",
+      "startDate",
+      "tenantAddress",
+      "tenantParentName",
+      "tenantRelationship",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "LeaseAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.premisesUsage"
+      },
+      "propertyType": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.propertyType"
+      },
+      "shopName": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "LeaseAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.tenantEmail"
+      },
+      "securityDeposit": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.securityDeposit"
+      },
+      "leaseAmount": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.leaseAmount"
+      },
+      "rentDueDay": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.durationMonths"
+      },
+      "leasePeriodYears": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.leasePeriodYears"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.additionalTerms"
+      },
+      "lessorName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.lessorName"
+      },
+      "lessorContact": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.lessorContact"
+      },
+      "lesseeName": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.lesseeName"
+      },
+      "lesseeContact": {
+        "classification": "stored_metadata_only",
+        "database": "LeaseAgreementDetails.lesseeContact"
+      },
+      "propertyAddress": {
+        "classification": "rendered",
+        "database": "LeaseAgreementDetails.propertyAddress"
+      }
+    }
+  },
+  {
+    "file": "வீடு வாடகை ஒப்பந்தப் பத்திரம்_rs100 StampPaper.docx",
+    "sha256": "83fa119ab6c3edd014214ea7e5f4746831f740efb24073b360f0ccd38e44e238",
+    "agreementType": "HOUSE_RENTAL",
+    "language": "TAMIL",
+    "stampValue": 100,
+    "format": "DOCX",
+    "pageCount": 3,
+    "rules": [
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
+        "sample": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
+        "sample": "D.கண்ணன்",
+        "field": "ownerParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
+        "sample": "K.மணி",
+        "field": "landlordName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
+        "sample": "மகன்",
+        "field": "ownerRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
+        "sample": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
+        "sample": "இராமசந்திரன்",
+        "field": "tenantParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
+        "sample": "மோகன் தாஸ்",
+        "field": "tenantName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
+        "sample": "மகன்",
+        "field": "tenantRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் அமைந்துள்ள வீடானது 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி வீட்டை குடியிருப்பிற்காக 2-வது பார்ட்டி 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 வரை 11 மாதம்.",
+        "sample": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் அமைந்துள்ள வீடு மட்டும்.",
+        "sample": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் அமைந்துள்ள வீடானது 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி வீட்டை குடியிருப்பிற்காக 2-வது பார்ட்டி 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 வரை 11 மாதம்.",
+        "sample": "01/07/2026",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் அமைந்துள்ள வீடானது 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி வீட்டை குடியிருப்பிற்காக 2-வது பார்ட்டி 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 வரை 11 மாதம்.",
+        "sample": "31/05/2027",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் அமைந்துள்ள வீடானது 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி வீட்டை குடியிருப்பிற்காக 2-வது பார்ட்டி 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 வரை 11 மாதம்.",
+        "sample": "11 மாதம்",
+        "field": "durationMonths",
+        "transform": "tamilMonths",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "வீட்டிற்கு அட்வான்ஸ் தொகை ரூ.70.000/- (எழுத்தால் ரூபாய் எழுபதாயிரம் மட்டும்) பெற்றுக் கொண்டதற்கு இதுவே ரசீதாகும்.",
+        "sample": "70.000",
+        "field": "securityDeposit",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "வீட்டிற்கு அட்வான்ஸ் தொகை ரூ.70.000/- (எழுத்தால் ரூபாய் எழுபதாயிரம் மட்டும்) பெற்றுக் கொண்டதற்கு இதுவே ரசீதாகும்.",
+        "sample": "எழுபதாயிரம்",
+        "field": "securityDeposit",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "வீட்டிற்கு மாத வாடகையாக ரூ.12,000/- (எழுத்தால் ரூபாய் பன்னிரண்டாயிரம் மட்டும்) வாடகைதாரர் உரிமையாளருக்கு ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் செலுத்துகிறார்.",
+        "sample": "12,000",
+        "field": "monthlyRent",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "வீட்டிற்கு மாத வாடகையாக ரூ.12,000/- (எழுத்தால் ரூபாய் பன்னிரண்டாயிரம் மட்டும்) வாடகைதாரர் உரிமையாளருக்கு ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் செலுத்துகிறார்.",
+        "sample": "பன்னிரண்டாயிரம்",
+        "field": "monthlyRent",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "வீட்டிற்கு மாத வாடகையாக ரூ.12,000/- (எழுத்தால் ரூபாய் பன்னிரண்டாயிரம் மட்டும்) வாடகைதாரர் உரிமையாளருக்கு ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் செலுத்துகிறார்.",
+        "sample": "5-க்குள்",
+        "field": "rentDueDay",
+        "transform": "tamilDueDay",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "1.",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "2.",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "endDate",
+      "landlordName",
+      "monthlyRent",
+      "ownerAddress",
+      "ownerParentName",
+      "ownerRelationship",
+      "propertyAddress",
+      "rentDueDay",
+      "securityDeposit",
+      "startDate",
+      "tenantAddress",
+      "tenantName",
+      "tenantParentName",
+      "tenantRelationship",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "HouseRentalAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.premisesUsage"
+      },
+      "propertyType": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.propertyType"
+      },
+      "shopName": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantEmail"
+      },
+      "monthlyRent": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.monthlyRent"
+      },
+      "securityDeposit": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.securityDeposit"
+      },
+      "rentDueDay": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.durationMonths"
+      },
+      "leasePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.leasePeriodMonths"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.additionalTerms"
+      },
+      "landlordName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.landlordName"
+      },
+      "landlordContact": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.landlordContact"
+      },
+      "tenantName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantName"
+      },
+      "tenantContact": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantContact"
+      },
+      "propertyAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.propertyAddress"
+      }
+    }
+  },
+  {
+    "file": "வீடு வாடகை ஒப்பந்தப் பத்திரம்_rs200 StampPaper.docx",
+    "sha256": "6a3b37f8b8b3af96aaef1d4c0ef6356ff5ace5d118cc03b20fa50371f0b38965",
+    "agreementType": "HOUSE_RENTAL",
+    "language": "TAMIL",
+    "stampValue": 200,
+    "format": "DOCX",
+    "pageCount": 4,
+    "rules": [
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
+        "sample": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
+        "sample": "D.கண்ணன்",
+        "field": "ownerParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
+        "sample": "K.மணி",
+        "field": "landlordName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
+        "sample": "மகன்",
+        "field": "ownerRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
+        "sample": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
+        "sample": "இராமசந்திரன்",
+        "field": "tenantParentName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
+        "sample": "மோகன் தாஸ்",
+        "field": "tenantName",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
+        "sample": "மகன்",
+        "field": "tenantRelationship",
+        "transform": "relationship",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் அமைந்துள்ள வீடானது 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி வீட்டை குடியிருப்பிற்காக 2-வது பார்ட்டி 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 வரை 11 மாதம்.",
+        "sample": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் அமைந்துள்ள வீடு மட்டும்.",
+        "sample": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307",
+        "field": "propertyAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் அமைந்துள்ள வீடானது 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி வீட்டை குடியிருப்பிற்காக 2-வது பார்ட்டி 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 வரை 11 மாதம்.",
+        "sample": "01/07/2026",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் அமைந்துள்ள வீடானது 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி வீட்டை குடியிருப்பிற்காக 2-வது பார்ட்டி 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 வரை 11 மாதம்.",
+        "sample": "31/05/2027",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் அமைந்துள்ள வீடானது 1வது பார்ட்டிக்கு சொந்தமானதாகும். மேற்படி வீட்டை குடியிருப்பிற்காக 2-வது பார்ட்டி 1-வது பார்ட்டியை அணுகி வாடகைக்கு கேட்க அதற்கு 1-வது பார்ட்டி சம்மதித்து கீழ்கண்ட நிபந்தனைகளின் பேரில் இந்த வாடகை ஒப்பந்தம் செய்து கொள்கிறோம். வாடகை காலம் 01/07/2026 முதல்  31/05/2027 வரை 11 மாதம்.",
+        "sample": "11 மாதம்",
+        "field": "durationMonths",
+        "transform": "tamilMonths",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "வீட்டிற்கு அட்வான்ஸ் தொகை ரூ.70.000/- (எழுத்தால் ரூபாய் எழுபதாயிரம் மட்டும்) பெற்றுக் கொண்டதற்கு இதுவே ரசீதாகும்.",
+        "sample": "70.000",
+        "field": "securityDeposit",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "வீட்டிற்கு அட்வான்ஸ் தொகை ரூ.70.000/- (எழுத்தால் ரூபாய் எழுபதாயிரம் மட்டும்) பெற்றுக் கொண்டதற்கு இதுவே ரசீதாகும்.",
+        "sample": "எழுபதாயிரம்",
+        "field": "securityDeposit",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "வீட்டிற்கு மாத வாடகையாக ரூ.12,000/- (எழுத்தால் ரூபாய் பன்னிரண்டாயிரம் மட்டும்) வாடகைதாரர் உரிமையாளருக்கு ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் செலுத்துகிறார்.",
+        "sample": "12,000",
+        "field": "monthlyRent",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "வீட்டிற்கு மாத வாடகையாக ரூ.12,000/- (எழுத்தால் ரூபாய் பன்னிரண்டாயிரம் மட்டும்) வாடகைதாரர் உரிமையாளருக்கு ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் செலுத்துகிறார்.",
+        "sample": "பன்னிரண்டாயிரம்",
+        "field": "monthlyRent",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "வீட்டிற்கு மாத வாடகையாக ரூ.12,000/- (எழுத்தால் ரூபாய் பன்னிரண்டாயிரம் மட்டும்) வாடகைதாரர் உரிமையாளருக்கு ஒவ்வொரு மாதமும் வரும் ஆங்கில தேதி 5-க்குள் செலுத்துகிறார்.",
+        "sample": "5-க்குள்",
+        "field": "rentDueDay",
+        "transform": "tamilDueDay",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "1.",
+        "sample": "1.",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "2.",
+        "sample": "2.",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "durationMonths",
+      "endDate",
+      "landlordName",
+      "monthlyRent",
+      "ownerAddress",
+      "ownerParentName",
+      "ownerRelationship",
+      "propertyAddress",
+      "rentDueDay",
+      "securityDeposit",
+      "startDate",
+      "tenantAddress",
+      "tenantName",
+      "tenantParentName",
+      "tenantRelationship",
+      "witness1",
+      "witness2"
+    ],
+    "fieldMapping": {
+      "agreementLanguage": {
+        "classification": "template_selector",
+        "database": "HouseRentalAgreementDetails.agreementLanguage"
+      },
+      "executionPlace": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.executionPlace"
+      },
+      "executionDate": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.executionDate"
+      },
+      "premisesUsage": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.premisesUsage"
+      },
+      "propertyType": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.propertyType"
+      },
+      "shopName": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.shopName"
+      },
+      "doorNumber": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.doorNumber"
+      },
+      "street": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.street"
+      },
+      "locality": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.locality"
+      },
+      "city": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.city"
+      },
+      "district": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.district"
+      },
+      "state": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.state"
+      },
+      "pincode": {
+        "classification": "derived_into_property_address",
+        "database": "HouseRentalAgreementDetails.pincode"
+      },
+      "ownerParentName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.ownerParentName"
+      },
+      "ownerRelationship": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.ownerRelationship"
+      },
+      "ownerAge": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.ownerAge"
+      },
+      "ownerAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.ownerAddress"
+      },
+      "ownerEmail": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.ownerEmail"
+      },
+      "tenantParentName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantParentName"
+      },
+      "tenantRelationship": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantRelationship"
+      },
+      "tenantAge": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantAge"
+      },
+      "tenantAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantAddress"
+      },
+      "tenantEmail": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantEmail"
+      },
+      "monthlyRent": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.monthlyRent"
+      },
+      "securityDeposit": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.securityDeposit"
+      },
+      "rentDueDay": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.rentDueDay"
+      },
+      "durationMonths": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.durationMonths"
+      },
+      "leasePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.leasePeriodMonths"
+      },
+      "startDate": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.startDate"
+      },
+      "endDate": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.endDate"
+      },
+      "electricityResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.electricityResponsibility"
+      },
+      "electricityDepositResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.electricityDepositResponsibility"
+      },
+      "propertyTaxResponsibility": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.propertyTaxResponsibility"
+      },
+      "noticePeriodMonths": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.noticePeriodMonths"
+      },
+      "renewal": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.renewal"
+      },
+      "permittedUse": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.permittedUse"
+      },
+      "witness1Name": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness1Name"
+      },
+      "witness1Address": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness1Address"
+      },
+      "witness2Name": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness2Name"
+      },
+      "witness2Address": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.witness2Address"
+      },
+      "reviewConfirmed": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.reviewConfirmed"
+      },
+      "additionalTerms": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.additionalTerms"
+      },
+      "landlordName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.landlordName"
+      },
+      "landlordContact": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.landlordContact"
+      },
+      "tenantName": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.tenantName"
+      },
+      "tenantContact": {
+        "classification": "stored_metadata_only",
+        "database": "HouseRentalAgreementDetails.tenantContact"
+      },
+      "propertyAddress": {
+        "classification": "rendered",
+        "database": "HouseRentalAgreementDetails.propertyAddress"
+      }
+    }
+  }
+]

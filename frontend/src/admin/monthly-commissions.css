@@ -1,0 +1,127 @@
+.monthly-filters {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin: 20px 0 16px;
+}
+.monthly-filters label {
+  flex: 1;
+  min-width: 160px;
+}
+.monthly-filters input,
+.monthly-filters select {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 6px;
+}
+.monthly-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.monthly-summary > div {
+  padding: 14px;
+  background: #f8f7f3;
+  border: 1px solid #e5e1d8;
+  border-radius: 4px;
+}
+.monthly-summary small {
+  display: block;
+  color: #6e6d69;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+.monthly-summary strong {
+  font-size: 20px;
+  font-weight: 600;
+}
+.monthly-table {
+  min-width: 1020px;
+}
+.monthly-table th:nth-child(n + 3):nth-child(-n + 6),
+.monthly-table td:nth-child(n + 3):nth-child(-n + 6) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.monthly-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.monthly-actions .ops-primary {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.monthly-inactive {
+  display: block;
+  color: #6e6d69;
+}
+.monthly-payout {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #f3f1ec;
+  white-space: nowrap;
+}
+.monthly-paid {
+  color: #3a6565;
+  background: #e7eeee;
+}
+.monthly-partially_paid {
+  color: #775928;
+  background: #faf0de;
+}
+.monthly-settlement {
+  margin-top: 20px;
+}
+.monthly-settlement .monthly-actions {
+  margin-top: 20px;
+}
+.monthly-commissions {
+  min-width: 0;
+}
+.ops-modal:has(.monthly-detail) {
+  width: 1040px;
+  max-width: calc(100% - 32px);
+}
+.ops-modal:has(.monthly-settlement) {
+  width: 560px;
+}
+.monthly-detail h3 {
+  margin: 24px 0 12px;
+}
+@media (max-width: 700px) {
+  .monthly-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .monthly-filters {
+    align-items: stretch;
+  }
+  .monthly-filters label {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .monthly-actions {
+    align-items: stretch;
+  }
+  .monthly-actions button {
+    min-height: 42px;
+  }
+  .monthly-commissions .ops-card-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+.monthly-detail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.monthly-table td:first-child {
+  max-width: 220px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

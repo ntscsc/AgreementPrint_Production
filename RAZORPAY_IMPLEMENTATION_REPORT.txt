@@ -1,0 +1,71 @@
+Razorpay Test Mode implementation audit (initial findings)
+Existing architecture: Payment stores unique Razorpay order/payment IDs, amount/currency snapshot, verification and failure audit. Order is unique per agreement, with server-calculated pricing snapshot. AgreementType.serviceFee and StampPaperOption.price supply pricing. No separate Transaction model.
+Existing protected /api/v1/payments/razorpay/order, /verify, /failure and GET /payments routes; signature-authenticated /webhook exists. Existing payment service verifies HMAC then fetches provider payment; only captured status confirms Order and upserts Commission. Express retains raw webhook bytes before JSON parsing.
+Existing customer payment/agent page: frontend/src/commerce/Pages.jsx, gateway bridge payment.js. OrderService requires submitted agreement and selected stamp, validates referral, creates/reuses one order. CheckoutService applies agent code without creating commission. Commission PENDING is labeled To Commission, created only on capture.
+Enums preserved: Payment PENDING/PROCESSING/COMPLETED/FAILED/REFUNDED; Order PENDING_PAYMENT/PAYMENT_CONFIRMED/PROCESSING/PRINTED/DISPATCHED/DELIVERED/CANCELLED. Operational transitions admin-only. Commission PENDING/APPROVED/PAID/CANCELLED.
+Environment already declares the three required RAZORPAY variables. SDK 2.9.8 already installed and listed, but provider uses custom fetch. Test key/secret configured locally; webhook secret absent at audit. No secrets read into output. Existing API uses customer JWT middleware, strict Zod validators, AppError and standard response envelopes.
+Tests: commerce.test.ts covers order pricing/referrals/ownership, gateway order reuse, invalid HMAC, captured verification, webhook signature/duplicate capture, amount mismatch, admin fulfillment, commissions/stale pricing. Pure HMAC tests in unit.test.ts. Important gaps: SDK adapter, test-key enforcement, verification retry signature, cancellation state authority, additional webhook regressions and actual Test Mode browser flow.
+Implementation/check results will be appended after verification. Existing agreement rendering, authentication and database schema are outside this change.
+
+FINAL IMPLEMENTATION
+
+Changed application/configuration files:
+1. backend/src/services/providers/razorpay.gateway.ts -- replace custom REST adapter with installed official Razorpay SDK; Test Mode key enforcement, lazy client, bounded requests and sanitized provider failures. Correct constant-time HMAC retained.
+2. backend/src/services/payment.service.ts -- recheck submitted agreement and INR eligibility; create internal pending attempt before SDK order creation in the existing locked transaction; validate provider order amount/currency; persist provider order ID; reuse eligible pending/processing/failed attempts; verify signatures on completed retries; validate fetched payment identity; browser failure/cancellation informational only; validate webhook data; durable duplicate receipts through existing ActivityLog primary key and atomic skipDuplicates insert; prevent late authorization/failure from downgrading capture or another authorized payment; retain refund finality.
+3. backend/.env.example -- document Test Mode keys and dashboard webhook-secret matching; blank placeholders only.
+4. backend/tests/commerce.test.ts -- update expectation: browser-reported failure keeps authoritative payment pending.
+5. frontend/src/commerce/payment.js -- bound script load, report dismissal safely, enforce returned Checkout order matches initialization, close failed Checkout safely, prevent settled callbacks from changing result. Uses existing page and backend verification; never locally declares capture.
+6. frontend/package.json -- add test:payments script; no new frontend dependency.
+
+New maintained files:
+7. backend/tests/razorpay-security.test.ts -- 17 database/API security and reconciliation tests.
+8. backend/tests/razorpay-sdk.test.ts -- 7 SDK adapter/Test Mode/HMAC/error-sanitization tests.
+9. frontend/tests/razorpay-checkout.test.cjs -- 6 bridge tests with simulated Checkout/API: server amount/order, verification, processing, dismissal, failure, substitution, script load/retry errors.
+10. backend/RAZORPAY_TEST_MODE.txt -- environment, endpoint, capture/webhook, idempotency, testing and deployment instructions.
+11. RAZORPAY_IMPLEMENTATION_REPORT.txt -- this audit and result report.
+
+Verification harness/fixtures added under .verify:
+verify-razorpay-browser.cjs, verify-razorpay-failure.cjs, razorpay-fixture.json.
+Result logs: razorpay-backend-build.txt, razorpay-frontend-build.txt, razorpay-typecheck.txt, razorpay-lint.txt, razorpay-jest-results.txt, razorpay-security-results.txt, razorpay-commerce-first.txt, razorpay-frontend-tests.txt.
+Browser evidence: razorpay-browser/results.json, context.json (local synthetic entity IDs only), payment-page.png, checkout-attempt.png, pending-order-refreshed.png, failure-retry-persistence.json. Earlier harness-selector failure screenshots are superseded by the final results. No external API mocks were used for the actual Checkout attempt.
+Source integrity: razorpay-template-integrity.json. Formatter intermediate: razorpay-bridge-formatted.txt.
+
+PRISMA / DATABASE
+No schema changes, no migrations created, no Prisma version changes and no database reset/migration was needed for this task. Existing ActivityLog primary key provides persistent webhook receipt deduplication without a new table. Existing Payment gateway ID uniqueness, order row locking, conditional payment state updates, unique Commission.orderId and transactional order/history writes supply replay safety even if a process crashes before receipt insertion.
+Existing remote/Supabase database was not modified. Actual browser verification used the pre-existing isolated local agreementprint_preview database on PostgreSQL 17, port 55439. Integration tests used only the separate explicitly designated disposable agreementprint_preview_tests database; the existing test reset helper clears test data there. Test customers, agreements, agent and unpaid order were created in the local browser database. That verification database data is preserved.
+Original client templates: all 12 source SHA-256 hashes remain unchanged. No agreement renderer, template map, authentication, OTP/MSG91, admin permissions or fulfillment transition code was changed by this task.
+
+SDK
+Official razorpay Node SDK version 2.9.8. This was already installed/listed at audit; now used for real SDK order creation and payment retrieval. Backend package and lock files did not require changes. Frontend adds only a package script; lockfile dependencies are unchanged. Test Mode only; adapter rejects rzp_live_ and other non-test key prefixes before SDK network requests. This is not Live-ready approval or a tested Live Mode integration.
+
+API ENDPOINTS (EXISTING ROUTES EXTENDED; NO NEW PARALLEL ROUTES)
+POST /api/v1/payments/razorpay/order -- protected customer initialization; accepts only { orderId }. Server pricing snapshot, ownership, agreement eligibility; returns public key ID, provider order ID, paise, INR, internal payment/order ID and order number. Reuses unpaid gateway attempt where practical. Amount override rejected by existing strict validator.
+POST /api/v1/payments/razorpay/verify -- protected customer; camelCase { razorpayOrderId, razorpayPaymentId, razorpaySignature }; frontend maps Razorpay snake_case payload. Ownership and HMAC checked even on completed retries. Fetches gateway payment to check identity/order/amount/currency/status. Only captured confirms order and creates commission.
+POST /api/v1/payments/razorpay/failure -- protected customer, same request shape; now informational only, records checkout audit without declaring financial state.
+POST /api/v1/payments/razorpay/webhook -- HMAC over exact raw bytes; payment.authorized, payment.captured, payment.failed and order.paid. Persistent signed-body receipt and state-level replay protection; validates internal amount/currency and known provider order mapping. Duplicate/out-of-order capture/failed/authorized events tested.
+GET /api/v1/payments -- existing owner-scoped list, unchanged authorization. GET /api/v1/orders/:orderId and /tracking retain existing permissions. Existing POST /api/v1/orders supplies one order per eligible agreement with server snapshot; no route addition/change required.
+
+ORDER / COMMISSION
+Entering an agent code creates no commission. Only reconciled captured payment confirms the pending order (existing PAYMENT_CONFIRMED stage), creates one PENDING commission labeled To Commission, and records payment/order audit/history. PAYMENT_CONFIRMED -> PROCESSING -> PRINTED -> DISPATCHED -> DELIVERED remains the existing admin-controlled workflow. Authorized payment is PROCESSING without post-payment fulfillment. Late failure/authorization cannot downgrade capture. Stale-price or cancelled-order captures are audited rather than automatically confirming fulfillment. Existing operational reconciliation remains necessary for those exceptional captures; automatic refunds are not part of this release.
+
+AUTOMATED VERIFICATION
+Backend build, lint and typecheck passed. Complete backend suite: 23 suites, 296 tests passed, including existing commerce/security/order/payment/commission regressions and 24 new Razorpay tests. Frontend: six Checkout bridge tests passed; production build passed. Provider network is simulated only in automated tests; these are not claimed as real Razorpay Test Mode payments.
+Covered: initialization/reuse/concurrency; client amount rejection; ownership and owner-scoped list; unavailable gateway; SDK/order failures and rollback; response currency/amount validation; valid/invalid HMAC; wrong provider order/payment identity/currency/amount; completed retry HMAC; authorized-only status; browser cancellation/failure authority; signed failure/recovery; concurrent callback/webhook duplication; persistent duplicate receipts; late failed/authorized events; stale attempts; pre-capture commission absence; one captured commission/fulfillment history; SDK Live Mode rejection/error sanitization; frontend script/init and callback paths.
+
+ACTUAL LOCAL BROWSER VERIFICATION (NO PAYMENT PROVIDER MOCKS)
+PASS: actual customer signup/login session; valid agreement created/completed through application API; selected stamp; existing payment page; applied real local agent code through UI; displayed backend service fee 500 + stamp 100 = INR600; delivery fields/consent and payment button; actual SDK initialization attempted from browser through real backend.
+BLOCKED/FAIL: SDK order creation returned HTTP502 PAYMENT_GATEWAY_ERROR. Independent HTTPS connectivity diagnostic to api.razorpay.com returned network EACCES. Network access is denied by this environment before provider credentials can be validated. The actual Razorpay Checkout did not open and no actual successful, failed or cancelled Test Mode Checkout payment was performed. No test/real funds were charged.
+PASS: actual initialization failure/retry, refresh/reopen and persisted pending order tracking; exactly one internal order remained PENDING_PAYMENT, zero payments and zero commissions, so no fake success or payable commission resulted from the browser attempt.
+NOT VERIFIED against Razorpay: successful test capture, actual Razorpay failure/dismissal, dashboard webhook delivery, real provider duplicate delivery and post-capture browser persistence. Automated tests cover the corresponding application behavior with explicit fake providers. A successful real Test Mode payment/order/commission acceptance still requires a network-enabled environment.
+Webhook secret was missing at audit and the user was asked to configure it locally; no secret was generated/rotated or pasted into chat. An unconfigured actual webhook safely returns503. Automated webhook signature tests use a dedicated test secret. An actual reachable HTTPS Test Mode webhook must be configured in the Razorpay dashboard to verify delivery; localhost alone is not publicly reachable.
+
+EXACT REQUIRED ENVIRONMENT VARIABLES (BACKEND ONLY)
+RAZORPAY_KEY_ID -- public Test Mode key with rzp_test_ prefix.
+RAZORPAY_KEY_SECRET -- matching Test Mode API secret; never frontend/VITE.
+RAZORPAY_WEBHOOK_SECRET -- exact secret matching the Test Mode dashboard webhook; never frontend/VITE.
+Existing DATABASE_URL, JWT secrets, FRONTEND_URL/ALLOWED_ORIGINS and application configuration remain required as before. This task did not print, rotate or commit secret values; .env was not edited. Existing configured Test Mode key/secret validity could not be checked because of EACCES.
+
+REMAINING ACCEPTANCE
+Run in a network-enabled environment with the above Test Mode configuration and automatic capture enabled. Configure matching dashboard webhook secret and reachable HTTPS webhook URL. Complete Test Mode success/failure/dismissal and inspect Payment, Order, Commission, refresh and duplicate callbacks/webhooks. The integration is implemented and automated checks pass; full real-Razorpay browser acceptance is blocked, not claimed complete.
+
+Final rerun after all source edits: backend 23 suites / 296 tests passed (157.166 seconds), build/lint/typecheck passed; frontend six tests and production build passed. Runtime: Node v22.14.0 on Windows. The temporary browser/backend/Vite processes were closed, and only the task's isolated PostgreSQL verification cluster was shut down gracefully; its data is preserved.

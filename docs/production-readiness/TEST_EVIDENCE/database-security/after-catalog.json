@@ -1,0 +1,656 @@
+{
+  "tables": [
+    {
+      "relname": "_prisma_migrations",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres}"
+    },
+    {
+      "relname": "activity_logs",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=ar/postgres}"
+    },
+    {
+      "relname": "admin_refresh_tokens",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arwd/postgres}"
+    },
+    {
+      "relname": "admins",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=rw/postgres}"
+    },
+    {
+      "relname": "agreement_templates",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arwd/postgres}"
+    },
+    {
+      "relname": "agreement_types",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arwd/postgres}"
+    },
+    {
+      "relname": "agreements",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "brokers",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "commissions",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "customers",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "customized_agreement_details",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "documents",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "house_rental_agreement_details",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "lease_agreement_details",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "notifications",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "order_status_history",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=ar/postgres}"
+    },
+    {
+      "relname": "orders",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "otp_challenges",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arwd/postgres}"
+    },
+    {
+      "relname": "payments",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "pricing_revisions",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=ar/postgres}"
+    },
+    {
+      "relname": "refresh_tokens",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arwd/postgres}"
+    },
+    {
+      "relname": "rent_receipt_batches",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=ar/postgres}"
+    },
+    {
+      "relname": "shop_rental_agreement_details",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    },
+    {
+      "relname": "stamp_paper_options",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false,
+      "relacl": "{postgres=arwdDxtm/postgres,agreementprint_runtime=arw/postgres}"
+    }
+  ],
+  "roles": [
+    {
+      "rolname": "agreementprint_runtime",
+      "rolsuper": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolreplication": false,
+      "rolbypassrls": false,
+      "rolcanlogin": false
+    },
+    {
+      "rolname": "anon",
+      "rolsuper": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolreplication": false,
+      "rolbypassrls": false,
+      "rolcanlogin": false
+    },
+    {
+      "rolname": "authenticated",
+      "rolsuper": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolreplication": false,
+      "rolbypassrls": false,
+      "rolcanlogin": false
+    },
+    {
+      "rolname": "service_role",
+      "rolsuper": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolreplication": false,
+      "rolbypassrls": true,
+      "rolcanlogin": false
+    }
+  ],
+  "acl": [
+    {
+      "rolname": "anon",
+      "relname": "_prisma_migrations",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "activity_logs",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "admin_refresh_tokens",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "admins",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "agreement_templates",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "agreement_types",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "agreements",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "brokers",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "commissions",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "customers",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "customized_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "documents",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "house_rental_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "lease_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "notifications",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "order_status_history",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "orders",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "otp_challenges",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "payments",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "pricing_revisions",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "refresh_tokens",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "rent_receipt_batches",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "security_fixture_view",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "shop_rental_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "anon",
+      "relname": "stamp_paper_options",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "_prisma_migrations",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "activity_logs",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "admin_refresh_tokens",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "admins",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "agreement_templates",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "agreement_types",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "agreements",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "brokers",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "commissions",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "customers",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "customized_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "documents",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "house_rental_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "lease_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "notifications",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "order_status_history",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "orders",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "otp_challenges",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "payments",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "pricing_revisions",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "refresh_tokens",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "rent_receipt_batches",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "security_fixture_view",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "shop_rental_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "authenticated",
+      "relname": "stamp_paper_options",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "_prisma_migrations",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "activity_logs",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "admin_refresh_tokens",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "admins",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "agreement_templates",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "agreement_types",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "agreements",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "brokers",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "commissions",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "customers",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "customized_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "documents",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "house_rental_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "lease_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "notifications",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "order_status_history",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "orders",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "otp_challenges",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "payments",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "pricing_revisions",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "refresh_tokens",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "rent_receipt_batches",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "security_fixture_view",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "shop_rental_agreement_details",
+      "table_access": false,
+      "column_access": false
+    },
+    {
+      "rolname": "service_role",
+      "relname": "stamp_paper_options",
+      "table_access": false,
+      "column_access": false
+    }
+  ],
+  "functions": [
+    {
+      "rolname": "agreementprint_runtime",
+      "access": false
+    },
+    {
+      "rolname": "anon",
+      "access": false
+    },
+    {
+      "rolname": "authenticated",
+      "access": false
+    },
+    {
+      "rolname": "service_role",
+      "access": false
+    }
+  ]
+}

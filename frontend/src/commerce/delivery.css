@@ -1,0 +1,118 @@
+.delivery-section {
+  min-width: 0;
+  padding: 0;
+  margin: 24px 0 0;
+  border: 0;
+}
+.delivery-section + .delivery-section {
+  padding-top: 24px;
+  border-top: 1px solid #e5e1d8;
+}
+.delivery-section > legend {
+  font-weight: 600;
+  font-size: 15px;
+  padding: 0;
+}
+.delivery-section > p {
+  margin: 8px 0 16px;
+}
+.delivery-details .ops-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.delivery-details textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid #ded9ce;
+  border-radius: 3px;
+  font: inherit;
+  resize: vertical;
+}
+.delivery-sources {
+  min-width: 0;
+  padding: 0;
+  margin: 16px 0;
+  border: 0;
+}
+.delivery-sources legend {
+  padding: 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+.delivery-sources > p {
+  margin: 8px 0 12px;
+}
+.delivery-sources > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.delivery-sources label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #e5e1d8;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.delivery-sources label.is-selected {
+  border-color: #b08d57;
+  background: #faf6ec;
+}
+.delivery-details input[type="radio"],
+.delivery-details input[type="checkbox"] {
+  accent-color: #8c6f42;
+  flex: none;
+}
+.delivery-confirmation {
+  padding-top: 20px;
+  border-top: 1px solid #e5e1d8;
+  margin-top: 24px;
+}
+.fulfillment-address {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 22px;
+}
+@media (max-width: 600px) {
+  .delivery-details .ops-form-grid,
+  .delivery-sources > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.delivery-details .delivery-sources input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+}
+
+.delivery-region {
+  margin: 20px 0;
+}
+.delivery-region label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.delivery-region select {
+  width: 100%;
+  max-width: 360px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #dcd5ca;
+  border-radius: 2px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.delivery-region small {
+  display: block;
+  margin-top: 8px;
+  line-height: 1.6;
+}

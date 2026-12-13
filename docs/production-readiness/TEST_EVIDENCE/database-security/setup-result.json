@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "plainMigrationWithAbsentSupabaseRoles": true,
+  "representativeBroadGrantUpgrade": true,
+  "fullRegressionDatabasePrepared": true,
+  "clientDatabaseConnected": false
+}

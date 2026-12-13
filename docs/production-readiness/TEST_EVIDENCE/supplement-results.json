@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "name": "Shop rental rendering and both courier totals ENGLISH 100",
+      "status": "PASS",
+      "details": {
+        "pages": 3,
+        "regions": 2,
+        "cleanPdfBytes": 109327
+      }
+    },
+    {
+      "name": "Shop rental rendering and both courier totals ENGLISH 200",
+      "status": "PASS",
+      "details": {
+        "pages": 3,
+        "regions": 2,
+        "cleanPdfBytes": 108765
+      }
+    },
+    {
+      "name": "Shop rental rendering and both courier totals TAMIL 100",
+      "status": "PASS",
+      "details": {
+        "pages": 3,
+        "regions": 2,
+        "cleanPdfBytes": 99240
+      }
+    },
+    {
+      "name": "Shop rental rendering and both courier totals TAMIL 200",
+      "status": "PASS",
+      "details": {
+        "pages": 3,
+        "regions": 2,
+        "cleanPdfBytes": 99223
+      }
+    },
+    {
+      "name": "Customized browser upload → submission → original hash → quotation → checkout 0",
+      "status": "FAIL",
+      "error": "GET /admin/documents/undefined/download: expected 200, got 400 {\"success\":false,\"message\":\"Validation failed: params.documentId: Invalid UUID format\",\"error\":{\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"params.documentId\",\"message\":\"Invalid UUID format\"}]}}"
+    },
+    {
+      "name": "Customized browser upload → submission → original hash → quotation → checkout 1",
+      "status": "FAIL",
+      "error": "GET /admin/documents/undefined/download: expected 200, got 400 {\"success\":false,\"message\":\"Validation failed: params.documentId: Invalid UUID format\",\"error\":{\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"params.documentId\",\"message\":\"Invalid UUID format\"}]}}"
+    },
+    {
+      "name": "Browser seven-step collection, Save Draft, refresh and review house-rental",
+      "status": "PASS",
+      "details": {
+        "steps": 7,
+        "draftResumed": true
+      }
+    },
+    {
+      "name": "Browser seven-step collection, Save Draft, refresh and review lease",
+      "status": "PASS",
+      "details": {
+        "steps": 7,
+        "draftResumed": true
+      }
+    },
+    {
+      "name": "Browser seven-step collection, Save Draft, refresh and review shop-rental",
+      "status": "PASS",
+      "details": {
+        "steps": 7,
+        "draftResumed": true
+      }
+    },
+    {
+      "name": "Browser rent receipts and PDF download 1 months",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Generate.*Receipt/i })\u001b[22m\n"
+    },
+    {
+      "name": "Browser rent receipts and PDF download 3 months",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Generate.*Receipt/i })\u001b[22m\n"
+    }
+  ],
+  "method": "Actual browser + compiled production API + isolated PostgreSQL; no fake external payment"
+}

@@ -1,0 +1,53 @@
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  color: #1c1b1b;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.app-brand .app-brand-logo {
+  display: block;
+  height: 34px;
+  width: auto;
+  aspect-ratio: 315 / 166;
+  object-fit: contain;
+  flex: none;
+}
+.app-brand .app-brand-copy {
+  display: flex;
+  flex-direction: column;
+  color: #1c1b1b;
+  text-align: left;
+}
+.app-brand .app-brand-title {
+  font:
+    600 19px/26px "Hanken Grotesk",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.3px;
+  text-transform: none;
+  white-space: nowrap;
+}
+.app-brand .app-brand-subtitle {
+  font:
+    400 10px/14px Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: 1px;
+  color: #6e6d69;
+}
+@media (max-width: 700px) {
+  .app-brand {
+    gap: 8px;
+  }
+  .app-brand .app-brand-logo {
+    height: 26px;
+  }
+  .app-brand .app-brand-title {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}

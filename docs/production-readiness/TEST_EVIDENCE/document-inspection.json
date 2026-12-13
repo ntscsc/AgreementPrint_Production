@@ -1,0 +1,114 @@
+{
+  "status": "PASS",
+  "originalTemplateHashesUnchanged": 12,
+  "results": [
+    {
+      "variant": "house-rental-ENGLISH-100",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "10960fd1e319f266c1214970d52de787dcbf66a0a193e7421ad664cb3fecf28f"
+    },
+    {
+      "variant": "house-rental-ENGLISH-200",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "801c3ba53c6a7e3463bce6014ca412efc13cca5eae71b1894de0d7402782fdba"
+    },
+    {
+      "variant": "house-rental-TAMIL-100",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "8dc34635bb239ebfcf162b9afceac88e8b3b35ff1f4a2ce06857df024a724a85"
+    },
+    {
+      "variant": "house-rental-TAMIL-200",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "14035ef857b14d520ae9946704433564b319397b87af10af14078bc1cf388f66"
+    },
+    {
+      "variant": "lease-ENGLISH-100",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "bb833058a0cdbbf3114de6d1c23b105703fc951fff282e04f3c9b2a393af0356"
+    },
+    {
+      "variant": "lease-ENGLISH-200",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "c3acd2fa7a8bd88c48418dcf4f2d5fac8eef5f9c61dc7ef54ac8b9e4c2ff66f3"
+    },
+    {
+      "variant": "lease-TAMIL-100",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "a17a02574cafabdde4997c4c850034387714898952fadb88ac3ec7697632eabb"
+    },
+    {
+      "variant": "lease-TAMIL-200",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "4e5d3d9260963c96d30ab19127bd8d168f365a708426274ce48ca1237c34cb26"
+    },
+    {
+      "variant": "shop-rental-ENGLISH-100",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "c22b5d9c930f72b579cad5f6bb8e4666e6cf3329612cefcf5c1a7e2a0de53227"
+    },
+    {
+      "variant": "shop-rental-ENGLISH-200",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "9fc2b8051acb937e9f1e5f003c2cd5bbf4d6a760fe36fe7b61027fb28438b6ef"
+    },
+    {
+      "variant": "shop-rental-TAMIL-100",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "5dfb6edf266b4b2f001225b3765d3b1361da0540c07c26308f8d9f61aa316539"
+    },
+    {
+      "variant": "shop-rental-TAMIL-200",
+      "pages": 3,
+      "allTextBlack": true,
+      "noDraftTextInAdminPdf": true,
+      "nonBlankPages": true,
+      "sha256": "03b3eab21e13264ba26ebda5f2847302110c092e1aec238d7e488d0e88725e92"
+    },
+    {
+      "receipt": "rent-receipts-1-months.pdf",
+      "pages": 1,
+      "expectedPages": 1,
+      "allPagesContainText": true
+    },
+    {
+      "receipt": "rent-receipts-3-months.pdf",
+      "pages": 3,
+      "expectedPages": 3,
+      "allPagesContainText": true
+    }
+  ]
+}

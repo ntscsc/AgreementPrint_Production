@@ -1,0 +1,12 @@
+{
+  "clientDatabaseContacted": false,
+  "isolated": true,
+  "independentMetadataColumnGrant": "Correctly rejected",
+  "independentAdminPasswordUpdate": "Correctly rejected",
+  "unreviewedTABLE": "Correctly rejected",
+  "unreviewedSEQUENCE": "Correctly rejected",
+  "privilegeGroupElevation": "Correctly rejected",
+  "ownerAssumingRuntimeRole": "Correctly rejected",
+  "restoredCandidate": "PASS",
+  "provisioningDoesNotResetExistingLogin": true
+}

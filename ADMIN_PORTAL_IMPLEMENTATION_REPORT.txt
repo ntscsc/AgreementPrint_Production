@@ -1,0 +1,76 @@
+Admin Portal implementation and verification
+
+IMPLEMENTED; full paid-order browser acceptance remains BLOCKED as detailed below. No successful Razorpay payment or real broker payout is claimed.
+
+FILES CHANGED
+1. frontend/src/admin/Pages.jsx -- navbar reduced to Dashboard/Orders/Brokers; removed customer/payment/document modal navigation and old query-panel activation; removed Recent Operational Activity Log and its request/reload code; six-column Orders table with consistent empty header; removed unpaid status filter option and inline table status editors; retained search/broker filters. Order Details retains status form and now persists save confirmation through data reload. Settlement removes Order status/Gateway reference. Brokers show referred customer/order/payment/commission state, clear persisted Paid/Unpaid labels, commission date and existing payout action. Dead modal code for removed navigation was removed; no backend capability was deleted.
+2. backend/src/services/admin-order.service.ts -- server operational list/count require paidAt != null AND at least one COMPLETED Payment. Existing search/date/customer/broker/fulfillment filters remain ANDed with that condition. No restriction to DELIVERED or any other fulfillment-complete state.
+3. backend/src/services/commission.service.ts -- existing admin commission relation includes the referred customer's id/name for the simplified table. No calculation, rate, payout transition or financial mutation changed.
+4. backend/tests/admin-operational-orders.test.ts -- four new database/API regression tests for paid/unpaid/stale-attempt filtering, every fulfillment state, search/broker filters, authorization, valid/invalid transitions, history and customer tracking consistency. These use explicitly synthetic disposable test fixtures; they do not represent actual provider payments.
+
+Maintained report: ADMIN_PORTAL_IMPLEMENTATION_REPORT.txt.
+Verification artifacts/harnesses: .verify/verify-admin-running.cjs, verify-admin-local.cjs, check-existing-paid-orders.cjs, check-admin-existing-session.cjs, check-admin-test-gateway.cjs, probe-admin-test-payment.cjs, probe-admin-fixed-payment.cjs, open-admin-test-checkout.cjs, inspect-admin-test-checkout.cjs, check-admin-payment-final.cjs; admin-portal-browser/*.json and screenshots; admin-portal-tests.txt; admin-portal-targeted.txt; admin-portal-lint.txt; admin-existing-session-check.json; admin-test-payment-probe.json; admin-fixed-payment-probe.json; admin-test-checkout-result.json; admin-payment-final-state.json; formatting intermediate admin-pages.formatted and checkout stop signal. No configured seeded-Admin or Razorpay secrets are printed or written to reports/artifacts. Browser harnesses use test-only fixture credentials.
+
+ADMIN AUTH / NAVBAR / METRICS -- VERIFIED
+Logged into the actual running application (localhost3000/backend5000) using the existing configured seeded Admin credentials. No authentication code changed. Navbar contains exactly Dashboard, Orders, Brokers, with branding/Admin Portal/Admin identity/Administrator/Sign Out preserved. Removed Customers, Payments and Documents from navigation, and their former query-panel modal entry points. Protected backend customer/payment/document/audit APIs remain intact for existing operational/security uses.
+Metrics Snapshot cards and backend metric calculations unchanged: Total Customers, Total Orders, Completed Orders, Active Orders, Active Brokers. Browser shows real API values, including total orders even though none qualify for the paid queue.
+
+ORDERS -- IMPLEMENTED AND AUTOMATED VERIFIED
+Operational GET /api/v1/admin/orders and its pagination count enforce completed payment plus the application's paidAt confirmation marker. This avoids treating an authorized attempt, failed attempt, timestamp alone, or stale-price capture as an operational paid order. Existing fulfillment status is not used as a proxy for payment. A paid order remains eligible through PAYMENT_CONFIRMED, PROCESSING, PRINTED, DISPATCHED, DELIVERED and even a paid cancellation while its payment remains COMPLETED. Refunded/non-completed payments do not qualify unless another completed payment exists.
+Final primary columns exactly: Order ID, Customer, Agreement Type, Broker Ref, Order Date, Action. Broker reference uses stored referralCode or Direct. View still links to /admin/orders/:id. Backend detail retrieval remains available to authorized Admin for any known order; it was not weakened/restricted merely because the operational queue is filtered.
+Search by order, customer name/contact, agreement reference and referral code, plus broker filter, remain existing backend behavior. PENDING_PAYMENT is removed from the fulfillment filter. A direct API filter for it still cannot bypass the paid predicate. Six table headers remain visible when the correct result is empty.
+
+DETAILS / STATE MACHINE
+Retained Order information; authorized fixed agreement preview/download or original customized document access; Customer Details; Referral Partner; Settlement Details; Delivery; Status History. Customized no-stamp pricing remains. Removed only Settlement Details Order status and Gateway reference rows; underlying data remains.
+Existing canonical states and transitions preserved:
+PENDING_PAYMENT -> CANCELLED (payment confirmation is driven by the existing payment reconciliation, not an Admin status option).
+PAYMENT_CONFIRMED -> PROCESSING or CANCELLED.
+PROCESSING -> PRINTED or CANCELLED.
+PRINTED -> DISPATCHED.
+DISPATCHED -> DELIVERED.
+DELIVERED and CANCELLED are terminal.
+No new backend state machine/status values. Existing admin-only PATCH /api/v1/admin/orders/:id/status enforces transitions, persists timestamps/courier/tracking/history/audit. Idempotent same-state requests do not create false duplicate history. Existing OrderStatusForm offers current/valid-next states and Save; parent success feedback survives the data reload.
+
+CUSTOMER TRACKING -- VERIFIED WITH PRECISE LIMIT
+An isolated local, genuinely unpaid test order was cancelled through the actual Admin UI, using the existing allowed transition. DB order became CANCELLED, exactly one corresponding history row recorded the actual Admin id, Admin refresh retained it, and a separate customer login/browser tracking page plus GET tracking returned CANCELLED after refresh. Screenshots: status-persisted.png and customer-tracking-cancelled.png. No payment was fabricated to conduct this test.
+PROCESSING -> PRINTED -> DISPATCHED -> DELIVERED and paid queue retention were verified via real database/API automated tests using explicit synthetic paid fixtures. The equivalent paid-order browser chain is NOT VERIFIED/BLOCKED; it is not claimed as the cancellation browser result.
+
+BROKERS
+Add Broker uses unchanged existing fields/validators, including optional existing commissionRate. Quick View retains broker name/code/referred-order count/active state/View. Broker Details shows existing aggregate commission records by canonical payout state and actual referred customer/order, payment confirmation, fulfillment and commission amount/status. A missing commission is displayed as No commission recorded, not as a fabricated unpaid commission.
+Commission Records retain actual records, broker/name/code, referred order/customer, existing amount, payout status/date and existing Mark as Paid form. PENDING and APPROVED display Unpaid with their canonical stage; PAID displays Paid; CANCELLED displays Cancelled. Existing transitions PENDING -> APPROVED/PAID/CANCELLED, APPROVED -> PAID/CANCELLED, with PAID/CANCELLED terminal, remain unchanged. The form records a payout already made and does not transfer funds.
+Recent Operational Activity Log and all frontend requests solely for that section are removed. Underlying audit/security logging remains. Correct empty commission state appears when there are no records.
+
+VERIFIED BROWSER SCENARIOS
+PASS -- actual running seeded Admin login and dashboard.
+PASS -- exactly three navbar links and preserved identity/signout.
+PASS -- real metrics and six Orders headers.
+PASS -- pending/unpaid orders absent from server list and browser/search; current eligible queue is empty.
+PASS -- Brokers area/Add Broker remains, operational log absent, zero activity-log requests.
+PASS -- isolated local existing test Admin login, actual Add Broker persistence/View, existing customer/order referral relationship and honest no-commission state.
+PASS -- selected order's sections, settlement cleanup, customized original authorized retrieval with byte-for-byte comparison.
+PASS -- valid Admin cancellation/save confirmation/DB/history/refresh/customer tracking chain.
+PASS -- unauthenticated/customer Admin UI redirect; customer Admin API/status/document denial; unauthenticated401.
+PASS -- automated customer order IDOR and admin detail authorization; existing full document-security regressions.
+BLOCKED -- clicking a paid Orders row and exercising paid fulfillment states in a browser: no captured orders initially existed, and Checkout could not load to obtain a genuine paid Test Mode order.
+BLOCKED -- broker payout browser operation: no applicable commission record from a captured referral order. Existing payout API persistence/authorization/terminal-state tests passed; no real payout/transfer was made or claimed.
+
+GENUINE PAYMENT ATTEMPT / EXACT BLOCKER
+The running application accepted the seeded Admin login and returned zero eligible paid orders. An attempt to create a Custom test order returned409 PRICING_NOT_CONFIGURED because the current development Customized fee is unconfigured; no price was invented or changed. A complete House test agreement instead used the application's published stamp/service pricing. Existing backend Razorpay Test Mode order initialization succeeded -- a genuine gateway order was created. No live keys were used.
+Test order: NTS-20261207-3F4048AD; agreement HR-MXDO9H0L-7A6EA2 (4dc2940b-7a93-4ef6-b2cd-5d5d1d56e121).
+The browser request for https://checkout.razorpay.com/v1/checkout.js failed with net::ERR_NETWORK_ACCESS_DENIED. The UI reported Could not load the payment gateway. Please try again. No Checkout payment completed. Final authorized Admin API read confirms order PENDING_PAYMENT, Payment PENDING, paidAt=null. Therefore this record correctly remains outside the operational paid queue. No raw DB status update, forged callback or fake payment was used.
+Evidence: admin-fixed-payment-probe.json, admin-test-checkout-result.json, admin-payment-final-state.json and test-checkout-final.png.
+Razorpay official Test Mode reference consulted: https://d6xcmfyh68wv8.cloudfront.net/docs/payments/payment-gateway/web-integration/standard/test-integration/ . No Razorpay integration code changed.
+
+TESTS / BUILDS
+Full backend:24 suites,308 tests passed (145.445s), including Admin, customer/auth, broker/commission, payment/order transitions, document authorization and agreement regressions.
+New targeted suite:4 tests passed. Backend typecheck/build/lint PASS; frontend production build PASS. No application test failure remains. Early browser-harness timing/session-storage assertions were corrected; the final checked scenarios passed with blocked paid scenarios explicitly recorded.
+All12 client template SHA-256 hashes match the unchanged manifest. No customer collection, legal content/template, Razorpay, storage, order/commission mutation or fulfillment state-machine code changed. No schema/migration change.
+
+DATA / CLEANUP
+No existing development/Supabase database was reset/wiped/recreated and no existing customer data was deleted. Backend integration tests used only the explicitly designated disposable local agreementprint_preview_tests database and its existing fixture-reset helper. Local browser verification used separate pre-existing agreementprint_preview data, adding test brokers/documents/orders through APIs and cancelling only the newly created test order via the permitted Admin action. Existing local test Admin/customer accounts were reused.
+The additional running-application Test Mode probe created clearly named test customer/agreement/source/unpaid-order records through normal APIs; those remain for inspection. No existing customer agreement was modified. Temporary test services/browser and only the task-owned local PostgreSQL cluster are shut down after verification; the user's running frontend/backend are retained.
+
+REMAINING ACCEPTANCE
+Enable normal browser access to the Razorpay Checkout host or provide an already genuinely captured test order to finish paid-row View and paid fulfillment browser acceptance. Use a real applicable commission record and the existing payout recording operation to finish payout browser acceptance. Full end-to-end Admin Portal acceptance is NOT claimed while these cases are blocked. No payment or payout state should be manufactured to remove the blocker.
+
+Removed UI entries: Customers navbar; Payments navbar; Documents navbar; Recent Operational Activity Log; Settlement Details Order status; Settlement Details Gateway reference.

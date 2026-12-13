@@ -1,0 +1,136 @@
+﻿.collection {
+  max-width: 1180px;
+  margin: 52px auto;
+  padding: 0 24px;
+}
+.collection h1 {
+  font-size: 25px;
+}
+.collection h2 {
+  font-size: 19px;
+}
+.collection small {
+  font-size: 10px;
+  color: #927448;
+}
+.collection nav {
+  display: flex;
+  margin: 30px 0;
+  flex-wrap: wrap;
+}
+.collection nav button {
+  flex: 1;
+  padding: 16px 8px;
+  border: 1px solid #e5dfd4;
+  background: white;
+  min-width: 110px;
+}
+.collection nav .active {
+  background: #eee9de;
+  border-bottom: 3px solid #b18c50;
+}
+.collection nav .complete {
+  color: #356361;
+}
+.collection-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
+  gap: 24px;
+}
+.collection section {
+  background: white;
+  border: 1px solid #e4ded4;
+  border-radius: 4px;
+  padding: 26px;
+}
+.collection-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-top: 28px;
+}
+.collection label {
+  font-size: 12px;
+  display: block;
+}
+.collection input:not([type="checkbox"]),
+.collection textarea,
+.collection select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid #ded8cc;
+  background: #fff;
+  margin-top: 8px;
+}
+.collection .collection-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 16px;
+  background: white;
+  margin-top: 12px;
+}
+.collection button {
+  cursor: pointer;
+  padding: 10px 15px;
+  border: 1px solid #ddd3c0;
+  background: #faf8f4;
+}
+.collection button[type="submit"],
+.collection .collection-actions button:last-child {
+  background: #b18d50;
+  color: white;
+}
+.collection button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.collection-summary {
+  padding: 22px;
+  background: #f1eee7;
+  align-self: start;
+}
+.collection dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-size: 12px;
+}
+.collection dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.collection article {
+  padding: 18px 0;
+  border-bottom: 1px solid #e5dfd4;
+}
+.collection article button {
+  float: right;
+}
+.collection aside p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .collection {
+    padding: 0 14px;
+    margin-top: 25px;
+  }
+  .collection-layout {
+    grid-template-columns: 1fr;
+  }
+  .collection-fields {
+    grid-template-columns: 1fr;
+  }
+  .collection section {
+    padding: 18px;
+  }
+  .collection nav button {
+    min-width: 90px;
+  }
+  .collection .collection-actions {
+    flex-wrap: wrap;
+  }
+}

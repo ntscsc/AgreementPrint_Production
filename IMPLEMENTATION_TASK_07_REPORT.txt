@@ -1,0 +1,61 @@
+TASK 07 IMPLEMENTATION REPORT
+
+STATUS
+Code implementation and checks completed. Operational blocker: the pre-existing Node process on port 5000 (PID 6564, started 8 December) still serves stale routes. Windows denied Stop-Process access. Its monthly endpoint still returns params.id Invalid UUID format. The modified application was verified separately on ports 5507/3307. Restart the existing backend from its owning terminal before expecting these changes on the usual application URL. Do not run another server on port 5000 while the old one owns it.
+
+ROOT CAUSE OF MONTHLY SEARCH ERROR
+Actual authenticated requests to the existing port-5000 service, with no search, lowercase agent code and whitespace, returned HTTP 400 VALIDATION_ERROR with field params.id and message Invalid UUID format. The running service treats monthly as the :id path parameter. The current source and rebuilt dist already register /commissions/monthly before /commissions/:id. This is a stale running backend, not an invalid broker code or missing referral record. Captured requests/responses: .verify/task07/running-search.json. The refreshed API accepts all eight case/partial/whitespace/empty search variants with HTTP 200. Monthly eligibility/grouping/summary/IST boundaries/payout rules are preserved. Service-level search now defensively trims whitespace. Clearing the input resets search/pagination, and field-level errors are shown with their actual field names. Existing abort handling prevents stale responses replacing current results.
+
+CUSTOMER DELIVERY
+The shared checkout now shows one Delivery Details section, the requested instructional text, recipient name/mobile and manual delivery address/city/state/PIN. No FROM/TO forms, address-category radios or extra delivery confirmation checkbox. Existing overall order consent remains. Shared validation accepts the simplified payload; payment validation checks the six actual destination fields rather than removed sender fields. Existing legacy payloads remain accepted for compatibility, but customer-supplied sender identity is not trusted for new snapshots.
+The authenticated customer profile supplies sender name/mobile at order creation. Existing stored sender values are preserved on unpaid retries; sender addresses are never inferred from Owner/Tenant/property/delivery data. Profiles have no address fields. New sender addresses remain missing until explicitly completed by the admin on that order. No database migration, destructive reset or new duplicated schema was needed.
+
+COURIER LABEL
+Normal delivery display is compact recipient/destination information, with existing courier/tracking controls retained. Admin Order Details includes Courier Address Label and Download FROM & TO. A compact completion form appears only when sender snapshot details are missing; saved details are disabled and server updates fill missing fields only. This is intentionally outside checkout. No company/sample address fallback exists.
+GET /api/v1/admin/orders/:orderId/courier-label generates a private, no-store PDF from authoritative order snapshots. Missing essential fields return explicit 409 errors. PATCH /api/v1/admin/orders/:orderId/courier-sender completes missing sender details. Both use existing admin authorization and UUID validation. Filenames contain the real order ID. Downloads serialize requests and display loading/errors.
+The PDF uses the existing server Chromium infrastructure, local fonts and escaped textContent insertion. External resource requests are blocked. It is a compact, black-on-white label on normal A4 paper with bold FROM/TO headings, address wrapping and Tamil font support. No agreement clauses, payment data, watermark, stamp specimen or decorative branding are included. No courier documents are stored at public URLs. Current snapshots protect historical labels from profile changes.
+
+FILES CREATED
+backend/src/services/courier-label.service.ts ? private order-label generation and required field checks.
+frontend/src/admin/CourierLabel.jsx ? download/error/loading states and missing-sender completion UI.
+IMPLEMENTATION_TASK_07_REPORT.txt ? this report.
+.verify/verify-task07-live.cjs ? live API/PostgreSQL/Chromium verification.
+.verify/task07-running.cjs ? investigation of existing stale server.
+.verify/task07/ ? baseline copies, captured requests, screenshots, PDFs and test results.
+
+FILES MODIFIED
+frontend/src/commerce/DeliveryDetails.jsx ? single compact destination form.
+frontend/src/commerce/delivery.js ? simplified destination-only client validation.
+frontend/src/commerce/Pages.jsx ? destination-only submission, remove obsolete selector/confirmation state.
+frontend/src/shared/DeliverySnapshot.jsx ? compact normal delivery display shared by order views.
+frontend/src/admin/CourierLabel.jsx ? new label/completion workflow (created).
+frontend/src/admin/Pages.jsx ? integrate label section near Delivery.
+frontend/src/admin/MonthlyCommissions.jsx ? clear-search reset, specific field errors, informative empty state.
+backend/src/validators/delivery.validator.ts ? removed fields optional for backwards compatibility.
+backend/src/services/order.service.ts ? creator identity snapshot and preserve historical sender data.
+backend/src/services/payment.service.ts ? validate authoritative destination fields without sender requirements.
+backend/src/services/monthly-commission.service.ts ? defensive trim and case-insensitive search.
+backend/src/controllers/admin-operations.controller.ts ? label download and sender completion handlers.
+backend/src/routes/admin-operations.routes.ts ? authenticated label/completion routes and validation.
+backend/renderer/render-docx.d.cts ? expose existing browser launcher type for PDF service reuse.
+backend/tests/delivery.test.ts ? creator-snapshot assertions and simple checkout/label/auth/missing/Tamil regression.
+frontend/tests/delivery-workflow.test.cjs ? test revised destination-only contract.
+Existing frontend/dist and backend/dist were rebuilt. Legal source templates and agreement generation pipeline were not modified by Task 07.
+
+VERIFICATION
+PASS frontend production build and all 43 frontend tests.
+PASS backend build, lint and TypeScript checks.
+PASS full backend suite: 29 suites, 378 tests. Includes payment/pricing, customer/admin access, old orders, monthly filters/settlements, immutable paid orders and all agreement workflows. New test verifies simple checkout without removed fields, authenticated creator snapshot, missing-address 409, unauthenticated 401, customer-forbidden 403, admin completion and actual PDF download.
+Tests used a new isolated local database agreementprint_task07. Existing migrations were applied only there. A separate existing test-only database agreementprint_task06_live supplied safe live UI fixtures. No production records or real payments were used.
+PASS live updated API: all eight documented broker search variants returned 200 (empty eligible results). Broker matching and populated eligible monthly records are covered by the database-backed monthly test suite.
+PASS live browser: real updated frontend/backend on 3307/5507, admin dashboard search submitted using Enter, admin order Courier Address Label section, customer checkout simplified delivery UI with no radio/confirmation controls. No mocked API responses were used in this check.
+PASS actual one-page Tamil/English long-address label generated, rasterized from the PDF with PDF.js and visually inspected. FROM/TO sections are readable, wrapped and separated with no overlap. Re-rendered after correcting the separator to a printable hyphen.
+Evidence: .verify/task07/live-label.pdf, live-label.png, monthly-search.png, admin-order.png, checkout.png, live-results.json, live-api-results.json, backend-tests.txt and frontend-tests.txt.
+
+LIMITS / HANDOVER
+The port-5000 restart remains blocked by Windows process permissions. Source/build changes alone cannot update that process. From its owning terminal, stop the old backend and restart with npm run dev (or npm start from backend after building). The existing frontend proxy defaults to port 5000; it was not silently redirected to test data or a different service.
+The live browser check covers representative Lease checkout and admin screens at desktop width. The shared component applies to all agreement types; separate full browser/payment flows for all four types and every responsive width were not repeated. Backend regression coverage includes the other types. No real financial transaction was performed.
+Sender address collection is intentionally admin-only for missing order snapshots because Customer currently has no address schema. Existing sender snapshots are preserved rather than guessed or overwritten. Customers without profile mobile/name can also have those missing fields completed there.
+The current source route order was already correct; the confirmed production symptom requires restarting the stale process, rather than weakening UUID validation or inventing commission records. Do not report the usual port-5000 app as fixed until that restart is done.
+There is no Git repository at root/frontend/backend, so no Git diff/status was available. Baseline copies were kept in .verify/task07. No new npm dependency or schema migration was introduced.
+Final focused rerun after Unicode fixture review: all 22 delivery tests passed (.verify/task07/delivery-final.txt).

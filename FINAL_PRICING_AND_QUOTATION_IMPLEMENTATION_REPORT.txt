@@ -1,0 +1,226 @@
+FINAL PRICING AND QUOTATION IMPLEMENTATION REPORT
+Agreement Print / Net Time Systems
+Date: 13 December 2026 (Asia/Kolkata)
+
+STATUS
+Source implementation is complete for versioned standard prices, explicit delivery-region configuration, admin Pricing, customized request contacts/review/quotations, customer checkout, immutable payment snapshots and courier-aware commissions.
+Local verification used the REAL frontend, compiled Express backend and the EXISTING isolated PostgreSQL document_render_tests database on port 55448. No API responses were mocked in the browser runs. This does NOT verify the configured remote application database or a successful external Razorpay transaction.
+Remaining release prerequisites: approved delivery PIN lists; successful backup and migration of the configured remote database; successful actual Razorpay test-mode payment and subsequent release/security review. No public deployment or live payment activation was performed.
+
+1. EXISTING ARCHITECTURE
+React 19/Vite frontend uses a small History API router, customer and admin role gates, tab-scoped sessions and shared API helpers. Express/TypeScript uses Zod validation, Prisma 5/PostgreSQL, customer/admin authentication middleware, private document storage, agreement lifecycle services, order snapshots, payment verification, activity logs and in-app notifications.
+Standard agreements have separate detail models and unchanged English/Tamil document templates. Customized uploads are private source documents. Agreements and paid fulfillment orders are separate. Admin order metrics and customer order lists intentionally include verified paid orders. Broker commissions are created on payment capture, with one commission per order. Rent receipts remain independent of agreement pricing and payments.
+No Git repository exists at this workspace root. Changes were made directly in the shared workspace; a before-change source archive is retained locally under .verify/pricing-quotation/source-before.zip.
+
+2. IMPLEMENTATION SUMMARY
+Admin navigation now includes Dashboard | Orders | Brokers | Pricing. Pricing has its own protected page. The Orders area includes a separate Customized Agreement Requests section for unpaid requests, review, quotations and payment/fulfillment filters.
+Customers submit customized documents for review, with mandatory request-specific mobile and optional email. They receive a persistent reference and can refresh the request to view a quotation. No order or Razorpay attempt is created at submission. Existing delivery, referral, checkout and fulfillment facilities are reused after quotation.
+The cream, white, black and gold theme and existing branding are preserved. Payment confirmation and order views include the stored courier breakdown. No agreement template or backend rendering implementation was modified.
+
+3. STANDARD PRICING ARCHITECTURE
+PostgreSQL PricingRevision stores immutable, complete configuration revisions. The highest revision is authoritative. Each standard type has independent prices for INR 100 and INR 200 stamp paper. Initial complete agreement prices are INR 300 and INR 400. Courier defaults are INR 50 within Chennai and INR 100 outside Chennai.
+Amounts in configuration are validated integer paise. Calculations use Prisma.Decimal; Razorpay receives integer paise. A complete standard price already includes the stamp denomination. For the default INR 100 option, the stored preparation base is INR 200, stamp cost is INR 100, and courier is added once. Legacy AgreementType.serviceFee and catalogue option.price no longer determine the payable price for these workflows.
+There is no fixed customized price: its individual published quotation is the complete agreement preparation amount, including any agreed stamp requirements, excluding courier.
+
+4. DELIVERY REGION CLASSIFICATION
+Only the customer's actual checkout delivery PIN/city/state are classified. Owner/tenant/property/sender addresses do not determine courier charges. Address text uses Unicode/whitespace normalization and case-insensitive city/state checks; PIN validation preserves identifiers as strings.
+Admin maintains separate explicit within-Chennai and outside-Chennai approved PIN lists plus a source/client-approval description. Duplicate/overlapping PINs and missing sources for populated lists are rejected. Unknown PINs and conflicting address inputs stop payment with a meaningful 409 response. There is no guessed 600-prefix boundary or city-only pricing rule.
+IMPORTANT: No client-approved list was supplied. Production defaults intentionally have EMPTY lists. The admin must populate both applicable lists from a verified dataset/client approval before checkout is enabled for those destinations. Browser tests used clearly labeled synthetic fixtures (600001 / 625001), not a production boundary. The original empty region configuration and default prices were restored after tests.
+The frontend recalculates from the server when delivery details change and disables payment while courier pricing is unresolved.
+
+5. ADMIN PRICING MANAGEMENT
+The page provides six independent complete agreement-price inputs, two courier inputs, approved PIN lists, approval/source text, customized-price guidance, save confirmation, validation, loading/errors/success, unsaved indication, revision date and administrator name.
+Complete prices cannot be below the selected stamp denomination. Courier may be zero. Floating, negative, malformed and unsupported paise inputs are rejected by the backend. Monetary fields shown in the UI are INR.
+Updates insert revisions in a transaction under a PostgreSQL advisory lock. expectedVersion rejects stale concurrent saves with 409; no deployment/restart is needed. Every change has an admin audit record and full prior configuration available in history.
+
+6. CUSTOMIZED QUOTATION LIFECYCLE
+Draft upload -> contact collection -> customer review -> Submit for Review -> Awaiting Review -> optional Under Review -> admin confirms customer contact and publishes a positive quotation -> Quotation Available -> reviewed checkout -> Awaiting Payment -> backend-verified payment -> existing Processing/Printed/Dispatched/Delivered lifecycle.
+Publication stores amount, notes, version, timestamp and administrator. Append-only ActivityLog entries retain previous/new amounts, notes and the contact-confirmation control. An in-app notification informs the owning customer; email delivery is not required or claimed.
+Published quotes may be revised before gateway initiation. Once an outstanding Razorpay order exists, or payment is recorded, replacement quotations are blocked. There is deliberately no unsafe assumption that a dismissed browser window, client failure report or failed gateway payment invalidates the reusable Razorpay order. Reconciliation of an outstanding gateway order is required before any future replacement mechanism; this release conservatively keeps that snapshot locked.
+Customer ownership is checked on request, document and pricing access. Review and quotation actions are admin-only.
+
+7. DATABASE SCHEMA CHANGES
+New pricing_revisions table: serial version primary key, JSONB configuration, administrator ID/name and timestamp.
+New customized_agreement_details fields: contactMobile/contactEmail, reviewStatus, quotationVersion, quotationAmount, quotationNotes, quotationPublishedAt and quotationAdminId.
+New orders fields: courierCharge, deliveryRegion, pricingVersion, quotationVersion and JSONB pricingSnapshot.
+Existing enum values and paid fulfillment separation are retained. Legacy nullable monetary/contact metadata stays NULL; historical contacts and breakdowns were not fabricated. Existing paid customized orders are not returned to review. Legacy unpaid requests without an active gateway attempt can provide request contacts through the new contact endpoint. Active legacy gateway attempts retain their stored amount.
+
+8. MIGRATION SAFETY AND APPLICATION
+Created backend/prisma/migrations/20261212000000_dynamic_pricing_quotations/migration.sql. It only adds columns/table and inserts initial pricing if no pricing revision exists. No previously applied migration file was changed. No migrate reset, destructive db push, dropped table, history falsification, application-record deletion or disabled schema check was used.
+The configured remote database backup attempt failed with Windows socket permission denied. Its migration was therefore NOT applied. Remote schema/startup acceptance remains unverified.
+The existing local test instance was started directly after pg_ctl's Windows restricted-token wrapper failed. A successful 76,897-byte pg_dump custom backup of that existing test database was created BEFORE migrations. prisma migrate deploy applied the already pending 20261209010000_rent_receipts migration and the new 20261212000000_dynamic_pricing_quotations migration there. prisma migrate status then confirmed all nine migrations current.
+Prisma client generation and schema validation succeeded. The actual compiled backend passed its unchanged checksum/column startup checks. PostgreSQL and backend restarts were exercised, including authenticated health/pricing/request retrieval.
+
+9. EXACT SOURCE FILES CREATED AND MODIFIED
+Created:
+  backend/src/routes/pricing-management.routes.ts
+  backend/src/services/customized-quotation.service.ts
+  backend/src/services/pricing-configuration.service.ts
+  backend/prisma/migrations/20261212000000_dynamic_pricing_quotations/migration.sql
+  frontend/src/admin/CustomizedRequests.jsx
+  frontend/src/admin/pricing.css
+  frontend/src/admin/Pricing.jsx
+  backend/tests/dynamic-pricing.test.ts
+  backend/tests/dynamic-pricing.integration.test.ts
+  FINAL_PRICING_AND_QUOTATION_IMPLEMENTATION_REPORT.txt
+
+Modified:
+  backend/src/controllers/agreement.controller.ts
+  backend/src/controllers/customized-legal.controller.ts
+  backend/src/controllers/order.controller.ts
+  backend/src/routes/agreement.routes.ts
+  backend/src/routes/index.ts
+  backend/src/services/admin-order.service.ts
+  backend/src/services/agreement-lifecycle.service.ts
+  backend/src/services/agreement.service.ts
+  backend/src/services/checkout.service.ts
+  backend/src/services/customized-legal.service.ts
+  backend/src/services/order.service.ts
+  backend/src/services/paid-order.ts
+  backend/src/services/payment.service.ts
+  backend/src/services/pricing.service.ts
+  backend/src/validators/commerce.validator.ts
+  backend/src/validators/customized-legal.validator.ts
+  backend/src/validators/delivery.validator.ts
+  backend/prisma/schema.prisma
+  frontend/src/Router.jsx
+  frontend/src/admin/Pages.jsx
+  frontend/src/commerce/Pages.jsx
+  frontend/src/customer/Pages.jsx
+  frontend/src/customer/Workflow.jsx
+
+Generated evidence, scripts, test logs, screenshots, backup and before-change source archive are contained in .verify/pricing-quotation/. A machine-readable source list is manifest.json. Prisma client and frontend/backend build outputs were regenerated. No secret values or account tokens are included in this report. Test-only account fixtures are local verification data and are not production credentials.
+
+10. API ENDPOINTS
+New protected admin endpoints:
+  GET /api/v1/admin/pricing
+  PUT /api/v1/admin/pricing (expectedVersion + complete configuration)
+  GET /api/v1/admin/customized-requests (paginated/status filters)
+  GET /api/v1/admin/customized-requests/:agreementId
+  POST /api/v1/admin/customized-requests/:agreementId/review
+  POST /api/v1/admin/customized-requests/:agreementId/quotation
+New owning-customer endpoint:
+  PATCH /api/v1/agreements/:agreementId/request-contact
+Updated contracts:
+  GET /agreements/:agreementId/pricing accepts deliveryPincode/deliveryCity/deliveryState together and returns authoritative breakdown/version/reviewToken.
+  POST /orders requires the reviewed server token; ignores no monetary input because extra monetary fields are rejected.
+  POST /payments/razorpay/order validates current configuration/quotation before a first gateway order; existing gateway attempts use their frozen snapshot.
+  Customized create/update accept contact fields; complete requires valid stored mobile.
+  Agreement lists/details expose customer-safe quotation/status data. Stamp-option catalogue responses include complete agreement prices. Customer/admin order responses retain courier/version snapshots.
+Existing secure document, callback, webhook, fulfillment, broker and receipt endpoints remain in use.
+
+11. SNAPSHOTS AND HISTORICAL PROTECTION
+Before gateway initiation, unpaid drafts are repriced using the latest configuration and quotation. A changed review token produces 409 and requires customer review. Agreement row locks serialize quotation publication, checkout mutations and gateway initiation; order locks serialize concurrent checkout/payment attempts. There is one order per agreement and gateway attempt reuse is tested.
+Once a gateway order exists, changes to stamp/referral/delivery/quotation are blocked; the amount is reused. A payment is linked to its order's full snapshot. Paid totals and commissions are never recalculated from current pricing. Legacy missing snapshot components are shown as unrecorded rather than invented.
+
+12. RAZORPAY VERIFICATION
+Actual browser checkout attempted the real configured TEST-mode adapter for INR 700. Gateway order creation returned HTTP 502 / PAYMENT_GATEWAY_ERROR. No successful real gateway payment, external capture, card/UPI flow or real payment-driven fulfillment is claimed.
+Separately, the real PostgreSQL HTTP integration tests inject FakeRazorpayGateway ONLY for the external service. They verify paise amounts, one concurrent gateway order, invalid signatures, authoritative captured amount handling, callback idempotency, signed duplicate-webhook deduplication and paid fulfillment/commission behavior. These are explicitly test-provider results, not evidence of a completed Razorpay test transaction.
+Live keys remain rejected by the existing release guard. A separately reviewed production activation and successful test-mode end-to-end transaction are required before accepting real payments.
+
+13. BROKER COMPATIBILITY
+The existing broker percentage policy is retained. Previously the base was the complete order amount, including stamp/preparation charges. New courier is excluded from that base; no percentage was invented. Customized quoted preparation charges remain eligible. The integration test confirms INR 650 agreement + INR 50 courier => INR 700 paid, INR 650 commission base, INR 65 at the TEST broker's configured 10 percent.
+One commission per order is enforced; duplicate callbacks/webhooks do not duplicate commissions. Monthly search/grouping was exercised. Existing payout settlement code and historical commission records were not changed.
+
+14. SECURITY
+Existing active-account/JWT/admin-role and customer-ownership gates are reused. Zod rejects unsupported request keys, invalid mobile/email, invalid amounts, stale versions and malformed IDs. All database locks use parameterized tagged SQL. Private storage paths are not returned in new customer or admin request-document responses; existing authorized binary download is reused.
+Publication requires contact confirmation. No client-provided charge or payment-success flag is authoritative. Existing HMAC/webhook checks, server payment lookup and atomic capture handling are retained. Pricing revisions and quotation changes are audited; contact edits are audited without copying contact PII into the log. Existing upload validation/size/scanning/storage behavior is retained.
+
+15. AUTOMATED RESULTS
+Backend unit/adapter/diagnostics: 74 passed, 0 failed (unit-final.json).
+Real PostgreSQL quotation/payment integration with fake EXTERNAL gateway: 9 passed, 0 failed (integration-final.json).
+Frontend payment/delivery/operations/courier tests: 47 passed, 0 failed (frontend-tests.log).
+Development launcher tests: 5 passed, 0 failed (dev-tests.log).
+Backend source and test TypeScript checks, backend build, ESLint, frontend build, Prisma validation/generation and local migration status: passed. This frontend has no general lint script.
+Renderer diagnostic: Chromium, native converter discovery, Tamil font and approved template hashes passed (renderer-check.log). An initial actual conversion failed; after backend/database restart the complete six-preview retry passed. This transient failure is retained in preview.log; successful actual retry evidence is preview-retry.log and preview-results.json.
+An initial broader attempt at legacy database suites failed before local PostgreSQL became available. A green run of the entire pre-existing backend suite is NOT claimed. Existing tests were not weakened or edited to manufacture passing results. The new integration suite avoids resetDatabase and retains identifiable test fixtures.
+
+16. ACTUAL BROWSER AND DATABASE RESULTS
+Real customer signup/login and admin login passed. Admin Pricing save, optional-empty-email custom submission, required-mobile validation, unpaid admin visibility, secure original download and INR 650 quotation publication passed.
+The browser showed INR 700 within-Chennai and INR 750 outside-Chennai customized checkout and blocked an unlisted PIN. Stale quotation tokens were rejected. All 12 standard combinations were created through real authenticated APIs and stored the expected 350/400/450/500 totals. Admin browser updates produced subsequent customer totals 400 then 410. Independent Lease/Shop changes and concurrent admin 200/409 version conflicts passed through real APIs.
+Admin Pricing at 390px and custom contact collection at 390px had no horizontal overflow. Valid optional email persisted across request submission/reload. Unsupported upload rejection and customer login after backend restart passed. Browser scenarios recorded no page errors.
+Database restart retained configuration, quotations and two paid TEST-provider snapshots. Initial region lists/defaults were restored. Final compiled-backend startup/authentication/health checks passed on the isolated test database.
+
+17. EVIDENCE
+  .verify/pricing-quotation/final-verification-summary.json
+  .verify/pricing-quotation/admin-orders-final.png
+  .verify/pricing-quotation/browser-results.json (17 browser/API checks; external gateway failure explicitly recorded)
+  .verify/pricing-quotation/browser-supplemental.json
+  .verify/pricing-quotation/independent-pricing.json
+  .verify/pricing-quotation/persistence.json
+  .verify/pricing-quotation/startup-smoke.json and startup-smoke.log
+  .verify/pricing-quotation/unit-final.json and integration-final.json
+  .verify/pricing-quotation/admin-pricing.png
+  .verify/pricing-quotation/admin-pricing-mobile.png
+  .verify/pricing-quotation/admin-quotation.png
+  .verify/pricing-quotation/customer-request-submitted.png
+  .verify/pricing-quotation/customer-quotation.png
+  .verify/pricing-quotation/customer-custom-checkout-700.png
+  .verify/pricing-quotation/custom-contact-mobile.png
+  .verify/pricing-quotation/preview-<TYPE>-<LANGUAGE>.png (six actual previews)
+  .verify/pricing-quotation/rent-receipt-ENGLISH.pdf and rent-receipt-TAMIL.pdf
+Screenshots and PDFs contain only isolated test records. Old failure screenshots/logs are retained for diagnosis and are not the final acceptance evidence.
+
+18. EXISTING FUNCTIONALITY REGRESSION
+All three standard types rendered actual source-based previews in both English and Tamil with the new displayed price. Rent receipts generated and downloaded valid English/Tamil PDFs through real authenticated endpoints. Existing template hashes were verified, and document rendering/template source files were not modified.
+With the explicitly fake external gateway, actual database integration passed paid order retrieval, sequential fulfillment to Delivered, FROM/TO courier PDF, tracking URL and monthly commission search. Frontend regression tests cover the existing Razorpay bridge, delivery workflow and authenticated courier downloads.
+Google OAuth against the actual external provider, broker payout settlement UI, every legacy historical data shape, and a complete real Razorpay payment remain outside the verified evidence. No blanket production-readiness or full regression claim is made.
+
+19. EXACT DEVELOPMENT / VERIFICATION COMMANDS (POWERSHELL)
+Normal development after backing up and migrating the intended database:
+  cd 'D:\Madhesh\Freelancing\Project AgreementPrint\Codebase'
+  npm run dev
+Or separate terminals:
+  cd backend
+  npm run dev
+  cd frontend
+  npm run dev
+The frontend is http://localhost:3000 and backend API is http://localhost:5000/api/v1 under the existing defaults. These local URLs are development-only.
+Local verification PostgreSQL (existing test cluster; never substitute this for production):
+  & 'C:/Program Files/PostgreSQL/17/bin/postgres.exe' -D '.verify/document-correction/test-db' -p 55448
+In backend's terminal for isolated verification only:
+  $env:DATABASE_URL='postgresql://postgres@127.0.0.1:55448/document_render_tests'
+  $env:UPLOAD_DIR='D:/Madhesh/Freelancing/Project AgreementPrint/Codebase/.verify/pricing-quotation/uploads'
+  npm run build
+  node dist/server.js
+For the new tests (dedicated test database only, no reset):
+  $env:TEST_DATABASE_URL='postgresql://postgres@127.0.0.1:55448/document_render_tests'
+  $env:ALLOW_TEST_DB_RESET='false'
+  npx jest --runInBand --runTestsByPath tests/dynamic-pricing.test.ts tests/dynamic-pricing.integration.test.ts
+The .env files and configured remote DATABASE_URL were not rewritten. Temporary verification servers are separate from normal application configuration. The verification backend and local PostgreSQL instance were stopped after the final checks; the pre-existing Vite frontend was left untouched. Normal remote-database backend startup still requires the backed-up target migration described above.
+
+20. PRODUCTION DEPLOYMENT CHECKLIST
+[ ] Obtain client's approved Chennai boundary and relevant outside-region PIN configuration; record its source in Pricing. Do not ship synthetic verification PIN lists.
+[ ] Confirm quotation includes all agreed stamp/preparation requirements and excludes courier; confirm existing commission base remains stamp+preparation, courier excluded.
+[ ] Secure DATABASE_URL, distinct >=32-character JWT_SECRET/JWT_REFRESH_SECRET, NODE_ENV, PORT, API_VERSION, FRONTEND_URL, ALLOWED_ORIGINS, APP_URL and TRUST_PROXY. Use explicit HTTPS origins and a trusted reverse proxy.
+[ ] The existing production config requires a non-console OTP provider; configure OTP_PROVIDER/MSG91_AUTH_KEY/MSG91_OTP_TEMPLATE_ID as applicable. Review production configuration independently of local tests.
+[ ] Set GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/GOOGLE_REDIRECT_URI and register the actual HTTPS OAuth redirect/origins in Google. Test real provider login.
+[ ] Set RAZORPAY_KEY_ID/RAZORPAY_KEY_SECRET/RAZORPAY_WEBHOOK_SECRET securely. Complete real TEST-mode callback and webhook verification. Review the current intentional live-key guard before a separate live activation; simply supplying live keys is not sufficient in this release.
+[ ] Configure the HTTPS Razorpay webhook path /api/v1/payments/razorpay/webhook, raw-body preservation, signature secret and captured/authorized/failed events. Test retries and reconciliation.
+[ ] BACK UP the actual target database and private uploads first. Use pg_dump -Fc with connection details supplied through a protected environment/service file, not printed command lines. Verify dump size and inspect with pg_restore --list; rehearse restore in a separately named isolated environment.
+[ ] In backend: npm ci; npx prisma validate; review the new migration SQL; npx prisma migrate status; npx prisma migrate deploy; npx prisma generate; npm run db:seed (inserts missing catalogue/reference rows, preserves edits); npm run typecheck; npm run lint; npm run build.
+[ ] Start the actual target backend and confirm its unchanged migration checksum/column schema guard passes. Never use reset/db push/drop/history overrides to bypass it.
+[ ] Initialize first admin using the established protected SEED_ADMIN_* procedure if needed. Do not use verification accounts.
+[ ] Review Pricing defaults (300/400 complete amounts, 50/100 courier), then enter approved regions. The migration seeds only if configuration is absent; redeployments do not reset admin changes.
+[ ] In frontend: npm ci; configure VITE_API_BASE_URL to the production API or use the same-origin /api reverse proxy; npm run build. API_PROXY_TARGET is development-only. Do not expose secrets through VITE_*.
+[ ] Persist UPLOAD_DIR securely; enforce existing MAX_FILE_SIZE and authorized download routes. Configure malware scanner policy as required. Back up source uploads with the database. Do not expose uploads as a public static directory.
+[ ] Provision Chromium, LibreOffice (LIBREOFFICE_PATH if necessary), Tamil fonts, approved Agreements_for_website source files, client-template-map hashes and frontend stamp specimen/branding assets. Run npm run renderer:check AND actual English/Tamil conversion/download smoke tests; discovery checks alone were insufficient on the first local attempt.
+[ ] Configure HTTPS, secure proxy headers, request limits, logging with secret/PII redaction, gateway reconciliation alerts, database/backups/storage monitoring, process supervision and health checks.
+[ ] Monitor /api/v1/health and perform authenticated DB-backed smoke checks. Keep actual schema readiness checks enabled.
+[ ] Smoke-test all 12 standard totals, custom submission and quote revisions, paid snapshot preservation, secure document access, real test-mode capture, duplicate webhook, referrals, receipts, courier PDFs and tracking on the intended environment.
+[ ] Roll back application artifacts only after compatibility review. Keep additive columns/tables and financial history. Restore an old price by a new configuration revision. Do not erase completed payments or blindly restore an old DB dump over newer transactions; use a controlled reconciliation/restore plan.
+[ ] Complete independent security/deployment review and approve the remaining live-payment release prerequisites. No public deployment was performed by this task.
+
+21. CLIENT CONFIRMATIONS / BUSINESS DECISIONS
+The exact Chennai delivery boundary was not supplied, so only explicit approved PINs are chargeable. Both service-region lists need approval/configuration; city aliases are conflict checks, not an invented boundary.
+A custom quote is the complete preparation price including any required stamp paper/services, plus separately calculated courier. Client confirmation is required before production.
+Existing broker policy includes agreement stamp/preparation amount; only the new courier charge is excluded. Confirm this interpretation before production; no existing percentage or settled record was changed.
+An active Razorpay order locks quotation/delivery even if the customer dismisses checkout. This conservative policy prevents obsolete payable gateway orders and requires reconciliation before any replacement beyond this supported lifecycle.
+
+22. LIMITATIONS / REMAINING EXTERNAL REQUIREMENTS
+The configured remote database could not be backed up from this restricted session; target migrations/startup verification are outstanding. Its application/customer records were not changed.
+The actual Razorpay test API returned 502 on order creation. Successful actual test payment, external webhook/capture and resulting live-provider fulfillment have not been verified. Fake-gateway integration success must not be interpreted as an external payment success.
+No client-approved delivery dataset was provided; empty production defaults intentionally block unclassified checkout. Configure and approve the real lists.
+The initial native conversion failure was resolved by restart/retry and all six previews then passed; production must still execute actual conversion smoke tests in addition to renderer discovery.
+The complete pre-existing database-resetting Jest suite was not certified green. New non-resetting financial integration tests, focused unit/adapter tests, frontend regression tests and actual browser scenarios are the evidence reported above.
+No production deployment, real financial transaction, live Razorpay activation or external customer notification was performed.

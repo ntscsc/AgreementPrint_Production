@@ -1,0 +1,60 @@
+.pricing-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.pricing-page {
+  max-width: 1100px;
+}
+.pricing-page input[type="number"] {
+  width: 100%;
+  max-width: 180px;
+  text-align: right;
+}
+.pricing-page label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pricing-page textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.pricing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.pricing-page table {
+  width: 100%;
+  text-align: left;
+}
+.pricing-page td,
+.pricing-page th {
+  padding: 12px;
+}
+.quotation-form {
+  display: grid;
+  gap: 16px;
+}
+.quotation-form input[type="number"] {
+  max-width: 240px;
+}
+.quotation-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+  .pricing-page td,
+  .pricing-page th {
+    padding: 6px;
+  }
+  .pricing-page input[type="number"] {
+    max-width: 110px;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "backend/prisma/migrations/20261204003832_init_schema/migration.sql": "72375709e65d08788a58f15e916dc121f2d2ab1689ee42a52a6af3d3bd64afb2",
+  "backend/prisma/migrations/20261206000000_orders_payments_pricing_audit/migration.sql": "3725ea327d1f5762c541eb046437eb54a51805cc205ce6979bc11a8aa640b781",
+  "backend/prisma/migrations/20261207000000_agreement_collection/migration.sql": "68c06b8f93aeb2fb1bc3402bb95ddfe08f3707a7407cf00dc83bf240b1c179cc",
+  "backend/prisma/migrations/20261207000000_customer_credentials/migration.sql": "0d3f8bd68beb2745209b36fbf29636e67fbd4246519b126ff6be44afeaf5e57b",
+  "backend/prisma/migrations/20261207010000_source_particulars/migration.sql": "517fb0b5230805595a01eeab1e7cacb786a37a70b567d380b0f835748ee749b7",
+  "backend/prisma/migrations/20261208000000_delivery_contacts/migration.sql": "f5cd4d03e7d23c79d9026344615bcb9b077a8da0cb6577be715a1f69f440d9b2",
+  "backend/prisma/migrations/20261209000000_order_tracking_url/migration.sql": "10cc224878d293c27cb9e2ec28eb888846f55e7540f30491c35503c2e4f4d159",
+  "backend/prisma/migrations/20261209010000_rent_receipts/migration.sql": "d570ef6b424f25d305905470af21b3303fed965fb106952e8073147e2a193401",
+  "backend/prisma/migrations/20261212000000_dynamic_pricing_quotations/migration.sql": "2b02feb8ae952cd9a16ba0a29c814b7d7c28d4d72e44405e466b0e529ca96163"
+}

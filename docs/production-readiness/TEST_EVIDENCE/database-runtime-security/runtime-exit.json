@@ -1,0 +1,6 @@
+{
+  "exitCode": 0,
+  "databaseIsolated": true,
+  "applicationUsesDedicatedLogin": true,
+  "fixtureSetupUsesSeparatePrivilegedConnection": true
+}

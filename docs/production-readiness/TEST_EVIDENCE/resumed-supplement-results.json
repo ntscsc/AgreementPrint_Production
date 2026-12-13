@@ -1,0 +1,43 @@
+{
+  "checks": [
+    {
+      "name": "Customized browser upload → submission → original hash → quotation → checkout 0",
+      "status": "PASS",
+      "details": {
+        "originalSha256": "9b935257c3d715a06537a84d5dd9dbb100384fbba580bfbf585957cf3ef75836",
+        "downloadedSha256": "9b935257c3d715a06537a84d5dd9dbb100384fbba580bfbf585957cf3ef75836",
+        "originalFilename": "supplement-original-0.pdf",
+        "quote": 650,
+        "totals": [
+          700,
+          750
+        ]
+      }
+    },
+    {
+      "name": "Customized browser upload → submission → original hash → quotation → checkout 1",
+      "status": "PASS",
+      "details": {
+        "originalSha256": "804af0f49d4f3bdf228dff256bb5535789262dd1f4fa6341a6c09480acf358ad",
+        "downloadedSha256": "804af0f49d4f3bdf228dff256bb5535789262dd1f4fa6341a6c09480acf358ad",
+        "originalFilename": "supplement-original-1.pdf",
+        "quote": 650,
+        "totals": [
+          700,
+          750
+        ]
+      }
+    },
+    {
+      "name": "Browser rent receipts and PDF download 1 months",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Download All Receipts (PDF)', exact: true }) to be visible\u001b[22m\n"
+    },
+    {
+      "name": "Browser rent receipts and PDF download 3 months",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Download All Receipts (PDF)', exact: true }) to be visible\u001b[22m\n"
+    }
+  ],
+  "method": "Actual browser + compiled production API + isolated PostgreSQL; no fake external payment"
+}

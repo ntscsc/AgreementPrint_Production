@@ -1,0 +1,10 @@
+{
+  "name": "agreement-print-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node scripts/dev.cjs",
+    "test": "node --test scripts/dev.test.cjs"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,359 @@
+CRITICAL WORKFLOW FIXES REPORT
+Verification date: 13 December 2026
+Project: AgreementPrint / Codebase
+
+RESULT AND LIMITS
+The request, source-document, quotation and delivery-region fixes are implemented.
+95 targeted backend tests, 48 frontend tests and 5 development-launcher tests pass.
+Real browser verification used an isolated PostgreSQL database and private uploads.
+Two browser-downloaded originals match SHA-256 exactly; all 12 standard pricing
+combinations pass. PostgreSQL/backend restart and saved-region checks pass.
+
+Final acceptance is NOT fully met: the real Razorpay test-order request returns
+HTTP 502 PAYMENT_GATEWAY_ERROR. No successful external payment/capture is claimed.
+Configured-database backup/direct inspection could not connect from the tool
+environment. Cleanup is a concrete dry run only; no existing business records,
+payments or files were deleted, reclassified or financially altered.
+
+1. REQUEST FILTERING ROOT CAUSE
+The earlier query already constrained CUSTOMIZED_LEGAL. Standard agreements were
+not demonstrated to bypass that predicate. Its broad non-draft lifecycle filter,
+however, mixed legacy records with submitted quotation-workflow requests.
+Current requests now require CUSTOMIZED_LEGAL, SUBMITTED, submittedAt and a valid
+review status (AWAITING_REVIEW, UNDER_REVIEW or QUOTATION_AVAILABLE). A separate
+history scope preserves genuine older customized records. Explicitly confirmed
+internal fixtures can be designated using an exact agreement ID and the existing
+INTERNAL_VERIFICATION_RECORD_CONFIRMED activity-log action. There are no name,
+TEST-word or reference-prefix exclusion rules. The backend applies the same
+predicate to counts, pages and status filters, with stable timestamp/ID ordering.
+Displayed status distinguishes local pending records from real gateway attempts.
+Review links and document downloads use each row's agreement UUID.
+
+2. SYNTHETIC DATA ROOT CAUSE
+Retained .verify/courier-label/actual-browser-results.json and its creation script
+prove that an older verifier targeted localhost:3000, the normal application,
+and created four agreement/order fixtures there. This was not an isolated target.
+The script is now retired with an unconditional execution guard; its original
+bytes are preserved as .verify/critical-workflow/legacy-courier-verifier.original.txt
+(SHA-256 5c1c24885955e68d76b0736704fa96cbee2cc7a3ab8d97c2f028c6cd6ac8933b).
+The separate older schema-verification record has not been assigned a creator
+without evidence. Backend tests now require TEST_DATABASE_URL explicitly before
+dotenv loading can influence the target; reset authorization is also explicit.
+All new browser/integration writes used critical_workflow_tests and separate
+uploads, never the configured application database/storage.
+
+3. IDENTIFIED RECORDS AND SAFE CLEANUP
+Exact confirmed agreement IDs (corresponding order IDs):
+6c05ed0b-4c28-4376-b667-f7a36eb6e0a5 (bfde589c-b714-4c81-8ab7-ece972f05f6c)
+2d181deb-7e44-4fe5-82e3-d7f5c3129cb3 (08ede451-59d1-4823-95a6-aa2982dda431)
+c0fd273e-4e1c-4e2e-9973-c6fcd0c3e5a1 (e2001b4a-dd80-449d-af08-06fe53807d5b)
+a8d924da-8536-4d17-80fe-833616b9b6be (5b2f7704-ac91-40b3-b223-36a2ba58d55b)
+All four have pending payments with gateway identifiers. They must not be unlocked
+or deleted merely because their test provenance is confirmed. The fourth includes
+CUSTOMIZED_SOURCE f02de373-6828-467e-b871-899de34368eb, courier-verification.pdf.
+Full payment IDs, associations and proposals: .verify/critical-workflow/cleanup-dry-run.json.
+
+Uncertain older agreement 334fd6dd-f778-45be-a94e-76c91a06825f is retained.
+Its VERIFY reference and synthetic file text do not authorize permanent deletion.
+
+Procedure before any configured-target change:
+  a. Verify the intended database and privately back up database AND uploaded files.
+     Verify backup readability and a restore in isolation, retaining checksums.
+  b. Re-read the exact listed IDs and compare ownership, references and dependencies
+     to the retained evidence. Inventory documents, orders, payments, commissions,
+     fulfillment records and activity logs. Reconcile actual gateway orders first.
+  c. Prefer an auditable internal-fixture designation for only proven exact IDs;
+     retain all order/payment history. Review the resulting dry run before applying.
+  d. Obtain confirmation before permanently deleting uncertain records. Never infer
+     ownership from names, blanket-delete customers or reset/drop the database.
+  e. Apply any approved narrow change transactionally, verify counts and source
+     associations, and preserve a rollback record and backups.
+No step that modifies configured business records was applied here. Direct backup
+failed; configured-backup-blocker.txt records this. Administrator logins and source
+reads can create ordinary session/access audit records; this is not business cleanup.
+
+4. DOCUMENT/SELECTION ROOT CAUSE
+Configured-app API inspection found two distinct, correctly associated documents:
+Bank_Statement.pdf: agreement 2de6a296-389e-4e5f-a7e7-e3b193a5740b,
+reference CL-MXKT5QWN-A62E29, document 1ace14d2-14ca-4be1-908c-1fa0b37b615e.
+SHA-256 ac2134004e7436ff85f4eb2a74c405860943d8027f401c0ffc380f9cc6ae9f90.
+schema-verification-only.pdf: agreement 334fd6dd-f778-45be-a94e-76c91a06825f,
+reference VERIFY-697205c0-092d-4cec-bccf-ba2f1b9202a6,
+document 1c8f61c6-7bfd-4e60-81a4-f44fb15694ca.
+SHA-256 f1f2efc7bab7303d4c4be5a10b110177c7dc08afe26d6272cfd518230bb6ffac.
+The second file belonged to the separate legacy request. Broad listing/selection
+explains the wrong workflow and synthetic download; overwriting or a cross-linked
+Bank_Statement source was not observed. Detailed read evidence is retained privately.
+
+The new admin source endpoint resolves the exact request's configured source ID,
+checks agreement association, optional order association, CUSTOMIZED_SOURCE type
+and ACTIVE status, and uses the existing authorized binary document service.
+Missing/inconsistent sources produce an actionable error, never a fallback file.
+Original filename, MIME and Content-Disposition are retained; response caching is
+private/no-store. Internal storage paths are omitted from request metadata.
+Existing upload validation and collision-resistant storage remain in place.
+
+5. ORIGINAL/DOWNLOADED HASH VERIFICATION
+Both PDFs have different identifiable content, separate customer owners and requests.
+Downloads were triggered by the actual admin UI, not substituted API responses.
+Rental_Document_A.pdf:
+  original:   0ed1d2212b9d332fe95150d474d160a6f3829fde44b33149c336cdc0aee00f5a
+  downloaded: 0ed1d2212b9d332fe95150d474d160a6f3829fde44b33149c336cdc0aee00f5a
+Property_Agreement_B.pdf:
+  original:   1bacb4fce2867e19de026e5b46e116790c67ad9983ec3385428e42cab4d7c264
+  downloaded: 1bacb4fce2867e19de026e5b46e116790c67ad9983ec3385428e42cab4d7c264
+Both exact matches pass. Customer-role admin download and cross-customer request
+access are denied. Integration tests also deny missing/cross-associated sources.
+
+6. QUOTATION PUBLICATION ROOT CAUSE
+The configured Bank_Statement request had review status AWAITING_REVIEW, quote
+version zero, and no local order/payment at diagnosis. The separate legacy schema
+request had PENDING_PAYMENT order 95c9c1b6-5f3d-437b-bc3d-8958b711d9a7 with
+a gateway identifier. Its lock cannot safely be dismissed as a false paid flag.
+Actual provider state for that historical attempt remains unverified.
+Additionally, the implementation blocked a first quote merely because a local
+unpaid pending order existed. That overly broad condition is corrected. Submission
+does not create a gateway order. Unsupported legacy lifecycle records now receive
+a distinct explanation instead of being presented as ordinary current requests.
+
+7. QUOTATION AND PAYMENT PROTECTION
+First publication and revision are allowed without an actual gateway attempt,
+including a local PENDING_PAYMENT order/pending payment with no gateway ID.
+Positive amount, confirmed customer requirements, admin authorization, expected
+version, publication metadata, revision history and audit entries are enforced.
+Concurrent updates retain optimistic revision protection. A paid/completed/refunded
+record or actual gateway identifier retains its lock. Checkout rejects unpublished
+custom quotations and stale quotation-version snapshots, even if the price matches.
+Custom pricing ignores obsolete standard stamp-paper fields; no standard fee is added.
+
+Admin Check Payment Status performs authenticated provider fetches of the order
+and its payments, validates linkage/currency/amount and uses existing idempotent
+capture reconciliation. Paid amounts and commission creation retain protections.
+Created, attempted, failed or abandoned checkout is not assumed cancelled/expired.
+Unresolved payable attempts remain locked with resume/support instructions; no
+unsupported cancellation or automatic replacement order is fabricated.
+SDK reference: https://github.com/razorpay/razorpay-node/blob/master/documents/order.md
+Order states: https://github.com/razorpay/markdown-docs/blob/master/api/orders/fetch-all.md
+Signature, webhook and authorization validation were not weakened.
+
+8. DELIVERY REGION DROPDOWN
+Delivery Details now requires Delivery Region with placeholder, Chennai (CHENNAI)
+and Other District (OTHER_DISTRICT). Helper text explains the delivery destination.
+All existing recipient/address/PIN fields remain. This applies to House Rental,
+Lease, Shop Rental and quoted Customized Legal; receipts do not incur courier fees.
+Selection triggers authoritative pricing with loading/disabled-payment state and
+stale-response protection. Selected region is stored in the order and shown through
+existing order details. Customer/agreement-scoped session storage retains only the
+region preference before order creation; saved orders restore from the database.
+Legacy stored region values map for existing snapshots without repricing them.
+Final mobile check: 316px-wide, 44px-high select, no horizontal overflow/page errors.
+
+9. OBSOLETE PIN DEPENDENCIES
+PIN no longer classifies or blocks pricing, checkout, order creation or payment.
+Ordinary six-digit delivery-PIN validation remains. Region identifiers are validated
+server-side; the active pricing configuration supplies courier amounts.
+Admin Pricing no longer requires PIN lists/source maintenance. Existing optional
+deprecated configuration fields are retained without destructive schema changes.
+A valid unlisted PIN (600999) was verified in the real isolated checkout.
+
+10. DYNAMIC PRICING RESULTS (RUPEES)
+For EACH of House Rental, Lease and Shop Rental:
+  Stamp 100 / agreement 300 / Chennai courier 50       = 350
+  Stamp 100 / agreement 300 / Other District courier100 = 400
+  Stamp 200 / agreement 400 / Chennai courier 50       = 450
+  Stamp 200 / agreement 400 / Other District courier100 = 500
+All 12 combinations passed API, stored snapshot and actual browser button checks.
+Custom quotation1500 + Chennai50 =1550; +Other District100 =1600.
+Admin UI courier changes60/120 produced1560/1620; initial50/100 restored afterward.
+Paid snapshots remained unchanged. Monetary values are server-authoritative exact
+paise; injected courier amounts/invalid regions are rejected. No frontend fee constants
+calculate the payable amount. A wrong paid delivery selection cannot silently reprice
+the paid order; any adjustment needs a separately approved customer/payment process.
+
+11. EXACT FILES MODIFIED/CREATED
+The complete source/test list is appended below, generated by comparison against
+the pre-change source-before.zip. It contains25 modified and2 new source/test files.
+Additional modified verification file: .verify/courier-label/actual-browser.cjs
+(retired unsafe creator). Additional created deliverable: this report.
+Diagnostic scripts, logs, screenshots, test uploads, compiled outputs and private
+test-account evidence reside in .verify/critical-workflow and normal build outputs.
+Private account/audit evidence must not be published with deployment artifacts.
+
+12. DATABASE AND MIGRATIONS
+No Prisma schema or previously applied migration files changed. No new migration
+was needed. No migrate reset, table drop, remote target replacement or source .env
+rewrite was performed. Configured app API/database-backed reads worked, but direct
+Prisma/backup connection from the tool process failed; configured migration status
+therefore is not independently certified. No configured migration was applied.
+Fresh isolated critical_workflow_tests was backed up first (database-before.dump,
+890bytes), then all9 existing migrations deployed normally; migration status current.
+Backend schema startup guard remains enabled. PostgreSQL and backend were restarted
+and data persistence verified. Test storage is separate from application storage.
+
+13. API CHANGES
+Admin /customized-requests supports scope=requests|history with shared DB-level
+pagination/status predicates and authoritative displayStatus/source filename.
+GET /admin/customized-requests/:agreementId/source authorizes exact-source download.
+POST /admin/customized-requests/:agreementId/reconcile-payment checks provider state.
+Pricing requests accept deliveryRegion=CHENNAI|OTHER_DISTRICT; base pricing remains
+available before a selection. New courier orders require a validated deliveryRegion.
+Client courier/price overrides are rejected. Existing quotation APIs retain version
+and confirmation validation. Existing immutable paid-order snapshots remain readable.
+All paths above are under the existing /api/v1 prefix.
+
+14. AUTOMATED RESULTS
+Backend unit/security/provider-adapter tests:75/75, four suites.
+Backend real-PostgreSQL integration tests:20/20, two suites.
+Frontend tests:48/48. Development launcher tests:5/5.
+Backend typecheck (including tests), ESLint and production build pass.
+Frontend production build passes. Schema/migration comparison unchanged.
+Evidence: unit.log, unit-results.json, integration.log, integration-results.json,
+frontend-tests.log, launcher-tests.log, typecheck-final.log, lint.log,
+backend-build.log, frontend-build.log in .verify/critical-workflow.
+
+Integration payment scenarios use an explicitly fake external gateway adapter while
+the application services and PostgreSQL are real. They verify quote concurrency,
+real-gateway-ID locks, failed/captured reconciliation, duplicate initiation/callback
+idempotency, immutable paid snapshots and commission/fulfillment continuity. These
+are not represented as successful real Razorpay payments. Changed PIN tests enforce
+the new explicit-region contract; unpublished legacy payment tests require the exact
+business error. The entire older reset-oriented backend suite was not certified.
+
+15. ACTUAL BROWSER RESULTS
+Real frontend3308 -> backend5508 -> critical_workflow_tests and private uploads.
+No browser API mocking.15 recorded browser/API checks pass; zero page errors.
+Filtering fixtures include3 standard types,2 submitted workflow requests, a draft,
+an explicitly provenance-marked internal fixture and accessible genuine-style history.
+Correct review actions, two exact source hashes, first quotation without order,
+first quotation with local no-gateway pending order, customer quotation visibility,
+rapid region changes, refresh/resume, all12 standard prices, dynamic admin prices,
+unauthorized access, invalid-region/price injection and mobile pricing were verified.
+Actual Razorpay initiation failed safely with502 PAYMENT_GATEWAY_ERROR and did not
+mark payment completed. That check proves failure handling, not payment acceptance.
+No real financial transaction occurred. Real capture/confirmation/fulfillment is blocked.
+
+Separate restart evidence proves PostgreSQL/backend restart, startup schema checks,
+customer/admin login200,1500 quotation/pricing persistence,2 preserved paid fake-gateway
+snapshots and CHENNAI restored from the saved order in a fresh browser context.
+English receipt PDF52452bytes and Tamil receipt PDF70296bytes returned200.
+Evidence: browser-results.json, persistence-and-regression.json, final-ui.json.
+
+16. SCREENSHOTS / ARTIFACTS
+Directory: .verify/critical-workflow/
+admin-correct-requests.png       correct submitted listing
+admin-quotation-1500.png         published admin quotation
+customer-quotation-1500.png      customer quotation available
+checkout-final-desktop.png      final dropdown/checkout layout
+checkout-final-mobile.png       final mobile dropdown layout
+checkout-after-restarts.png     persisted order after DB/backend restart
+checkout-resumed.png            saved delivery selection
+pricing-mobile.png              admin Pricing without PIN maintenance
+original-A.pdf / original-B.pdf distinct originals used for browser hashes
+rent-receipt-ENGLISH.pdf / rent-receipt-TAMIL.pdf generated receipt regression
+Intermediate failure/diagnosis artifacts are retained; final acceptance uses the
+final named JSON/logs above, not earlier failing runs.
+
+17. EXISTING FUNCTIONALITY REGRESSION
+Real customer/admin login, private source upload/download, English/Tamil receipt
+generation, quotation visibility, standard checkout and stored-order resume pass.
+Integration coverage retains paid lifecycle, courier label PDF, tracking URLs,
+broker commission idempotency and monthly grouping using fake external payments.
+Agreement renderer/templates, specimen/watermark/black-text layout, branding,
+Google-login implementation and payout rules were not redesigned. All existing
+English/Tamil agreement preview variations, live Google OAuth and real provider
+fulfillment were not comprehensively reverified this turn; no such claim is made.
+
+18. DEVELOPMENT STARTUP / REPRODUCTION
+Normal intended application: from Codebase run npm run dev (existing .env retained).
+Normal frontend/backend ports3000/5000 remain the intended development application.
+Use existing configured PostgreSQL and existing deployment prerequisites.
+
+Isolated verification configuration (PowerShell, separate terminals):
+  & 'C:/Program Files/PostgreSQL/17/bin/postgres.exe' -D '.verify/document-correction/test-db' -p 55448
+  Backend cwd: Codebase/backend
+  $env:DATABASE_URL='postgresql://postgres@127.0.0.1:55448/critical_workflow_tests'
+  $env:PORT='5508'
+  $env:FRONTEND_URL='http://127.0.0.1:3308'
+  $env:ALLOWED_ORIGINS='http://127.0.0.1:3308'
+  $env:UPLOAD_DIR='<Codebase absolute path>/.verify/critical-workflow/uploads'
+  $env:NODE_ENV='development'
+  cmd /c npm run build
+  node dist/server.js
+  Frontend cwd: Codebase/frontend
+  $env:API_PROXY_TARGET='http://127.0.0.1:5508'
+  node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 3308
+Use spaces between flags and values when running: --host 127.0.0.1 --port 3308.
+Use -p 55448 for PostgreSQL. Cluster/database must already exist; do not point
+these commands at a configured business database or reinitialize an existing cluster.
+
+Targeted backend verification from backend cwd:
+  $env:TEST_DATABASE_URL='postgresql://postgres@127.0.0.1:55448/critical_workflow_tests'
+  $env:ALLOW_TEST_DB_RESET='false'
+  $env:TEST_UPLOAD_DIR='<Codebase absolute path>/.verify/critical-workflow/integration-uploads'
+  cmd /c npm test -- --runInBand --runTestsByPath tests/critical-workflow.integration.test.ts tests/dynamic-pricing.integration.test.ts
+  cmd /c npm test -- --runInBand --runTestsByPath tests/dynamic-pricing.test.ts tests/unit.test.ts tests/razorpay-sdk.test.ts tests/database-errors.test.ts
+  cmd /c npm run typecheck
+  cmd /c npm run lint
+  cmd /c npm run build
+Frontend cwd: npm test; npm run build. Root cwd: npm test.
+Browser harness: node .verify/critical-workflow/browser.cjs (read its fixture and
+isolation guards first; repeated runs need a fresh isolated fixture cohort).
+Never revive the retired actual-browser.cjs against the normal application.
+
+19. PRODUCTION PREREQUISITES
+Resolve the real Razorpay test credentials/provider connectivity/configuration
+failure; rerun successful test payment, verification, admin visibility and fulfillment
+before release. Review the existing live-key guard through the normal release
+process; it has deliberately not been bypassed. Verify configured migration status
+with authorized direct access and take/restoration-check database/upload backups.
+Review exact fixture quarantine and uncertain history before any cleanup. Maintain
+private uploads, normal production secrets/HTTPS and existing rendering prerequisites.
+No Chennai PIN list is required. Staff must verify manually selected delivery regions;
+paid discrepancies need explicit customer-confirmed adjustment rather than repricing.
+
+20. UNRESOLVED ISSUES / EXTERNAL BLOCKERS
+A. Real Razorpay test-order creation:502 PAYMENT_GATEWAY_ERROR. Successful external
+   payment/capture and downstream real-provider fulfillment are NOT verified.
+B. Configured direct database audit/backup blocked by connection access; no permanent
+   cleanup/tagging applied, configured migration status not independently certified.
+C. Historical schema fixture provenance and outstanding provider order state require
+   review. The record/payment remain preserved; uncertain deletion needs confirmation.
+These block an unconditional production-ready or fully accepted conclusion.
+
+FINAL SERVICE CHECK
+Temporary verification backend5508, frontend3308 and local PostgreSQL55448 were
+stopped after verification. The normal backend5000 health endpoint and frontend3000
+both returned HTTP200 afterward. Evidence: .verify/critical-workflow/final-services.json.
+
+SOURCE/TEST MANIFEST
+
+Modified source/test files:
+backend/src/controllers/agreement.controller.ts
+backend/src/routes/agreement.routes.ts
+backend/src/routes/pricing-management.routes.ts
+backend/src/services/checkout.service.ts
+backend/src/services/customized-quotation.service.ts
+backend/src/services/order.service.ts
+backend/src/services/paid-order.ts
+backend/src/services/payment.service.ts
+backend/src/services/pricing-configuration.service.ts
+backend/src/services/pricing.service.ts
+backend/src/validators/delivery.validator.ts
+backend/src/services/providers/razorpay.gateway.ts
+backend/tests/dynamic-pricing.integration.test.ts
+backend/tests/dynamic-pricing.test.ts
+backend/tests/razorpay-sdk.test.ts
+backend/tests/setup.ts
+backend/tests/helpers/factories.ts
+backend/tests/helpers/fakes.ts
+frontend/src/admin/CustomizedRequests.jsx
+frontend/src/admin/Pricing.jsx
+frontend/src/commerce/delivery.css
+frontend/src/commerce/delivery.js
+frontend/src/commerce/DeliveryDetails.jsx
+frontend/src/commerce/Pages.jsx
+frontend/tests/delivery-workflow.test.cjs
+
+Created source/test files:
+backend/src/services/customized-request-policy.service.ts
+backend/tests/critical-workflow.integration.test.ts

@@ -1,0 +1,78 @@
+UPDATE: USER-APPROVED CUSTOMIZED SERVICE FEE CONFIGURED
+The user approved a service charge of INR 200.00. Applied through the existing authenticated Admin AgreementType PATCH API to CUSTOMIZED_LEGAL (49201429-c4d7-4656-a1cf-54779ba81000) in the running application's database. Read-back confirmed serviceFee 200.00; all other agreement-type records remained unchanged.
+Actual browser confirmation -> payment verification passed: service fee 200.00, stampPaperCost 0.00, totalAmount 200.00, stampPaper null; enabled Pay 200.00 via Razorpay button; no unavailable-pricing warning. Zero preview/render and stamp requests. No gateway initialization/payment was attempted in this configuration-only check.
+This update supersedes the earlier zero-fee/configuration-blocked statements below. Real Customized Test Mode payment and the earlier backend-runtime/customer-browser limitations remain unverified.
+Evidence: .verify/custom-pricing-200/configuration.json, browser.json, payment-after.png.
+
+EARLIER INVESTIGATION (HISTORICAL)
+FULFILLMENT AND CUSTOMIZED PRICING IMPLEMENTATION REPORT
+
+STATUS: FULFILLMENT IMPLEMENTED; CUSTOMIZED NON-ZERO CONFIGURATION/PAYMENT BLOCKED
+
+1. ADMIN FULFILLMENT ROOT CAUSE
+The existing authoritative order enum, transition table, PATCH endpoint and history model already supported the lifecycle. The UI placed its status form in one narrow cell of a seven-column order-summary strip, using tiny generic Status/Save controls. It was difficult to identify and operate as a fulfillment control. No second status system was needed.
+The backend enforced transition order but relied on the order status as evidence of payment; it lacked an explicit paidAt + completed-payment requirement for Admin fulfillment operations against inconsistent/stale records.
+
+2. FULFILLMENT IMPLEMENTATION
+frontend/src/admin/Pages.jsx: moved the form into a dedicated Fulfillment status section, added explicit New fulfillment status / Save fulfillment status labels, current-state badge, separate payment confirmation, immediate success feedback and final-state guidance. Uses the existing transitions and reloads the authoritative order after saving. Unpaid orders expose cancellation only; fulfillment advances require paidAt and a COMPLETED payment.
+frontend/src/shared/operations.css: made the summary six fields across three columns and gave the fulfillment form readable, responsive controls outside that summary grid.
+backend/src/services/order.service.ts: Admin transitions to PROCESSING, PRINTED, DISPATCHED or DELIVERED require paidAt and a COMPLETED payment. The conditional transactional update rechecks that payment condition alongside the current status. Invalid jumps remain prohibited. Existing history, timestamps, notifications and audit records remain in use; cancellation and payment-driven confirmation retain their existing meanings.
+backend/tests/admin-operational-orders.test.ts: added six inconsistent/unpaid payment cases; asserts rejection without changing the order or adding history. Existing persistence/customer-tracking/ownership/lifecycle tests remain.
+backend/README.md: documented the payment guard and the existing Admin pricing configuration API for Customized.
+
+3. CUSTOMIZED PRICING ROOT CAUSE
+Authenticated Admin API inspection of the actual running database still returns CUSTOMIZED_LEGAL serviceFee "0", ID 49201429-c4d7-4656-a1cf-54779ba81000. House/Lease/Shop also have zero service fees; fixed types can still have a positive total because of stamp cost.
+The Customized pricing API correctly returns serviceFee "0.00", stampPaperCost "0.00", totalAmount "0.00", stampPaper null. There is no enum, ID, endpoint, response-property or conversion mismatch. The project deliberately defaults AgreementType.serviceFee to zero until Admin configuration; its seed preserves existing records. Customized has no stamp amount to make that zero fee payable.
+The separate historical verification database's 500.00 fee is test-environment data, not an approved business fee for this running database. It was not copied into this environment.
+
+4. CUSTOMIZED IMPLEMENTATION / REMAINING CONFIGURATION
+Existing authoritative pricing, no-stamp quote/order handling, private uploaded-source association and shared Razorpay bridge were inspected and preserved. The previously added unavailable-pricing warning/payment guard remains correct for a genuine zero configured total.
+Documented the proper existing configuration mechanism: authenticated PATCH /api/v1/admin/agreement-types/:id with the approved serviceFee, using the canonical CUSTOMIZED_LEGAL record. No duplicate pricing source, arbitrary constant or fabricated fee was introduced.
+The exact approved rupee amount was requested from the user and remains unanswered. A valid non-zero configuration cannot be completed without that business input. This issue remains BLOCKED rather than being represented as fixed.
+
+5. DATABASE MIGRATION
+None required. Existing order/status/history/payment/pricing/document models are sufficient. No database reset or destructive migration was performed. Full-suite resets were limited to the disposable agreementprint_preview_tests database.
+
+6. PRICING/CONFIGURATION RECORD CHANGES
+None. No authorized non-zero amount was supplied. The existing Admin configuration endpoint is documented for applying it when supplied.
+
+7. CURRENT CUSTOMIZED SERVICE FEE
+0.00 INR in the actual running database. This is the verified current stored value, not a claim that the required valid non-zero configuration is complete.
+
+8. BACKEND TESTS
+25 suites, 317 tests passed, 0 failed (157.918 seconds).
+Includes six new unpaid/inconsistent-payment fulfillment cases; existing valid transitions, persistence/history/customer tracking; Customized persisted fee/decimal-paise/order/no-stamp tests; payment and webhook security, ownership/authentication, broker/referral and fixed-agreement suites.
+The tests use their existing isolated fixtures/payment adapters. No automated test fixture was presented as a real Razorpay payment.
+Output: .verify/fulfillment-pricing-full-tests.txt.
+
+9. FRONTEND TESTS
+Existing payment tests: 6 passed, 0 failed.
+Actual browser assertions additionally verified the new Admin control, real paid order transitions, refresh/history/payment preservation, unpaid UI restriction, and Customized unavailable configuration.
+
+10. BUILDS / TYPECHECK / LINT
+Backend typecheck passed (application and test TypeScript).
+Backend build passed.
+Backend lint passed.
+Frontend production build passed (47 modules).
+
+11. BROWSER VERIFICATION
+VERIFIED on existing real Razorpay-paid test order NTS-20261207-BB267A84, ID 06ee87b4-ffc8-48c8-9931-2f887a1e831c:
+Admin login -> Orders -> View -> Order Details; paidAt exists and payment COMPLETED.
+PAYMENT_CONFIRMED -> PROCESSING -> PRINTED -> DISPATCHED -> DELIVERED, each through the actual select/Save UI. All PATCH requests returned 200. Every refresh retained the new status. Each change added ADMIN status history. Original payment IDs/statuses/amounts remained unchanged. Final order is DELIVERED.
+Dispatch uses clearly labeled test verification metadata: courier TEST FULFILLMENT VERIFICATION, tracking TEST-ADMIN-STATUS-ONLY. These are test-order verification values, not a representation of real shipment.
+Desktop and mobile screenshots inspected; customer, broker, settlement, delivery and history sections remain visible. Existing preview panel was still loading in the captured screenshots; complete fixed-document rendering was not asserted by this status test.
+Unpaid order UI exposed cancellation only. Direct unpaid PROCESSING request returned 400 INVALID_STATUS_TRANSITION from the already-running backend, so no unpaid fulfillment occurred.
+IMPORTANT runtime limitation: the browser harness expected the new guard's 409 ORDER_NOT_PAID, but the existing port-5000 backend still has earlier code loaded. The final harness assertion therefore FAILED (400 vs 409) after all four paid transitions passed. The new guard itself passed all six backend test cases. Rebuild completed; restart/reload of the running backend is needed to activate it there. The existing service was not forcibly terminated because its launch environment could not be safely established.
+Do not describe the entire real-browser harness as passed. Results: .verify/fulfillment-real-browser/results.json; screenshots in that directory.
+NOT VERIFIED: the real paid order's customer browser tracking page. The existing customer credentials/session were unavailable; no customer identity/token was forged. Automated integration tests verified each authoritative customer tracking state/history and ownership rules.
+VERIFIED Customized browser confirmation -> payment for an actual uploaded multipage PDF: configured service fee/total both 0.00, explicit warning and disabled Pay, zero preview/render requests, zero stamp requests. No price or successful payment was fabricated. Output: .verify/custom-pricing-live/after-results.json.
+
+12. REAL RAZORPAY TEST MODE CUSTOMIZED PAYMENT
+NOT PERFORMED / BLOCKED: actual authoritative fee is zero and an approved non-zero value is missing. No gateway call at zero was attempted, no integration was bypassed and no successful payment was simulated. The user's existing successful fixed-agreement payment was preserved.
+The real non-zero Customized quote, gateway amount acceptance, capture, customer tracking, Admin source retrieval and full post-payment source-security chain remain to be verified after configuring the approved fee. Existing backend automated coverage for those behaviors passed; that does not replace real gateway acceptance.
+
+13. REMAINING LIMITATIONS
+- Supply the approved Customized service fee; configure it through the existing authenticated AgreementType API, then complete a real Test Mode payment.
+- Restart the backend to load the newly built payment guard and repeat the new-runtime HTTP/browser guard assertion.
+- Verify the real paid order in its authenticated customer's browser; Admin persistence and isolated customer tracking tests passed.
+No client legal template, Razorpay integration, payment/webhook handling, fixed-agreement pricing or uploaded-source business logic was modified for this task. No new database model was introduced.

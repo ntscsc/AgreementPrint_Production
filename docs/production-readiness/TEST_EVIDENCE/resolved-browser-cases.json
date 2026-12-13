@@ -1,0 +1,2027 @@
+[
+  {
+    "name": "Browser customer registration without email, session persistence and logout/login",
+    "status": "PASS",
+    "details": {
+      "registeredViaBrowser": true,
+      "duplicateUsername": 409,
+      "noEmailRequired": true
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Browser administrator login and production pricing page",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-001 GET /api/v1/admin/agreement-types/:agreementTypeId/templates",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-002 POST /api/v1/admin/agreement-types/:agreementTypeId/templates",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-003 GET /api/v1/admin/templates/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-004 PATCH /api/v1/admin/templates/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-005 DELETE /api/v1/admin/templates/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-006 GET /api/v1/admin/agreement-types",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-007 GET /api/v1/admin/agreement-types/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-008 POST /api/v1/admin/agreement-types",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-009 PATCH /api/v1/admin/agreement-types/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-010 DELETE /api/v1/admin/agreement-types/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-016 GET /api/v1/admin/dashboard/metrics",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-017 GET /api/v1/admin/orders",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-018 GET /api/v1/admin/orders/:orderId/courier-label",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-019 PATCH /api/v1/admin/orders/:orderId/courier-sender",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-020 GET /api/v1/admin/orders/:orderId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-021 PATCH /api/v1/admin/orders/:orderId/tracking-url",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-022 PATCH /api/v1/admin/orders/:orderId/status",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-023 GET /api/v1/admin/orders/:orderId/agreement-preview",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-024 POST /api/v1/admin/orders/:orderId/agreement-pdf",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-025 GET /api/v1/admin/documents/:documentId/download",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-026 GET /api/v1/admin/customers",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-027 GET /api/v1/admin/customers/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-028 PATCH /api/v1/admin/customers/:id/status",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-029 POST /api/v1/admin/brokers",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-030 GET /api/v1/admin/brokers",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-031 GET /api/v1/admin/brokers/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-032 PATCH /api/v1/admin/brokers/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-033 PATCH /api/v1/admin/brokers/:id/status",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-034 GET /api/v1/admin/brokers/:id/referrals",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-035 GET /api/v1/admin/commissions/monthly",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-036 GET /api/v1/admin/commissions/monthly/:brokerId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-037 POST /api/v1/admin/commissions/monthly/:brokerId/settle",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-038 GET /api/v1/admin/commissions",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-039 GET /api/v1/admin/commissions/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-040 PATCH /api/v1/admin/commissions/:id/status",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-041 GET /api/v1/admin/payments",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-042 GET /api/v1/admin/payments/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-043 GET /api/v1/admin/stamp-paper-options",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-044 POST /api/v1/admin/stamp-paper-options",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-045 PATCH /api/v1/admin/stamp-paper-options/:id",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-046 GET /api/v1/admin/activity-logs",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-048 GET /api/v1/agreements",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-049 PATCH /api/v1/agreements/:agreementId/request-contact",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-050 GET /api/v1/agreements/:agreementId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-051 POST /api/v1/agreements/:agreementId/validate",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-052 GET /api/v1/agreements/:agreementId/preview",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-053 GET /api/v1/agreements/:agreementId/documents",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-054 PUT /api/v1/agreements/:agreementId/stamp-paper",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-055 GET /api/v1/agreements/:agreementId/pricing",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-056 PUT /api/v1/agreements/:agreementId/referral",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-057 DELETE /api/v1/agreements/:agreementId/referral",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-069 POST /api/v1/orders",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-070 GET /api/v1/orders",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-071 GET /api/v1/orders/:orderId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-072 GET /api/v1/orders/:orderId/tracking",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-074 GET /api/v1/payments",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-075 POST /api/v1/payments/razorpay/order",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-076 POST /api/v1/payments/razorpay/verify",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-077 POST /api/v1/payments/razorpay/failure",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-078 GET /api/v1/documents/:documentId/download",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-079 GET /api/v1/customer/notifications",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-080 PATCH /api/v1/customer/notifications/:notificationId/read",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-081 GET /api/v1/customer/profile",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-082 PATCH /api/v1/customer/profile",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-083 POST /api/v1/customer/account/deactivate",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-084 POST /api/v1/agreements/customized-legal",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-085 GET /api/v1/agreements/customized-legal/:agreementId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-086 PATCH /api/v1/agreements/customized-legal/:agreementId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-087 POST /api/v1/agreements/customized-legal/:agreementId/complete",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-088 GET /api/v1/agreements/customized-legal/documents/:documentId/download",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-091 POST /api/v1/agreements/house-rental",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-092 GET /api/v1/agreements/house-rental/:agreementId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-093 PATCH /api/v1/agreements/house-rental/:agreementId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-094 POST /api/v1/agreements/house-rental/:agreementId/complete",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-095 POST /api/v1/agreements/lease",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-096 GET /api/v1/agreements/lease/:agreementId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-097 PATCH /api/v1/agreements/lease/:agreementId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-098 POST /api/v1/agreements/lease/:agreementId/complete",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-099 GET /api/v1/admin/pricing",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-100 PUT /api/v1/admin/pricing",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-101 GET /api/v1/admin/customized-requests",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-102 GET /api/v1/admin/customized-requests/:agreementId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-103 GET /api/v1/admin/customized-requests/:agreementId/source",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-104 POST /api/v1/admin/customized-requests/:agreementId/reconcile-payment",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-105 POST /api/v1/admin/customized-requests/:agreementId/quotation",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-106 POST /api/v1/admin/customized-requests/:agreementId/review",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-107 GET /api/v1/rent-receipts/agreements",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-108 GET /api/v1/rent-receipts",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-109 POST /api/v1/rent-receipts",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-110 GET /api/v1/rent-receipts/:id/preview",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-111 GET /api/v1/rent-receipts/:id/pdf",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-112 POST /api/v1/agreements/shop-rental",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-113 GET /api/v1/agreements/shop-rental/:agreementId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-114 PATCH /api/v1/agreements/shop-rental/:agreementId",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Anonymous authorization API-115 POST /api/v1/agreements/shop-rental/:agreementId/complete",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Customer cannot change pricing or access broker/monthly/admin endpoints",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout house-rental-ENGLISH-100",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "pricingRegions": 2,
+      "cleanPdf": true,
+      "customerIsolation": true
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout house-rental-ENGLISH-200",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "pricingRegions": 2,
+      "cleanPdf": true,
+      "customerIsolation": true
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout house-rental-TAMIL-100",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "pricingRegions": 2,
+      "cleanPdf": true,
+      "customerIsolation": true
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout house-rental-TAMIL-200",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "pricingRegions": 2,
+      "cleanPdf": true,
+      "customerIsolation": true
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout lease-ENGLISH-100",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "pricingRegions": 2,
+      "cleanPdf": true,
+      "customerIsolation": true
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout lease-ENGLISH-200",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "pricingRegions": 2,
+      "cleanPdf": true,
+      "customerIsolation": true
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout lease-TAMIL-100",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "pricingRegions": 2,
+      "cleanPdf": true,
+      "customerIsolation": true
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout lease-TAMIL-200",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "pricingRegions": 2,
+      "cleanPdf": true,
+      "customerIsolation": true
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout shop-rental-ENGLISH-100",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "regions": 2,
+      "cleanPdfBytes": 109327
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using supplement-results.json",
+    "evidence": "supplement-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout shop-rental-ENGLISH-200",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "regions": 2,
+      "cleanPdfBytes": 108765
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using supplement-results.json",
+    "evidence": "supplement-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout shop-rental-TAMIL-100",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "regions": 2,
+      "cleanPdfBytes": 99240
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using supplement-results.json",
+    "evidence": "supplement-results.json"
+  },
+  {
+    "name": "Real API draft, resume, submit, preview and checkout shop-rental-TAMIL-200",
+    "status": "PASS",
+    "details": {
+      "pages": 3,
+      "regions": 2,
+      "cleanPdfBytes": 99223
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using supplement-results.json",
+    "evidence": "supplement-results.json"
+  },
+  {
+    "name": "Browser customized upload, submission, admin original hash and quotation 0",
+    "status": "PASS",
+    "details": {
+      "originalSha256": "9b935257c3d715a06537a84d5dd9dbb100384fbba580bfbf585957cf3ef75836",
+      "downloadedSha256": "9b935257c3d715a06537a84d5dd9dbb100384fbba580bfbf585957cf3ef75836",
+      "originalFilename": "supplement-original-0.pdf",
+      "quote": 650,
+      "totals": [
+        700,
+        750
+      ]
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using resumed-supplement-results.json",
+    "evidence": "resumed-supplement-results.json"
+  },
+  {
+    "name": "Browser customized upload, submission, admin original hash and quotation 1",
+    "status": "PASS",
+    "details": {
+      "originalSha256": "804af0f49d4f3bdf228dff256bb5535789262dd1f4fa6341a6c09480acf358ad",
+      "downloadedSha256": "804af0f49d4f3bdf228dff256bb5535789262dd1f4fa6341a6c09480acf358ad",
+      "originalFilename": "supplement-original-1.pdf",
+      "quote": 650,
+      "totals": [
+        700,
+        750
+      ]
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using resumed-supplement-results.json",
+    "evidence": "resumed-supplement-results.json"
+  },
+  {
+    "name": "Unconfigured external payment fails closed without marking order paid",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Dynamic pricing browser edit persists and customer receives new authoritative total",
+    "status": "PASS",
+    "details": null,
+    "resolution": "Original failure retained in historical log; corrected/retested using final-ui-results.json",
+    "evidence": "final-ui-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /customer/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /customer/signup",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /admin/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /customer/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /customer/rent-receipts",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /customer/orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /customer/agreements/house-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /customer/agreements/lease",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /customer/agreements/shop-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /customer/agreements/customized-legal",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /admin/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /admin/dashboard?panel=orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /admin/dashboard?panel=brokers",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /admin/dashboard?panel=commissions",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1920 /admin/pricing",
+    "status": "PASS",
+    "details": {
+      "viewport": 1920,
+      "width": 1920,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /customer/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /customer/signup",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /admin/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /customer/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /customer/rent-receipts",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /customer/orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /customer/agreements/house-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /customer/agreements/lease",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /customer/agreements/shop-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /customer/agreements/customized-legal",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /admin/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /admin/dashboard?panel=orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /admin/dashboard?panel=brokers",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /admin/dashboard?panel=commissions",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1440 /admin/pricing",
+    "status": "PASS",
+    "details": {
+      "viewport": 1440,
+      "width": 1440,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /customer/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /customer/signup",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /admin/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /customer/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /customer/rent-receipts",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /customer/orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /customer/agreements/house-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /customer/agreements/lease",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /customer/agreements/shop-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /customer/agreements/customized-legal",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /admin/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /admin/dashboard?panel=orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /admin/dashboard?panel=brokers",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /admin/dashboard?panel=commissions",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1280 /admin/pricing",
+    "status": "PASS",
+    "details": {
+      "viewport": 1280,
+      "width": 1280,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /customer/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /customer/signup",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /admin/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /customer/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /customer/rent-receipts",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /customer/orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /customer/agreements/house-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /customer/agreements/lease",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /customer/agreements/shop-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /customer/agreements/customized-legal",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /admin/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /admin/dashboard?panel=orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /admin/dashboard?panel=brokers",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /admin/dashboard?panel=commissions",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 1024 /admin/pricing",
+    "status": "PASS",
+    "details": {
+      "viewport": 1024,
+      "width": 1024,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /customer/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /customer/signup",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /admin/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /customer/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /customer/rent-receipts",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /customer/orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /customer/agreements/house-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /customer/agreements/lease",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /customer/agreements/shop-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /customer/agreements/customized-legal",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /admin/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /admin/dashboard?panel=orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /admin/dashboard?panel=brokers",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /admin/dashboard?panel=commissions",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 768 /admin/pricing",
+    "status": "PASS",
+    "details": {
+      "viewport": 768,
+      "width": 768,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /customer/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /customer/signup",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /admin/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /customer/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /customer/rent-receipts",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /customer/orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /customer/agreements/house-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /customer/agreements/lease",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /customer/agreements/shop-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /customer/agreements/customized-legal",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /admin/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /admin/dashboard?panel=orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /admin/dashboard?panel=brokers",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /admin/dashboard?panel=commissions",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 390 /admin/pricing",
+    "status": "PASS",
+    "details": {
+      "viewport": 390,
+      "width": 390,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /customer/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /customer/signup",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /admin/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /customer/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /customer/rent-receipts",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /customer/orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /customer/agreements/house-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /customer/agreements/lease",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /customer/agreements/shop-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /customer/agreements/customized-legal",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /admin/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /admin/dashboard?panel=orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /admin/dashboard?panel=brokers",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /admin/dashboard?panel=commissions",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 360 /admin/pricing",
+    "status": "PASS",
+    "details": {
+      "viewport": 360,
+      "width": 360,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /customer/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /customer/signup",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /admin/login",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /customer/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /customer/rent-receipts",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /customer/orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "overflow": []
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using final-ui-results.json",
+    "evidence": "final-ui-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /customer/agreements/house-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "overflow": []
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using final-ui-results.json",
+    "evidence": "final-ui-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /customer/agreements/lease",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "overflow": []
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using final-ui-results.json",
+    "evidence": "final-ui-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /customer/agreements/shop-rental",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "overflow": []
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using final-ui-results.json",
+    "evidence": "final-ui-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /customer/agreements/customized-legal",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "overflow": [
+        {
+          "tag": "LI",
+          "class": "",
+          "right": 333,
+          "width": 146
+        },
+        {
+          "tag": "LI",
+          "class": "",
+          "right": 510,
+          "width": 157
+        },
+        {
+          "tag": "SPAN",
+          "class": "",
+          "right": 376,
+          "width": 23
+        }
+      ]
+    },
+    "resolution": "Original failure retained in historical log; corrected/retested using final-ui-results.json",
+    "evidence": "final-ui-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /admin/dashboard",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /admin/dashboard?panel=orders",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /admin/dashboard?panel=brokers",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /admin/dashboard?panel=commissions",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Responsive browser 320 /admin/pricing",
+    "status": "PASS",
+    "details": {
+      "viewport": 320,
+      "width": 320,
+      "brokenImages": []
+    },
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Browser invalid route and history navigation",
+    "status": "PASS",
+    "evidence": "browser-results.json"
+  },
+  {
+    "name": "Browser seven-step collection, Save Draft, refresh and review house-rental",
+    "status": "PASS",
+    "details": {
+      "steps": 7,
+      "draftResumed": true
+    },
+    "evidence": "supplement-results.json"
+  },
+  {
+    "name": "Browser seven-step collection, Save Draft, refresh and review lease",
+    "status": "PASS",
+    "details": {
+      "steps": 7,
+      "draftResumed": true
+    },
+    "evidence": "supplement-results.json"
+  },
+  {
+    "name": "Browser seven-step collection, Save Draft, refresh and review shop-rental",
+    "status": "PASS",
+    "details": {
+      "steps": 7,
+      "draftResumed": true
+    },
+    "evidence": "supplement-results.json"
+  },
+  {
+    "name": "Browser rent receipts and PDF download 1 months",
+    "status": "PASS",
+    "details": {
+      "months": 1,
+      "pdf": true
+    },
+    "evidence": "resumed-receipts-results.json"
+  },
+  {
+    "name": "Browser rent receipts and PDF download 3 months",
+    "status": "PASS",
+    "details": {
+      "months": 3,
+      "pdf": true
+    },
+    "evidence": "resumed-receipts-results.json"
+  }
+]

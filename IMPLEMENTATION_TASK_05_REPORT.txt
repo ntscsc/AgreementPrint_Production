@@ -1,0 +1,278 @@
+TASK 05 IMPLEMENTATION REPORT
+Broker-wise Monthly Commissions and Delivery Tracking URLs
+Date: 9 December 2026
+
+1. Implemented changes
+The admin dashboard now presents one commission row per broker and earning month.
+It includes month selection, search, payout filters, broker pagination, complete
+monthly summaries, referred-order details, confirmed settlement and audit history.
+Admin Order Details supports an optional Courier & Dunzo Tracking URL alongside
+Fulfillment Status. The customer sees Track Your Delivery directly after the
+existing Current Order Status timeline, independently of fulfillment stage.
+
+2. Files created
+backend/src/services/monthly-commission.service.ts
+backend/src/services/tracking-url.service.ts
+backend/src/utils/tracking-url.ts
+backend/src/validators/monthly-commission.validator.ts
+backend/prisma/migrations/20261209000000_order_tracking_url/migration.sql
+backend/tests/monthly-commission.test.ts
+backend/tests/tracking-url.test.ts
+frontend/src/admin/MonthlyCommissions.jsx
+frontend/src/admin/monthly-commissions.css
+frontend/src/admin/TrackingUrlForm.jsx
+frontend/src/admin/tracking-url.css
+frontend/src/shared/tracking-url.js
+frontend/tests/operations.test.cjs
+IMPLEMENTATION_TASK_05_REPORT.txt
+Verification scripts, logs, screenshots and snapshots: .verify/commission-task-05/
+
+Files modified
+backend/prisma/schema.prisma
+backend/src/controllers/admin-operations.controller.ts
+backend/src/routes/admin-operations.routes.ts
+backend/src/services/order.service.ts
+frontend/src/admin/Pages.jsx
+frontend/src/commerce/Pages.jsx
+frontend/package.json (adds test:operations; no dependencies added)
+
+3. Previous and revised commission workflows
+Previously the primary table showed individual orders and required individual
+Mark as Paid actions. It now groups immutable underlying commission records by
+broker ID and earning month. View Details preserves individual order navigation.
+Settle Commission reviews and records only that month's outstanding commissions.
+Add Broker and Brokers Quick View remain available. The old individual commission
+APIs remain compatible; their paid status is reflected in the monthly totals.
+
+4. Aggregation and historical financial precision
+Prisma groups persisted commission rows by broker ID and payout status, using
+database decimal sums. Backend Decimal arithmetic computes all financial totals
+to two decimal places. Search, payout filtering and pagination operate after
+broker grouping. The summary always covers the entire selected month; the UI
+explicitly explains that table filters do not change those summary totals.
+Identically named brokers remain separate. Inactive historical brokers remain
+visible. Brokers without any eligible records are omitted; zero-amount commission
+records show No Commission and have no settlement action.
+
+5. Earning date and timezone convention
+No separate authoritative monthly earning convention existed. The implementation
+uses Order.paidAt, which the existing verified capture transaction records when
+payment first confirms the order. It does not use agreement creation date,
+commission creation date or commission payout date. Month boundaries use
+Asia/Kolkata: inclusive local month start and exclusive next month start.
+The default frontend month also uses Asia/Kolkata, regardless of browser timezone.
+No financial timestamps or historical amounts are backfilled or rewritten.
+
+Eligible records require a non-cancelled commission, a referred order, a non-draft
+agreement, an earning date in the selected month, and a COMPLETED payment with
+signatureVerified=true and verifiedAt present. Legacy rows without persisted
+verification evidence remain accessible through existing APIs but are excluded
+from monthly eligible totals. No verification evidence is fabricated.
+
+6. Monthly calculations and statuses
+Referred orders: eligible commission count (the existing unique orderId constraint
+permits one commission per order).
+Total commission: all eligible persisted commission amounts.
+Paid commission: eligible amounts with PAID status.
+Pending commission: total minus paid, preserving Total = Paid + Pending.
+Unpaid: positive total with zero paid amount.
+Partially Paid: some amount paid and some outstanding.
+Paid: all positive earned amounts paid.
+No Commission: zero eligible amount.
+There is no separately editable monthly payout status.
+
+7. Broker detail view
+An existing-style modal shows broker name/code, month, referral count, earned,
+paid and outstanding amounts, and payout status. Supporting rows show order ID,
+customer name only, agreement type, payment date, stored commissionable amount,
+stored commission rate, actual commission, payout status and actual paid date.
+Changing a broker's current rate does not recalculate these records.
+
+8. Reviewed, atomic and audited settlement
+Settle Commission loads the latest broker-month details before confirmation.
+The confirmation names the broker/month and displays totals and outstanding
+record count. It explicitly instructs admins to confirm only after external
+payment has been made. An optional external payment reference is supported.
+Cancel performs no write. The frontend blocks repeated submissions while busy.
+
+The server signs a review token over the eligible record IDs, persisted amounts,
+rates, statuses, update timestamps and earning dates. It independently recomputes
+the outstanding amount; client-provided financial amounts are rejected.
+An atomic transaction locks the broker and relevant orders/commissions, validates
+the review token and marks only positive outstanding PENDING/APPROVED records PAID.
+Changed records produce HTTP 409 and require a fresh explicit review. Previously
+paid rows and their original payout dates remain untouched. Failed audit writes
+roll back the entire operation. Other brokers/months, customer payments and order
+fulfillment remain untouched.
+
+A deterministic settlement audit ID derived from broker/month/review token makes
+replays idempotent. Concurrent confirmations cannot settle the same rows twice.
+Per-commission audit events and one monthly audit event commit with the payout
+updates. The monthly event retains the admin ID, timestamp, month, decimal amount,
+included commission IDs/count and optional external reference. No money transfer
+is initiated. No bank/UPI/wallet/scheduler integration was added.
+
+9. Historical and late-record compatibility
+Underlying commission rows are retained. Existing individual paid records remain
+part of the monthly total without receiving new paid timestamps. Additional
+eligible commissions for a previously settled month reopen its outstanding amount
+and can be separately reviewed and settled. Replaying an earlier confirmation
+does not silently include these new rows. All monthly settlement events remain
+visible in history. Existing cancellation logic is preserved: cancelled pending
+commissions are excluded; previously paid commissions are not clawed back by this
+feature. The project does not define a new refund/clawback policy here.
+
+10. Admin tracking interface
+The existing Fulfillment Status card and new tracking card occupy equal desktop
+columns and stack with fulfillment first at widths of 1000px or below. The form
+loads the saved value and supports save, update and explicitly confirmed removal.
+It has field validation, busy protection, success/error feedback and a safe link
+to open the saved URL. A failed save retains both the input and previous saved URL.
+
+11. Tracking URL policy and persistence
+One nullable trackingUrl string belongs to each order. Saving an empty string is
+invalid; removal explicitly sends null. Maximum raw length is 2000 characters.
+Frontend and backend reject non-HTTPS URLs, relative URLs, credentials, controls,
+encoded control bytes, backslashes, internal whitespace, localhost/local names,
+private/local literal IP addresses and malformed hosts. IPv6 literals use a
+conservative global-unicast-shaped policy. Standard encoded paths, query tokens
+and fragments are preserved; only outer ordinary whitespace is trimmed.
+There is no courier provider allowlist and no backend fetch, DNS lookup, redirect
+resolution or reachability check. Validation prevents obvious unsafe destinations;
+it does not guarantee the future DNS behavior or availability of a courier site.
+
+The dedicated transactional update locks the selected order and writes only
+trackingUrl (plus Prisma's normal updatedAt). It does not alter courier name,
+tracking number, fulfillment, FROM/TO, pricing or payment records. Existing audit
+logs record add/update/remove operation and actor without copying token-bearing
+URLs into general audit metadata. Re-saving the same value is idempotent.
+
+12. Customer delivery tracking
+Track Your Delivery appears immediately after Current Order Status and before
+the parameters/payment sections. A valid URL exposes Track Courier / Dunzo using
+the exact saved href, target="_blank" and rel="noopener noreferrer". Missing or
+unsafe values show Tracking link not available yet with no active hyperlink.
+It does not require a Dispatched status. Existing customer order ownership guards
+protect the field, and customers cannot modify it.
+
+13. Refresh/update/removal behavior
+The existing Refresh action reloads order and timeline data. Admin URL updates
+therefore appear without requiring a new customer login. Confirmed removal clears
+only trackingUrl and returns the customer card to its unavailable state. Cancelling
+removal keeps the saved link. Independent orders retain their own values.
+
+14. API changes (all paths relative to /api/v1)
+GET /admin/commissions/monthly
+  Query: month=YYYY-MM, optional search, status, page, limit.
+  Returns month, timezone, complete summary, broker records and pagination.
+GET /admin/commissions/monthly/:brokerId?month=YYYY-MM
+  Returns detail, stored supporting records, reviewToken and settlement history.
+POST /admin/commissions/monthly/:brokerId/settle
+  Body: {month, reviewToken, paymentReference?}.
+  Returns settlement and alreadyRecorded; stale reviews return 409.
+PATCH /admin/orders/:orderId/tracking-url
+  Body: {trackingUrl: "https://..."} or {trackingUrl: null}.
+  Returns order {id, trackingUrl}. Unrelated fields are rejected.
+Existing owned-customer GET /orders/:orderId and /orders/:orderId/tracking now
+include trackingUrl. Existing admin order details already select order scalars.
+Legacy commission endpoints remain available and retain their existing behavior.
+
+15. Database migration and deployment
+Order.trackingUrl is String? in Prisma. Migration:
+  backend/prisma/migrations/20261209000000_order_tracking_url/migration.sql
+It only adds nullable TEXT trackingUrl to orders. Existing audit tables provide
+the required settlement history and idempotency; no new financial table is needed.
+No tables or historical records are deleted or recreated in the application DB.
+
+All seven migrations were deployed successfully to two NEW, isolated local
+verification databases. A separate pre-migration schema with a historical order
+verified that every original column remained byte-for-byte equivalent as JSON
+after the new migration, and trackingUrl was NULL.
+
+The configured application/remote database was not migrated because its target
+and production role were not established. Before running the updated application
+against that database, deploy the committed migration from backend using
+  npm run prisma:deploy
+then regenerate the Prisma client and restart the backend through its normal
+deployment process. Do not use a database reset or schema push as a substitute.
+
+16. Security and access verification
+Backend tests cover unauthenticated access, customer denial of admin mutations,
+cross-customer order denial, malformed month/ID/body validation, URL rejection,
+unchanged saved data after rejection and missing-order handling. Settlement tests
+cover reviewed amount validation, exact record scope, concurrent/replayed calls,
+stale records and new referrals, individual payout compatibility, decimal
+precision, year/month boundaries, old paid dates and transactional rollback.
+Testing used only synthetic records in isolated local databases, with no real
+payments, transfers, broker settlements or application data changes.
+
+17. Build and validation results
+Frontend npm run build: PASS (62 modules).
+Backend TypeScript production build: PASS.
+Backend typecheck, including test configuration: PASS.
+Backend ESLint: PASS after expressing control-byte validation without a regex.
+Prisma validate: PASS.
+New backend source/test Prettier checks: PASS.
+Prisma 5.22 client generation to an isolated output directory: PASS.
+Standard client generation refreshed metadata but hit the existing Windows EPERM
+rename lock on the native query engine DLL held by an existing process. That
+process was not stopped. Builds and database tests successfully used the updated
+standard client. Regenerate normally when deploying/restarting the application.
+
+18. Automated tests
+Complete backend suite: 28 suites, 375 tests passed.
+Focused monthly/tracking backend suites: 35 tests passed.
+After the URL lint adjustment: tracking suite rerun, 27 tests passed.
+After explicit draft exclusion: monthly suite rerun, 8 tests passed.
+Frontend: 6 payment + 7 delivery + 30 tracking operations tests passed (43 total).
+The 30 operations tests and frontend production build were rerun after the final
+URL validator adjustment. No tests were run against the configured application DB.
+
+19. Real browser and responsive verification
+Headless Chromium exercised the actual React app, Express APIs and isolated
+PostgreSQL database. The monthly table, broker details, settlement confirmation,
+admin order cards and available customer tracking state were checked at widths
+1920, 1440, 1280, 1024, 768, 390 and 320 pixels. No horizontal page overflow was
+detected. Desktop cards align side by side and smaller screens stack correctly.
+Screenshots were also captured for the unavailable customer state at 1440, 768
+and 320 pixels. Representative desktop and small-mobile screenshots were inspected.
+
+Browser flows verified grouping, stored rates, complete summaries during search,
+historical month switching, current-month selection from a Honolulu browser,
+confirmation cancellation, stale settlement recovery, reviewed settlement history,
+preserved earlier paid dates, unrelated broker preservation, URL save/reload,
+update, cancelled removal, confirmed removal, safe exact external popup URL,
+timeline adjacency and customer refresh. No uncaught page errors were recorded.
+The external target was fulfilled locally to verify the exact link and new-tab
+behavior; real courier availability was not asserted.
+
+20. Evidence and representative screenshots
+.verify/commission-task-05/all-tests.txt
+.verify/commission-task-05/monthly-final-tests.txt
+.verify/commission-task-05/tracking-final-tests.txt
+.verify/commission-task-05/browser-results.json
+.verify/commission-task-05/browser-log.txt
+.verify/commission-task-05/migration-compatibility.txt
+.verify/commission-task-05/template-hashes.json
+.verify/commission-task-05/scope-check.json
+.verify/commission-task-05/source.diff
+.verify/commission-task-05/monthly-1440.png
+.verify/commission-task-05/monthly-320.png
+.verify/commission-task-05/details-1440.png
+.verify/commission-task-05/settlement-320.png
+.verify/commission-task-05/admin-order-1440.png
+.verify/commission-task-05/admin-order-320.png
+.verify/commission-task-05/customer-available-1440.png
+.verify/commission-task-05/customer-unavailable-320.png
+
+21. Preservation and remaining deployment requirements
+All 12 original legal template files match the authoritative SHA-256 manifest.
+Payment verification/generation, existing commission service, renderer, delivery
+snapshots, prior branding, customer wizard and support changes remain unchanged.
+Of 213 snapshotted existing files, 207 are unchanged and none are missing. Only
+the six listed integration files differ; frontend/package.json also adds the new
+test command and was not part of that source snapshot inventory.
+No production release was attempted. The remaining environment step is migration
+deployment, standard client regeneration and backend restart for the intended
+application database as described above. No unresolved implementation/test failure
+is known; the native client DLL lock is an environment generation limitation.
