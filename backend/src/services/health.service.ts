@@ -1,34 +1,40 @@
 import prisma from '../config/database';
 import config from '../config/env';
-import { assertSchemaReady } from '../config/schema-readiness';
 import { HealthCheckData } from '../types';
 
-/**
- * Health check service
- */
 export class HealthService {
-  /**
-   * Get health status
-   */
+  private pending?: Promise<boolean>;
+
+  constructor(private readonly timeoutMs = 2000) {}
+
+  getLivenessStatus(): HealthCheckData {
+    return { timestamp: new Date().toISOString(), environment: config.nodeEnv };
+  }
+
   async getHealthStatus(): Promise<HealthCheckData> {
-    const healthData: HealthCheckData = {
-      timestamp: new Date().toISOString(),
-      environment: config.nodeEnv,
+    return {
+      ...this.getLivenessStatus(),
+      database: { connected: await this.checkDatabase() },
     };
+  }
 
-    // Check database connectivity
-    try {
-      await assertSchemaReady(prisma);
-      healthData.database = {
-        connected: true,
-      };
-    } catch (error) {
-      healthData.database = {
-        connected: false,
-      };
-    }
-
-    return healthData;
+  private checkDatabase(): Promise<boolean> {
+    if (this.pending) return this.pending;
+    // The HTTP deadline cannot cancel a Prisma query. Keep its slot occupied
+    // until the actual query settles, even after returning an unavailable result.
+    const query = Promise.resolve()
+      .then(() => prisma.$queryRaw`SELECT 1`)
+      .then(() => true, () => false);
+    const bounded = new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => resolve(false), this.timeoutMs);
+      void query.then((connected) => {
+        clearTimeout(timer);
+        resolve(connected);
+        if (this.pending === bounded) this.pending = undefined;
+      });
+    });
+    this.pending = bounded;
+    return bounded;
   }
 }
 

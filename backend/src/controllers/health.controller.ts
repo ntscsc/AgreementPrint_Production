@@ -12,7 +12,7 @@ export const healthCheck = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const healthData = await healthService.getHealthStatus();
+    const healthData = healthService.getLivenessStatus();
 
     successResponse(res, 'NetTimeSystems API is running', healthData);
   } catch (error) {
