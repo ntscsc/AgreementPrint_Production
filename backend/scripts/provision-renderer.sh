@@ -64,6 +64,10 @@ mkdir -p "$runtime/bin" "$runtime/libs" "$runtime/fonts" "$runtime/font-cache"
 bash "$backend/scripts/initialize-rootless-office.sh" "$runtime"
 # Keep the host's glibc/loader paired. Use the extracted dependency closure for
 # other shared libraries, without changing Node's or Chromium's library lookup.
+# Only collect the top-level system/multiarch libraries. Nested Perl/Python/Ruby
+# extensions and application plugins must keep their original directory scopes.
+library_dirs=("$runtime/root/lib" "$runtime/root/usr/lib" "$runtime/root/lib64" "$runtime/root/usr/lib64"
+  "$runtime/root"/lib/*-linux-gnu* "$runtime/root"/usr/lib/*-linux-gnu*)
 while IFS= read -r -d '' library; do
   [[ "$library" == "$runtime/root/usr/lib/libreoffice/program/"* ]] && continue
   name=$(basename "$library")
@@ -76,7 +80,12 @@ while IFS= read -r -d '' library; do
     exit 1
   fi
   ln -sf -- "$target" "$runtime/libs/$name"
-done < <(find "$runtime/root" \( -type f -o -type l \) -name '*.so*' -print0)
+done < <(
+  for directory in "${library_dirs[@]}"; do
+    [[ -d "$directory" ]] || continue
+    find -H "$directory" -maxdepth 1 \( -type f -o -type l \) -name '*.so*' -print0
+  done
+)
 # Optional licensed source fonts take precedence over the approved free fallback.
 if [[ -n ${ENGLISH_FONT_DIR:-} ]]; then
   for name in times.ttf timesbd.ttf timesi.ttf timesbi.ttf; do
