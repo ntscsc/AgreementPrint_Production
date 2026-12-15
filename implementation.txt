@@ -1,25 +1,32 @@
-The latest native Render deployment successfully downloaded all 185 Debian dependency packages but failed with:
+Implement a configurable agent-code discount in the existing customer checkout and admin dashboard. The attached screenshot shows the customer’s “Complete Your Payment” page and the existing “Have an Agent Code?” field.
 
-Times New Roman (Regular) unavailable. Supply licensed times.ttf/timesbd.ttf/timesi.ttf/timesbi.ttf via ENGLISH_FONT_DIR; no substitute is permitted.
+Start by tracing the current flow from applying an agent code through calculating the order total, creating the Razorpay order, and verifying payment. Locate the existing admin settings, authentication, and database migration patterns. Reuse those patterns and keep the changes focused on this feature.
 
-I now approve using Liberation Serif as a free, metrically compatible alternative to Times New Roman, provided the agreement layout and pagination are preserved.
+Customer checkout
 
-Make only the following changes:
+- Apply a flat ₹30 discount by default when the customer clicks Apply and the server validates the agent code using the existing rules. This is one global discount for valid agent codes.
+- Keep the agent code optional. With no valid code applied, charge the regular price. If a code is invalid, show a clear error. If the customer removes or replaces a previously applied code, clear the old discount and recalculate.
+- Show the original amount, the agent-code discount, and the final payable amount before the customer pays. Applying the code repeatedly must apply the discount only once. Preserve the existing agent referral tracking.
 
-- Add the Debian fonts-liberation2 package to scripts/provision-renderer.sh.
-- Configure fontconfig to map Times New Roman to Liberation Serif when Times New Roman is unavailable.
-- Update the font validation checks to accept genuine Liberation Serif regular, bold, italic and bold italic faces.
-- Update any existing renderer font policy checks that would incorrectly reject this explicitly approved substitution.
-- Retain Noto Sans Tamil and the existing LibreOffice and Chromium rendering pipeline.
-- Preserve original DOCX templates, legal content, stamp previews and signature positioning.
-- Remove the mandatory ENGLISH_FONT_DIR requirement when Liberation Serif is available.
-- Retain all other startup and provisioning checks.
-- Verify Bash syntax and perform focused font-related checks where possible.
+Admin dashboard
 
-No Docker, paid services, new architecture, database changes, frontend changes or unrelated testing.
+- Add an “Agent Code Discount” field to the appropriate admin settings page. Clearly label it as an amount in INR and show the current saved value.
+- Default to ₹30 on new and existing installations where the setting has never been configured. Save changes in the database so they persist across restarts and deployments. Treat ₹0 as a valid saved value that disables the discount while preserving referral tracking.
+- Enforce admin permissions on the server. Validate the amount on the server and in the form. Reject negative, blank, nonnumeric, or unsupported amounts and show clear save success and error messages.
+- Use the project’s migration conventions. Make the migration safe for existing data and ensure a rerun preserves any amount an admin has already saved.
 
-Do not repeat the Chromium-only investigation or the entire test suite.
+Pricing and Razorpay
 
-Do not commit, push or deploy automatically.
+- Calculate the discount and final total on the backend using the validated agent code, saved admin setting, and existing pricing rules. Use integer paise for payment amounts. The frontend should display the totals returned by the backend.
+- Before creating a Razorpay order, revalidate the code and price. If the admin changed the discount since the customer last saw the total, refresh the amount and ask the customer to confirm it before opening Razorpay.
+- Store the original amount, applied discount, and final amount on the order or its existing payment record. Once a Razorpay order is created, verify payment against its stored amount and currency. Later admin changes should apply to new payment orders and should never silently reprice an existing Razorpay order.
+- Handle discounts that would reduce the payable amount below the supported Razorpay minimum. Reuse an existing zero-payment flow if the app supports it. Otherwise enforce the payment minimum on the server and make the actual applied discount and payable amount clear before payment.
+- Preserve existing behaviours for taxes, fees, referrals, and payment verification. If the codebase leaves a product decision unclear, such as whether this discount can stack with another offer, flag it before making an assumption.
 
-Provide a short summary of modified files and confirm whether the existing Render build and start commands remain unchanged. Clearly report any unverified Linux rendering or formatting limitations.
+Verification and handoff
+
+- Verify a valid code gets ₹30 by default, checkout without a code charges the normal amount, and invalid, removed, replaced, and repeatedly applied codes behave correctly.
+- Verify an admin can save a new amount, the setting survives reload, ₹0 works, and a non-admin cannot change it.
+- Verify a setting change during checkout, the Razorpay amount in paise, and payment verification for an order created before the setting changed. Use existing tests or test-mode credentials.
+- Run the repository’s relevant tests, lint checks, and build. Fix failures caused by the change and review the final diff for unrelated edits.
+- Leave the changes ready for my review. Do not commit, push, deploy, or use live payment credentials. Summarize the changes, checks that passed, anything you could not verify, and the exact migration or deployment steps I need before pushing to GitHub.

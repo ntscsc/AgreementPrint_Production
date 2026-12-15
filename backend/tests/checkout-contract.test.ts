@@ -170,7 +170,7 @@ describe('Checkout contact snapshots and courier labels across all agreement typ
       expect(attempts[1].body.data.checkout.razorpayOrderId).toBe(checkout.razorpayOrderId);
       expect(gateway.createOrderCalls).toBe(before + 1);
       expect(checkout.currency).toBe('INR');
-      expect(checkout.amount).toBe(type === 'customized-legal' ? 30000 : 35000);
+      expect(checkout.amount).toBe((type === 'customized-legal' ? 30000 : 35000) - (referred ? 3000 : 0));
       await request(app)
         .post('/api/v1/payments/razorpay/failure')
         .set(auth(token))

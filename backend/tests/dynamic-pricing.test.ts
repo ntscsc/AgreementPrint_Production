@@ -18,6 +18,7 @@ const defaults = () => ({
     LEASE: { '100': 30000, '200': 40000 },
     SHOP_RENTAL: { '100': 30000, '200': 40000 },
   },
+  agentCodeDiscountPaise: 3000,
   withinCourierPaise: 5000,
   outsideCourierPaise: 10000,
   withinPincodes: ['600001'],
@@ -90,6 +91,45 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
     expect(q.stampPaperCost).toBe(stamp.toFixed(2));
     expect(toPaise(q.raw.total)).toBe(expected * 100);
   });
+  it('defaults missing discount settings to INR 30 and accepts saved zero', () => {
+    const legacy = { ...defaults(), agentCodeDiscountPaise: undefined };
+    expect(configurationSchema.parse(legacy).agentCodeDiscountPaise).toBe(3000);
+    expect(
+      configurationSchema.parse({ ...legacy, agentCodeDiscountPaise: 0 }).agentCodeDiscountPaise
+    ).toBe(0);
+  });
+  it.each([-1, '', '3000', null, 1.5, 1000000000])('rejects unsupported discount %s', (value) => {
+    expect(
+      configurationSchema.safeParse({
+        ...defaults(),
+        agentCodeDiscountPaise: value,
+      }).success
+    ).toBe(false);
+  });
+  it('applies a single flat discount and recalculates without a referral', async () => {
+    const quote = () =>
+      pricingService.quote('HOUSE_RENTAL', '100', 'test', within, prisma, {
+        isActive: true,
+      });
+    expect((await quote()).originalAmount).toBe('350.00');
+    expect((await quote()).agentCodeDiscount).toBe('30.00');
+    expect(toPaise((await quote()).raw.total)).toBe(32000);
+    expect((await pricingService.quote('HOUSE_RENTAL', '100', 'test', within)).totalAmount).toBe(
+      '350.00'
+    );
+    config.agentCodeDiscountPaise = 0;
+    expect((await quote()).totalAmount).toBe('350.00');
+    config.agentCodeDiscountPaise = 999999999;
+    expect((await quote()).totalAmount).toBe('1.00');
+    expect((await quote()).agentCodeDiscount).toBe('349.00');
+  });
+  it('revalidates agent activity before quoting', async () => {
+    await expect(
+      pricingService.quote('HOUSE_RENTAL', '100', 'test', within, prisma, {
+        isActive: false,
+      })
+    ).rejects.toMatchObject({ code: 'INACTIVE_AGENT_CODE' });
+  });
   it('uses independent dynamic prices and zero delivery with exact paise', async () => {
     config.standard.HOUSE_RENTAL['100'] = 35001;
     config.withinCourierPaise = 0;
@@ -128,8 +168,11 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
         'Select Chennai or Other District'
       );
     expect(
-      classifyDelivery(config, { ...outside, deliveryCity: 'Chennai', deliveryPincode: '600001' })
-        .region
+      classifyDelivery(config, {
+        ...outside,
+        deliveryCity: 'Chennai',
+        deliveryPincode: '600001',
+      }).region
     ).toBe('OTHER_DISTRICT');
   });
   it.each([-1, 1.5, Number.NaN, Infinity, 1000000000])(
@@ -172,7 +215,10 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
     expect(q.quotationVersion).toBe(2);
   });
   it('rejects concurrent admin saves using expected version', async () => {
-    const tx = { $executeRaw: jest.fn(), pricingRevision: prisma.pricingRevision };
+    const tx = {
+      $executeRaw: jest.fn(),
+      pricingRevision: prisma.pricingRevision,
+    };
     jest
       .spyOn(prisma, '$transaction')
       .mockImplementation(async (fn: unknown) =>
@@ -193,26 +239,34 @@ describe('Customized request input contracts', () => {
     expect(parsed.body.contactEmail).toBe('');
   });
   it.each(['123', '5555555555', 'letters9876543210'])('rejects invalid mobile %s', (mobile) =>
-    expect(createCustomizedLegalSchema.safeParse({ body: { contactMobile: mobile } }).success).toBe(
-      false
-    )
+    expect(
+      createCustomizedLegalSchema.safeParse({
+        body: { contactMobile: mobile },
+      }).success
+    ).toBe(false)
   );
   it('validates email only when present', () => {
     expect(createCustomizedLegalSchema.safeParse({ body: { contactEmail: '' } }).success).toBe(
       true
     );
     expect(
-      createCustomizedLegalSchema.safeParse({ body: { contactEmail: 'person@example.com' } })
-        .success
+      createCustomizedLegalSchema.safeParse({
+        body: { contactEmail: 'person@example.com' },
+      }).success
     ).toBe(true);
     expect(
-      createCustomizedLegalSchema.safeParse({ body: { contactEmail: 'invalid' } }).success
+      createCustomizedLegalSchema.safeParse({
+        body: { contactEmail: 'invalid' },
+      }).success
     ).toBe(false);
   });
   it('requires a reviewed pricing token on the public order contract and rejects supplied prices', () => {
     expect(
       createOrderSchema.safeParse({
-        body: { agreementId: 'b91e2c9e-3f72-4c54-9b59-d7ba0ae9af13', totalAmount: 1 },
+        body: {
+          agreementId: 'b91e2c9e-3f72-4c54-9b59-d7ba0ae9af13',
+          totalAmount: 1,
+        },
       }).success
     ).toBe(false);
   });
@@ -242,7 +296,9 @@ describe('Quotation lifecycle financial locks (transaction mocked)', () => {
     const tx = {
       $queryRaw: jest.fn(),
       agreement: { findUnique: jest.fn().mockResolvedValue(a) },
-      customizedAgreementDetails: { update: jest.fn().mockResolvedValue({ quotationVersion: 2 }) },
+      customizedAgreementDetails: {
+        update: jest.fn().mockResolvedValue({ quotationVersion: 2 }),
+      },
       activityLog: { create: jest.fn() },
       notification: { create: jest.fn() },
     };
@@ -305,14 +361,21 @@ describe('Quotation lifecycle financial locks (transaction mocked)', () => {
 
 describe('Customer pricing workflow status regressions', () => {
   it('keeps a submitted standard agreement out of the customized review lifecycle', () => {
-    const a = resolveAgreementOrder({ status: 'SUBMITTED', customizedDetails: null, order: null });
+    const a = resolveAgreementOrder({
+      status: 'SUBMITTED',
+      customizedDetails: null,
+      order: null,
+    });
     expect(a.displayStatus).toBe('SUBMITTED');
     expect(a.checkoutAllowed).toBe(true);
   });
   it('shows customized review status and blocks checkout until a quotation exists', () => {
     const a = resolveAgreementOrder({
       status: 'SUBMITTED',
-      customizedDetails: { reviewStatus: 'AWAITING_REVIEW', quotationAmount: null },
+      customizedDetails: {
+        reviewStatus: 'AWAITING_REVIEW',
+        quotationAmount: null,
+      },
       order: null,
     });
     expect(a.displayStatus).toBe('AWAITING_REVIEW');

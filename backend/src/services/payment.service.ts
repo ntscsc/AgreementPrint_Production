@@ -200,7 +200,11 @@ export class PaymentService {
         const amount = new Prisma.Decimal(order.totalAmount);
         const agreement = await tx.agreement.findUniqueOrThrow({
           where: { id: order.agreementId },
-          include: { agreementType: true, customizedDetails: true },
+          include: {
+            agreementType: true,
+            customizedDetails: true,
+            broker: true,
+          },
         });
         if (
           agreement.agreementType.code === 'CUSTOMIZED_LEGAL' &&
@@ -232,8 +236,8 @@ export class PaymentService {
         if (order.currency !== 'INR') {
           throw new AppError('Only INR payments are supported', 409, 'INVALID_ORDER_CURRENCY');
         }
-        if (amount.lte(0)) {
-          throw new AppError('Order amount is invalid', 409, 'INVALID_ORDER_AMOUNT');
+        if (amount.lt(1)) {
+          throw new AppError('Payable amount must be at least INR 1.00', 409, 'INVALID_ORDER_AMOUNT');
         }
 
         // Idempotency: reuse an open gateway order for the same amount
@@ -256,7 +260,8 @@ export class PaymentService {
               deliveryCity: order.deliveryCity!,
               deliveryState: order.deliveryState!,
             },
-            tx
+            tx,
+            agreement.broker
           );
           if (
             current.pricingVersion !== order.pricingVersion ||
@@ -355,7 +360,11 @@ export class PaymentService {
   /** Verify the Razorpay Checkout success callback. */
   async verifyCheckout(
     customerId: string,
-    input: { razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string },
+    input: {
+      razorpayOrderId: string;
+      razorpayPaymentId: string;
+      razorpaySignature: string;
+    },
     ipAddress?: string
   ) {
     const gateway = this.gateway();
@@ -628,7 +637,11 @@ export class PaymentService {
 
         if (broker) {
           const rate = new Prisma.Decimal(broker.commissionRate);
-          const orderAmount = new Prisma.Decimal(order.totalAmount).minus(order.courierCharge ?? 0);
+          const snapshot = order.pricingSnapshot as Prisma.JsonObject | null;
+          const originalAmount = typeof snapshot?.originalAmount === 'string'
+            ? new Prisma.Decimal(snapshot.originalAmount)
+            : new Prisma.Decimal(order.totalAmount);
+          const orderAmount = originalAmount.minus(order.courierCharge ?? 0);
           await tx.commission.upsert({
             where: { orderId: order.id },
             update: {},

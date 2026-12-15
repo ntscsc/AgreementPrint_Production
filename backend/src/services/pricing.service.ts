@@ -7,6 +7,8 @@ import { AppError, NotFoundError } from '../utils/AppError';
 
 export interface PriceQuote {
   currency: 'INR';
+  originalAmount: string;
+  agentCodeDiscount: string;
   agreementAmount?: string;
   courierCharge?: string | null;
   deliveryRegion?: string | null;
@@ -17,7 +19,12 @@ export interface PriceQuote {
   serviceFee: string;
   stampPaperCost: string;
   totalAmount: string;
-  stampPaper: { id: string; code: string; label: string; stampValue: number } | null;
+  stampPaper: {
+    id: string;
+    code: string;
+    label: string;
+    stampValue: number;
+  } | null;
 }
 
 export const isOptionApplicable = (option: StampPaperOption, agreementTypeCode: string): boolean =>
@@ -70,7 +77,8 @@ export class PricingService {
       deliveryCity?: string;
       deliveryState?: string;
     },
-    db: Prisma.TransactionClient = prisma
+    db: Prisma.TransactionClient = prisma,
+    broker?: { isActive: boolean } | null
   ): Promise<
     PriceQuote & {
       raw: {
@@ -129,14 +137,30 @@ export class PricingService {
     const serviceFee = agreementAmount.minus(stampPaperCost);
     const region = delivery ? classifyDelivery(revision.configuration, delivery) : null;
     const courierCharge = region ? fromPaise(region.courierPaise) : new Prisma.Decimal(0);
-    const total = agreementAmount.plus(courierCharge);
+    if (broker && !broker.isActive)
+      throw new AppError(
+        'The applied agent code is no longer active. Remove it or apply another code',
+        400,
+        'INACTIVE_AGENT_CODE'
+      );
+    const original = agreementAmount.plus(courierCharge);
+    // No zero-payment flow: retain at least INR 1 for Razorpay.
+    const discount = broker
+      ? Prisma.Decimal.min(
+          fromPaise(revision.configuration.agentCodeDiscountPaise),
+          Prisma.Decimal.max(0, original.minus(1))
+        )
+      : new Prisma.Decimal(0);
+    const total = original.minus(discount);
     if (total.gt('9999999.99'))
       throw new AppError('Total exceeds supported payment amount', 400, 'INVALID_ORDER_AMOUNT');
     const quotationVersion = details?.quotationVersion ?? 0;
-    const reviewToken = `${revision.version}:${quotationVersion}:${option?.id || 'none'}:${region?.region || 'pending'}:${total.toFixed(2)}`;
+    const reviewToken = `${revision.version}:${quotationVersion}:${option?.id || 'none'}:${region?.region || 'pending'}:${total.toFixed(2)}:${broker ? revision.configuration.agentCodeDiscountPaise : 0}`;
 
     return {
       currency: 'INR',
+      originalAmount: original.toFixed(2),
+      agentCodeDiscount: discount.toFixed(2),
       agreementAmount: agreementAmount.toFixed(2),
       courierCharge: region ? courierCharge.toFixed(2) : null,
       deliveryRegion: region?.region ?? null,

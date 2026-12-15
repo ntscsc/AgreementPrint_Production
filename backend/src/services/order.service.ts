@@ -65,6 +65,7 @@ export const customerOrderSelect = {
   baseAmount: true,
   stampPaperCost: true,
   totalAmount: true,
+  pricingSnapshot: true,
   courierCharge: true,
   deliveryRegion: true,
   pricingVersion: true,
@@ -118,7 +119,10 @@ export class OrderService {
     agreementId: string,
     delivery: DeliveryDetails,
     reviewToken?: string
-  ): Promise<{ order: Awaited<ReturnType<OrderService['getCustomerOrder']>>; created: boolean }> {
+  ): Promise<{
+    order: Awaited<ReturnType<OrderService['getCustomerOrder']>>;
+    created: boolean;
+  }> {
     await agreementLifecycle.loadOwned(agreementId, customerId);
     const result = await prisma.$transaction(
       async (tx) => {
@@ -218,7 +222,8 @@ export class OrderService {
           customized ? null : agreement.stampPaperOptionId,
           agreementId,
           delivery,
-          tx
+          tx,
+          agreement.broker
         );
         if (reviewToken && quote.reviewToken !== reviewToken)
           throw new AppError(
@@ -285,6 +290,8 @@ export class OrderService {
             serviceFee: quote.serviceFee,
             stampPaperCost: quote.stampPaperCost,
             courierCharge: quote.courierCharge!,
+            originalAmount: quote.originalAmount,
+            agentCodeDiscount: quote.agentCodeDiscount,
             totalAmount: quote.totalAmount,
             deliveryRegion: quote.deliveryRegion!,
             pricingVersion: quote.pricingVersion!,

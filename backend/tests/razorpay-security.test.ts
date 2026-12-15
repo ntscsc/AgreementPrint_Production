@@ -40,7 +40,7 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
   const entity = (status = 'captured', id = 'pay_' + gatewayOrderId) => ({
     id,
     order_id: gatewayOrderId,
-    amount: 35000,
+    amount: 32000,
     currency: 'INR',
     status,
   });
@@ -151,7 +151,7 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
     await prisma.payment.deleteMany({ where: { orderId } });
     jest.spyOn(gateway, 'createOrder').mockResolvedValueOnce({
       id: 'order_bad',
-      amount: 35000,
+      amount: 32000,
       currency: 'USD',
       receipt: 'bad',
       status: 'created',

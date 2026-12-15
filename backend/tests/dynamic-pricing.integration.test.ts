@@ -200,7 +200,7 @@ const dedicated = !!process.env.TEST_DATABASE_URL;
       );
       expect(payments.map((r) => r.status)).toEqual([201, 201]);
       expect(gateway.createOrderCalls).toBe(1);
-      expect(gateway.orders.values().next().value?.amount).toBe(70000);
+      expect(gateway.orders.values().next().value?.amount).toBe(67000);
     });
     it('locks active payment price, quotation, address and referral', async () => {
       await request(app)
@@ -250,7 +250,7 @@ const dedicated = !!process.env.TEST_DATABASE_URL;
       });
       expect(
         (await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).totalAmount.toFixed(2)
-      ).toBe('700.00');
+      ).toBe('670.00');
     });
     it('deduplicates signed webhook deliveries after the checkout callback', async () => {
       const payment = await prisma.payment.findFirstOrThrow({ where: { orderId } });

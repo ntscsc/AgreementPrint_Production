@@ -52,6 +52,8 @@ function Fees({ pricing, order, customized = false }) {
     <div className="ops-fees">
       <Pairs
         rows={[
+          ["Original amount", money(p?.originalAmount ?? p?.pricingSnapshot?.originalAmount ?? p?.totalAmount)],
+          ["Agent-code discount", `-${money(p?.agentCodeDiscount ?? p?.pricingSnapshot?.agentCodeDiscount ?? 0)}`],
           ...(!customized &&
           order?.agreement?.agreementType?.code !== "CUSTOMIZED_LEGAL"
             ? [["Stamp paper cost", money(p?.stampPaperCost)]]
@@ -72,6 +74,9 @@ function Fees({ pricing, order, customized = false }) {
           ],
         ]}
       />
+      {Number(p?.totalAmount) === 1 && Number(p?.agentCodeDiscount ?? p?.pricingSnapshot?.agentCodeDiscount) > 0 && (
+        <p>The discount is limited to keep the payable amount at the minimum of INR 1.</p>
+      )}
       <div className="ops-fee-total">
         <strong>
           {p?.courierCharge == null && pricing && !p?.frozen
@@ -243,6 +248,8 @@ export function Checkout({ agreementId }) {
     p =
       locked && savedOrder
         ? {
+            originalAmount: savedOrder.pricingSnapshot?.originalAmount ?? savedOrder.totalAmount,
+            agentCodeDiscount: savedOrder.pricingSnapshot?.agentCodeDiscount ?? "0.00",
             serviceFee: savedOrder.baseAmount,
             stampPaperCost: savedOrder.stampPaperCost,
             totalAmount: savedOrder.totalAmount,
@@ -298,6 +305,8 @@ export function Checkout({ agreementId }) {
   async function referral(remove = false) {
     if (refLock.current || busy || locked) return;
     if (!remove && !/^[A-Za-z0-9_-]{2,30}$/.test(code.trim())) {
+      if (a.referral) await referral(true);
+      setSuccess("");
       setFields({
         agentCode: "Use 2–30 letters, digits, underscores or hyphens.",
       });
@@ -315,10 +324,17 @@ export function Checkout({ agreementId }) {
       setSuccess(
         remove
           ? "Referral removed."
-          : "Agent code verified and attached. No fee adjustment applied.",
+          : "Agent code verified. Review the updated total below.",
       );
+      setPriceRefresh((n) => n + 1);
+      quote.reload();
+      setConsent(false);
       record.reload();
     } catch (e) {
+      setPriceRefresh((n) => n + 1);
+      quote.reload();
+      record.reload();
+      setConsent(false);
       setError(e.message);
       setFields(e.fields || {});
     } finally {
@@ -401,6 +417,7 @@ export function Checkout({ agreementId }) {
       }
       go(`/customer/orders/${order.id}/payment`);
     } catch (e) {
+      if (e.code === "PRICING_CHANGED") setConsent(false);
       if (
         [
           "PRICING_CHANGED",

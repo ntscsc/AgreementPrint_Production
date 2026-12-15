@@ -140,6 +140,11 @@ export class CheckoutService {
         );
       return {
         currency: 'INR',
+        originalAmount:
+          (order.pricingSnapshot as Prisma.JsonObject | null)?.originalAmount ??
+          order.totalAmount.toFixed(2),
+        agentCodeDiscount:
+          (order.pricingSnapshot as Prisma.JsonObject | null)?.agentCodeDiscount ?? '0.00',
         serviceFee: order.baseAmount.toFixed(2),
         stampPaperCost: order.stampPaperCost.toFixed(2),
         agreementAmount: order.baseAmount.plus(order.stampPaperCost).toFixed(2),
@@ -163,7 +168,9 @@ export class CheckoutService {
         agreement.agreementTypeId,
         agreement.agreementType.code === 'CUSTOMIZED_LEGAL' ? null : agreement.stampPaperOptionId,
         agreementId,
-        delivery
+        delivery,
+        prisma,
+        agreement.broker
       );
       void _raw;
       return quote;
@@ -197,6 +204,9 @@ export class CheckoutService {
     const broker = await prisma.broker.findUnique({
       where: { agentCode: normalizeAgentCode(agentCode) },
     });
+    if (!broker || !broker.isActive) {
+      await this.saveSelection(agreementId, customerId, { brokerId: null });
+    }
     if (!broker) {
       throw new AppError('Invalid agent code', 400, 'INVALID_AGENT_CODE');
     }

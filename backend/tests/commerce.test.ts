@@ -171,7 +171,7 @@ describe('Checkout, orders, payments, commissions', () => {
     expect(created.status).toBe(201);
     orderId = created.body.data.order.id;
     expect(created.body.data.order.status).toBe('PENDING_PAYMENT');
-    expect(created.body.data.order.totalAmount).toBe('350');
+    expect(created.body.data.order.totalAmount).toBe('320');
 
     const retries = await Promise.all([
       request(app)
@@ -192,7 +192,7 @@ describe('Checkout, orders, payments, commissions', () => {
       data: { serviceFee: 999 },
     });
     const stored = await prisma.order.findUniqueOrThrow({ where: { id: orderId } });
-    expect(stored.totalAmount.toFixed(2)).toBe('350.00');
+    expect(stored.totalAmount.toFixed(2)).toBe('320.00');
     await prisma.agreementType.update({
       where: { code: 'HOUSE_RENTAL' },
       data: { serviceFee: 250 },
@@ -246,7 +246,7 @@ describe('Checkout, orders, payments, commissions', () => {
     );
     expect(gateway.createOrderCalls - priorCalls).toBe(1);
     expect(ok.status).toBe(201);
-    expect(ok.body.data.checkout.amount).toBe(35000);
+    expect(ok.body.data.checkout.amount).toBe(32000);
     razorpayOrderId = ok.body.data.checkout.razorpayOrderId;
 
     const calls = gateway.createOrderCalls;
@@ -335,7 +335,7 @@ describe('Checkout, orders, payments, commissions', () => {
           entity: {
             id: 'pay_webhook_dup',
             order_id: razorpayOrderId,
-            amount: 35000,
+            amount: 32000,
             currency: 'INR',
             status: 'captured',
             method: 'upi',

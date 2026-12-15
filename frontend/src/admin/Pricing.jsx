@@ -51,6 +51,7 @@ export default function Pricing() {
           configuration.standard[type][stamp] = amount(
             data.get(`${type}-${stamp}`),
           );
+      configuration.agentCodeDiscountPaise = amount(data.get("agentDiscount"));
       configuration.withinCourierPaise = amount(data.get("within"));
       configuration.outsideCourierPaise = amount(data.get("outside"));
       if (
@@ -131,6 +132,28 @@ export default function Pricing() {
                     </tbody>
                   </table>
                 </div>
+              </section>
+              <section className="ops-card">
+                <h2>Agent Code Discount</h2>
+                <label>
+                  Agent Code Discount (INR)
+                  <input
+                    name="agentDiscount"
+                    type="number"
+                    min="0"
+                    max="9999999.99"
+                    step="0.01"
+                    required
+                    defaultValue={(
+                      (saved.configuration.agentCodeDiscountPaise ?? 3000) / 100
+                    ).toFixed(2)}
+                  />
+                </label>
+                <p>
+                  One flat discount for valid agent codes. Set 0 to disable the
+                  discount while retaining referrals. The payable amount stays
+                  at least INR 1.
+                </p>
               </section>
               <section className="ops-card">
                 <h2>Courier Charges</h2>

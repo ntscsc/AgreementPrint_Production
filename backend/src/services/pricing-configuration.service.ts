@@ -9,6 +9,7 @@ const prices = z.object({ '100': paise.min(10000), '200': paise.min(20000) }).st
 export const configurationSchema = z
   .object({
     standard: z.object({ HOUSE_RENTAL: prices, LEASE: prices, SHOP_RENTAL: prices }).strict(),
+    agentCodeDiscountPaise: paise.default(3000),
     withinCourierPaise: paise,
     outsideCourierPaise: paise,
     withinPincodes: z.array(z.string()).optional().default([]),
@@ -64,7 +65,7 @@ export function classifyDelivery(
 export async function savePricing(
   admin: { id: string; fullName: string },
   expectedVersion: number,
-  configuration: PricingConfiguration
+  configuration: z.input<typeof configurationSchema>
 ) {
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(73482021)`;
