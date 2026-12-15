@@ -35,7 +35,7 @@ export default function Header({ notify }) {
       if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <div className="navbar">
-        <AppBrand href="#home" title="Agreement Print.in" />
+        <AppBrand href="/#home" title="Agreement Print.in" />
         <button
           ref={toggle}
           type="button"
@@ -56,7 +56,7 @@ export default function Header({ notify }) {
             target.startsWith("#") ? (
               <a
                 key={label}
-                href={target}
+                href={`/${target}`}
                 className={i === 0 ? "active" : ""}
                 onClick={() => setOpen(false)}
               >
@@ -80,7 +80,7 @@ export default function Header({ notify }) {
           <button className="login" onClick={() => notify("Login")}>
             Login
           </button>
-          <a className="header-cta" href="#agreements">
+          <a className="header-cta" href="/#agreements">
             Create Agreement <span aria-hidden="true">→</span>
           </a>
         </div>

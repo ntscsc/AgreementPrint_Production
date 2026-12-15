@@ -8,6 +8,7 @@ import {
 import { adminSession, adminRequest, adminLogin } from "../admin/api.js";
 import { destination, move } from "./Gates.jsx";
 import { startGoogle, finishGoogleCallback } from "./google.js";
+import { PolicyReferences } from "../legal/Pages.jsx";
 import AppBrand from "../shared/AppBrand.jsx";
 import { useDialog } from "../shared/useDialog.js";
 import {
@@ -439,6 +440,7 @@ export function Authentication({ role = "customer", signup = false }) {
                     )}
                   </>
                 )}
+                {!admin && <PolicyReferences />}
                 <button className="auth-submit" disabled={busy || googleBusy}>
                   {busy
                     ? admin

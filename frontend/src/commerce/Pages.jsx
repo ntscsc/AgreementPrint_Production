@@ -1,4 +1,5 @@
 import { checkoutFailure } from "./checkout.js";
+import { PolicyReferences } from "../legal/Pages.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { request } from "../customer/api.js";
 import { Shell, useProfile } from "../customer/Pages.jsx";
@@ -588,9 +589,10 @@ export function Checkout({ agreementId }) {
                             }));
                           }}
                         />
-                        I confirm the particulars and delivery details.
+                        I confirm the particulars and delivery details and acknowledge the linked terms and policies.
                         Completing a draft locks it against editing.
                       </label>
+                      <PolicyReferences payment />
                       {fields.confirmation && (
                         <p
                           id="checkout-confirmation-error"
@@ -728,6 +730,7 @@ export function PaymentResult({ orderId }) {
                 <button className="ops-link" onClick={state.reload}>
                   Refresh Payment Status
                 </button>
+                <PolicyReferences payment />
               </>
             )}
           </Remote>

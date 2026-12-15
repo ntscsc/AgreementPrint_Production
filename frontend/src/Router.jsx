@@ -1,4 +1,6 @@
 import Pricing from "./admin/Pricing.jsx";
+import PublicPage from "./legal/Pages.jsx";
+import { pages as publicPages } from "./legal/content.js";
 import { CustomizedRequest } from "./admin/CustomizedRequests.jsx";
 import Collection from "./customer/Collection.jsx";
 import RentReceipts from "./customer/RentReceipts.jsx";
@@ -70,6 +72,8 @@ export default function Router() {
       document.removeEventListener("click", click);
     };
   }, []);
+  const publicPath = path.replace(/\/$/, "");
+  if (Object.hasOwn(publicPages, publicPath)) return <PublicPage key={publicPath} path={publicPath} />;
   if (path === "/customer/login" || path === "/customer/signup")
     return <Authentication key={path} signup={path.endsWith("signup")} />;
   if (path === "/admin/login") return <Authentication role="admin" />;
