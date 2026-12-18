@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import Header from "../components/Header.jsx";
 import Footer from "../components/Footer.jsx";
 import { business, policyLinks } from "./business.js";
@@ -32,36 +32,6 @@ export function PolicyReferences({ payment = false }) {
 
 export default function PublicPage({ path }) {
   const page = pages[path];
-  useEffect(() => {
-    const previousTitle = document.title;
-    const original = [];
-    document.title = `${page.title} | ${business.platform}`;
-    for (const [selector, tag, attr, value] of [
-      ['meta[name="description"]', "meta", "content", page.description],
-      ['link[rel="canonical"]', "link", "href", business.website + path],
-    ]) {
-      let node = document.head.querySelector(selector);
-      const created = !node;
-      if (!node) {
-        node = document.createElement(tag);
-        node.setAttribute(
-          tag === "meta" ? "name" : "rel",
-          tag === "meta" ? "description" : "canonical",
-        );
-        document.head.append(node);
-      }
-      original.push({ node, created, attr, value: node.getAttribute(attr) });
-      node.setAttribute(attr, value);
-    }
-    return () => {
-      document.title = previousTitle;
-      for (const item of original) {
-        if (item.created) item.node.remove();
-        else if (item.value === null) item.node.removeAttribute(item.attr);
-        else item.node.setAttribute(item.attr, item.value);
-      }
-    };
-  }, [page, path]);
   const notify = () => window.location.assign("/customer/login");
   return (
     <>

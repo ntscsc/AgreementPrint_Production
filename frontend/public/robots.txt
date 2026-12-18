@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Allow crawling so page-level noindex directives can be discovered.
+Sitemap: https://agreementprint.in/sitemap.xml

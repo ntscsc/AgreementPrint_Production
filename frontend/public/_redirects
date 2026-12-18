@@ -1,1 +1,15 @@
-/* /index.html 200
+# Legacy URLs identified in implementation.txt.
+/how-it-works /#how-it-works 301
+/how-it-works/ /#how-it-works 301
+/rental-agreement /#agreements 301
+/rental-agreement/ /#agreements 301
+/lease-agreement /#agreements 301
+/lease-agreement/ /#agreements 301
+/about /about-us 301
+/about/ /about-us 301
+/terms /terms-and-conditions 301
+/terms/ /terms-and-conditions 301
+/order /#agreements 301
+/order/ /#agreements 301
+# Pages' native SPA fallback preserves client routes and serves real static assets.
+# Keep the build free of a top-level 404.html and catch-all rewrites.

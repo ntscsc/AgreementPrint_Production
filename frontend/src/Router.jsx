@@ -18,6 +18,7 @@ import { RoleGate } from "./auth/Gates.jsx";
 import LandingPage from "./App.jsx";
 import { trackVisit } from "./shared/visitor.js";
 import { usePageFocus } from "./shared/usePageFocus.js";
+import { useIndexing } from "./shared/useIndexing.js";
 import { Dashboard, RentalForm } from "./customer/Pages.jsx";
 
 export function navigate(to, replace = false) {
@@ -29,6 +30,7 @@ export default function Router() {
     window.location.pathname + window.location.search,
   );
   const path = location.split("?")[0];
+  useIndexing(path);
   usePageFocus(location);
   useEffect(() => {
     trackVisit(path);
