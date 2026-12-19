@@ -1,7 +1,7 @@
 /** Authoritative versioned agreement and delivery pricing. All arithmetic uses Decimal. */
 
 import { Prisma, StampPaperOption } from '@prisma/client';
-import { shopLeaseLanguages } from '../config/shop-lease';
+import { approvedShopLeaseLanguages } from '../config/shop-lease';
 import prisma from '../config/database';
 import { activePricing, classifyDelivery, fromPaise } from './pricing-configuration.service';
 import { AppError, NotFoundError } from '../utils/AppError';
@@ -113,7 +113,7 @@ export class PricingService {
         ? await db.shopLeaseAgreementDetails.findUnique({ where: { agreementId }, select: { agreementLanguage: true } })
         : null;
       if (!type.isActive || !revision.configuration.shopLeasePricingApproved
-        || !shopLeaseLanguages().some((language) => language === details?.agreementLanguage))
+        || !approvedShopLeaseLanguages().some((language) => language === details?.agreementLanguage))
         throw new AppError('Shop Lease checkout is awaiting wording and pricing approval.', 409, 'SHOP_LEASE_PRICING_PENDING');
     }
     const details =

@@ -440,6 +440,7 @@ export default function Collection({ type, agreementId }) {
             </button>
           ))}
         </nav>
+        {shopLease && <p role="status">Tamil and English draft templates are available for verification and pending approval. Purchase requires template and pricing approval.</p>}
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         <div className="collection-layout">

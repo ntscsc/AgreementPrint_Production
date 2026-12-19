@@ -59,7 +59,7 @@ function AgreementIcon({ name }) {
 
 export default function AgreementSelector() {
   const { languages } = useShopLeaseAvailability();
-  const agreements = languages.length ? [...existingAgreements, {
+  const agreements = languages.length ? [...existingAgreements.slice(0, 3), {
     code: "SHOP_LEASE",
     name: "Shop Lease Agreement",
     summary: "Commercial lease preparation.",
@@ -67,7 +67,7 @@ export default function AgreementSelector() {
     action: "Create Shop Lease Agreement",
     path: "/customer/agreements/shop-lease",
     icon: "bf535",
-  }] : existingAgreements;
+  }, existingAgreements[3]] : existingAgreements;
   const id = useId();
   const container = useRef(null);
   const trigger = useRef(null);

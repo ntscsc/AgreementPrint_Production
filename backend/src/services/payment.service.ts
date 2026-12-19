@@ -245,6 +245,11 @@ export class PaymentService {
           );
         }
 
+        if (agreement.agreementType.code === 'SHOP_LEASE') {
+          await pricingService.quote(agreement.agreementTypeId, agreement.stampPaperOptionId,
+            agreement.id, undefined, tx, agreement.broker);
+        }
+
         // Idempotency: reuse an open gateway order for the same amount
         const open = await tx.payment.findFirst({
           where: {

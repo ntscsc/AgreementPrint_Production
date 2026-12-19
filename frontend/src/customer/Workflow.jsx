@@ -1317,7 +1317,7 @@ export function AgreementPreview({ type, agreementId }) {
                 <button
                   key={o.code}
                   type="button"
-                  disabled={checkoutLocked || pricing?.frozen || pricing?.awaitingShopLeaseApproval}
+                  disabled={checkoutLocked || pricing?.frozen}
                   aria-pressed={displayedPricing?.stampPaper?.code === o.code}
                   onClick={() => select(o)}
                 >
@@ -1340,6 +1340,10 @@ export function AgreementPreview({ type, agreementId }) {
                   : "No stamp options are currently available for this agreement type."}
               </p>
             )}
+            {type === "shop-lease" && <p className="flow-note" role="status">
+              Tamil and English templates are pending approval for verification.
+              {pricing?.awaitingShopLeaseApproval && " This agreement is currently unavailable for purchase until the selected template and pricing are approved."}
+            </p>}
             <div className="flow-columns">
               {custom ? <section ref={viewer} className="flow-viewer">
                 <div className="flow-toolbar">
@@ -1438,12 +1442,12 @@ export function AgreementPreview({ type, agreementId }) {
                 <button
                   className="customer-button flow-full"
                   disabled={
-                    busy ||
+                    busy || pricing?.awaitingShopLeaseApproval ||
                     (!custom && preview.mode !== "AGREEMENT_TEXT") ||
                     (!checkoutLocked && !pricing?.stampPaper)
                   }
                   onClick={() => {
-                    if (lock.current) return;
+                    if (lock.current || pricing?.awaitingShopLeaseApproval) return;
                     go(
                       checkoutLocked
                         ? `/customer/orders/${order.id}`

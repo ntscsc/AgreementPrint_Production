@@ -33,7 +33,7 @@ Administrators manage customer activation, agreement types/templates, requests/q
 
 ### Shop Lease publication
 
-Set `SHOP_LEASE_LOCAL_PREVIEW=true` in a development or test environment to exercise both draft languages. Use isolated data and the fake Razorpay gateway or authorized test credentials. Live access requires Tamil wording approval, an explicit `SHOP_LEASE_APPROVED_LANGUAGES` setting, and both Shop Lease prices approved in Admin Pricing. Add English to the language setting only after the English wording is approved.
+Shop Lease drafts are accessible in Tamil and English for verification. Visibility, collection, preview and stamp selection are independent of purchase approval. Checkout requires the selected language in `SHOP_LEASE_APPROVED_LANGUAGES` and Shop Lease prices approved in Admin Pricing. The existing idempotent reference seed inserts missing categories while preserving existing records and configured prices.
 
 The source needs a decision on the inconsistent advance amount, the reference to payment on the stated day, the reference to a house in condition 2, the party making the introductory request, and the duplicated first-party reference in the closing. The drafts retain the payment obligation and use the entered advance for both figures and words. The workflow collects no Aadhaar number or identity reference.
 

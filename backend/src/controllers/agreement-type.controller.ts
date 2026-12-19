@@ -29,7 +29,10 @@ export class AgreementTypeController {
       // Return only customer-safe fields
       const languages = shopLeaseLanguages();
       const safeAgreementTypes = agreementTypes
-        .filter((type) => type.code !== 'SHOP_LEASE' || languages.length)
+        .sort((a, b) => {
+          const order = ['HOUSE_RENTAL', 'LEASE', 'SHOP_RENTAL', 'SHOP_LEASE', 'CUSTOMIZED_LEGAL'];
+          return order.indexOf(a.code) - order.indexOf(b.code);
+        })
         .map((type) => ({
         id: type.id,
         name: type.name,

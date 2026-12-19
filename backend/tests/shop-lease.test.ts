@@ -109,8 +109,8 @@ describe('Shop Lease checkout against an isolated database', () => {
 
   it('gates publication and uses approved pricing, broker discounts and private Word delivery', async () => {
     const list = async () => (await request(app).get('/api/v1/agreement-types').expect(200)).body.data.agreementTypes;
-    expect((await list()).some((type: { code: string }) => type.code === 'SHOP_LEASE')).toBe(false);
-    await request(app).post(root).set(headers(owner)).send({ agreementLanguage: 'ENGLISH' }).expect(409);
+    expect((await list()).some((type: { code: string }) => type.code === 'SHOP_LEASE')).toBe(true);
+    await request(app).post(root).set(headers(owner)).send({ agreementLanguage: 'ENGLISH' }).expect(201);
     process.env.SHOP_LEASE_LOCAL_PREVIEW = 'true';
     expect(await list()).toContainEqual(expect.objectContaining({ code: 'SHOP_LEASE', languages: ['TAMIL', 'ENGLISH'] }));
     const created = await request(app).post(root).set(headers(owner)).send({ agreementLanguage: 'TAMIL' }).expect(201);
@@ -145,7 +145,12 @@ describe('Shop Lease checkout against an isolated database', () => {
     };
     const pending = await request(app).put(pricingPath).set(headers(admin))
       .send({ expectedVersion: pricing.version, configuration }).expect(200);
-    await request(app).put(generic + '/stamp-paper').set(headers(owner)).send({ optionCode: 'STAMP_100' }).expect(409);
+    await request(app).put(generic + '/stamp-paper').set(headers(owner)).send({ optionCode: 'STAMP_100' }).expect(200);
+    const blocked = await request(app).get(generic + '/pricing').set(headers(owner)).expect(200);
+    expect(blocked.body.data.pricing).toMatchObject({
+      awaitingShopLeaseApproval: true, stampPaper: { stampValue: 100 },
+    });
+    process.env.SHOP_LEASE_APPROVED_LANGUAGES = 'TAMIL';
     await request(app).put(pricingPath).set(headers(admin)).send({
       expectedVersion: pending.body.data.pricing.version,
       configuration: { ...configuration, shopLeasePricingApproved: true },

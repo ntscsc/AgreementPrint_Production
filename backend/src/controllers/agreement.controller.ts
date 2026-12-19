@@ -3,7 +3,6 @@
  * stamp paper, pricing and referral code.
  */
 
-import { shopLeaseLanguages } from '../config/shop-lease';
 import { AgreementStatus } from '@prisma/client';
 import { asyncHandler } from '../utils/async-handler';
 import { successResponse } from '../utils/apiResponse';
@@ -113,10 +112,8 @@ export const agreementController = {
     const typeCode = getQueryString(req.query, 'agreementType') as
       keyof typeof config.configuration.standard | undefined;
     const prices = typeCode ? config.configuration.standard[typeCode] : undefined;
-    const available = typeCode !== 'SHOP_LEASE' ||
-      (config.configuration.shopLeasePricingApproved && shopLeaseLanguages().length > 0);
     successResponse(res, 'Stamp paper options retrieved', {
-      options: (available ? options : []).map((o) => ({
+      options: options.map((o) => ({
         id: o.id,
         code: o.code,
         label: o.label,
