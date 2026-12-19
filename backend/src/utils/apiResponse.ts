@@ -8,7 +8,7 @@ export const successResponse = <T = unknown>(
   res: Response,
   message: string,
   data?: T,
-  statusCode: number = 200
+  statusCode: number = 200,
 ): Response<ApiResponse<T>> => {
   const response: ApiResponse<T> = {
     success: true,
@@ -30,7 +30,7 @@ export const errorResponse = (
   message: string,
   code: string = 'INTERNAL_ERROR',
   statusCode: number = 500,
-  details?: unknown
+  details?: unknown,
 ): Response<ApiErrorResponse> => {
   const response: ApiErrorResponse = {
     success: false,

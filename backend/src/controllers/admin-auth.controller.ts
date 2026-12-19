@@ -59,7 +59,7 @@ export class AdminAuthController {
       const tokens = await this.adminAuthService.refreshAccessToken(
         refreshToken,
         ipAddress,
-        userAgent
+        userAgent,
       );
 
       res.status(200).json({

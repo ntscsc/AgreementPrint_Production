@@ -10,7 +10,7 @@ export async function assertSchemaReady(prisma: PrismaClient): Promise<void> {
   const [identity] = await prisma.$queryRawUnsafe<Array<{ restricted_runtime: boolean }>>(
     `SELECT (NOT r.rolsuper AND NOT r.rolbypassrls AND
       COALESCE(pg_has_role(r.oid,(SELECT oid FROM pg_roles WHERE rolname='agreementprint_runtime'),'USAGE'),false)) AS restricted_runtime
-      FROM pg_roles r WHERE r.rolname=current_user`
+      FROM pg_roles r WHERE r.rolname=current_user`,
   );
   if (identity?.restricted_runtime) {
     await checkRuntimeDatabase(prisma);
@@ -23,7 +23,7 @@ export async function assertSchemaReady(prisma: PrismaClient): Promise<void> {
       .filter((field) => field.kind !== 'object')
       .map((field) => quote(field.dbName ?? field.name));
     await prisma.$queryRawUnsafe(
-      'SELECT ' + columns.join(', ') + ' FROM ' + quote(model.dbName ?? model.name) + ' LIMIT 0'
+      'SELECT ' + columns.join(', ') + ' FROM ' + quote(model.dbName ?? model.name) + ' LIMIT 0',
     );
   }
 }

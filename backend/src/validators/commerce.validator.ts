@@ -55,9 +55,8 @@ export const applyReferralSchema = z.object({
       agentCode: z
         .string()
         .trim()
-        .min(2)
-        .max(30)
-        .regex(/^[A-Za-z0-9_-]+$/, 'Invalid agent code format'),
+        .min(1)
+        .max(30),
     })
     .strict(),
 });

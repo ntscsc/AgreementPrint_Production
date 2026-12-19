@@ -27,13 +27,13 @@ router.post(
   '/customer/signup',
   authGeneralRateLimiter.middleware(),
   validate(customerSignupSchema),
-  authController.signup
+  authController.signup,
 );
 router.post(
   '/customer/login',
   authGeneralRateLimiter.middleware(),
   validate(customerLoginSchema),
-  authController.login
+  authController.login,
 );
 
 // Customer authentication routes
@@ -49,21 +49,21 @@ router.post(
   '/customer/request-otp',
   otpRateLimiter.middleware(),
   validate(requestOtpSchema),
-  authController.requestOtp
+  authController.requestOtp,
 );
 
 router.post(
   '/customer/verify-otp',
   otpRateLimiter.middleware(),
   validate(verifyOtpSchema),
-  authController.verifyOtp
+  authController.verifyOtp,
 );
 
 router.post(
   '/customer/refresh',
   authGeneralRateLimiter.middleware(),
   validate(refreshTokenSchema),
-  authController.refreshToken
+  authController.refreshToken,
 );
 
 // Google OAuth (customer only)
@@ -78,7 +78,7 @@ router.get(
   '/customer/google/callback',
   authGeneralRateLimiter.middleware(),
   validate(googleCallbackSchema),
-  authController.googleCallback
+  authController.googleCallback,
 );
 
 router.post('/customer/logout', validate(logoutSchema), authController.logout);

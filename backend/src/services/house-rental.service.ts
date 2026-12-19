@@ -5,7 +5,7 @@
 import { Agreement, HouseRentalAgreementDetails, Prisma } from '@prisma/client';
 import prisma from '../config/database';
 import { AppError, NotFoundError } from '../utils/AppError';
-import { agreementLifecycle } from './agreement-lifecycle.service';
+import { agreementLifecycle, monthsBetween } from './agreement-lifecycle.service';
 import {
   createDraftAgreement,
   toDate,
@@ -59,44 +59,25 @@ export interface HouseRentalInput {
   tenantContact?: string;
   monthlyRent?: number | Prisma.Decimal;
   securityDeposit?: number | Prisma.Decimal;
-  leasePeriodMonths?: number;
-  startDate?: Date | string;
-  endDate?: Date | string;
+  leasePeriodMonths?: number | null;
+  startDate?: Date | string | null;
+  endDate?: Date | string | null;
   additionalTerms?: JsonInput;
+  wordParticulars?: JsonInput;
 }
 
 export interface AgreementWithDetails extends Agreement {
   houseRentalDetails: HouseRentalAgreementDetails | null;
 }
 
-const assertHouseTerm = (data: {
-  durationMonths?: number | null;
-  leasePeriodMonths?: number | null;
-  startDate?: Date | string | null;
-  endDate?: Date | string | null;
-}): void => {
-  if (
-    (data.durationMonths != null && data.durationMonths !== 11) ||
-    (data.leasePeriodMonths != null && data.leasePeriodMonths !== 11)
-  ) {
-    throw new AppError(
-      'House rental tenancy duration must be 11 months',
-      400,
-      'INVALID_HOUSE_TERM'
-    );
+function assertHouseDates(data: Pick<HouseRentalInput, 'startDate' | 'endDate' | 'durationMonths' | 'leasePeriodMonths'>) {
+  const start = toDate(data.startDate);
+  const end = toDate(data.endDate);
+  const months = data.durationMonths ?? data.leasePeriodMonths;
+  if (start && end && (end <= start || (months != null && monthsBetween(start, end) !== months))) {
+    throw new AppError('Start and end dates must match the selected term', 400, 'INVALID_HOUSE_TERM');
   }
-  if (data.startDate && data.endDate) {
-    const days =
-      (new Date(data.endDate).getTime() - new Date(data.startDate).getTime()) / 86400000 + 1;
-    if (Math.round(days / 30.4375) !== 11) {
-      throw new AppError(
-        'Start and end dates must span an inclusive 11-month term',
-        400,
-        'INVALID_HOUSE_TERM'
-      );
-    }
-  }
-};
+}
 
 const toDetailsData = (data: HouseRentalInput) => ({
   executionPlace: data.executionPlace,
@@ -146,27 +127,28 @@ const toDetailsData = (data: HouseRentalInput) => ({
   startDate: toDate(data.startDate),
   endDate: toDate(data.endDate),
   additionalTerms: toJson(data.additionalTerms),
+  wordParticulars: toJson(data.wordParticulars),
 });
 
 export class HouseRentalService {
   async createHouseRentalAgreement(
     customerId: string,
-    data: HouseRentalInput = {}
+    data: HouseRentalInput = {},
   ): Promise<AgreementWithDetails> {
-    assertHouseTerm(data);
+    assertHouseDates(data);
     const { agreement, details } = await createDraftAgreement(
       customerId,
       'HOUSE_RENTAL',
       'HR',
       (tx, agreementId) =>
-        tx.houseRentalAgreementDetails.create({ data: { agreementId, ...toDetailsData(data) } })
+        tx.houseRentalAgreementDetails.create({ data: { agreementId, ...toDetailsData(data), wordParticulars: toJson(data.wordParticulars ?? {}) } }),
     );
     return { ...agreement, houseRentalDetails: details };
   }
 
   async getHouseRentalAgreement(
     agreementId: string,
-    customerId: string
+    customerId: string,
   ): Promise<AgreementWithDetails> {
     return agreementLifecycle.loadOwned(agreementId, customerId, 'HOUSE_RENTAL');
   }
@@ -174,14 +156,24 @@ export class HouseRentalService {
   async updateHouseRentalAgreement(
     agreementId: string,
     customerId: string,
-    data: HouseRentalInput
+    data: HouseRentalInput,
   ): Promise<AgreementWithDetails> {
     const agreement = await agreementLifecycle.loadOwned(agreementId, customerId, 'HOUSE_RENTAL');
     agreementLifecycle.assertEditable(agreement);
     if (!agreement.houseRentalDetails) {
       throw new NotFoundError('House rental details not found');
     }
-    assertHouseTerm({ ...agreement.houseRentalDetails, ...data });
+    const current = agreement.houseRentalDetails;
+    const dateChanged = (value: Date | string | null | undefined, stored: Date | null) =>
+      value !== undefined && toDate(value)?.getTime() !== stored?.getTime();
+    if (
+      dateChanged(data.startDate, current.startDate) ||
+      dateChanged(data.endDate, current.endDate) ||
+      (data.durationMonths ?? data.leasePeriodMonths ?? current.durationMonths ?? current.leasePeriodMonths) !==
+        (current.durationMonths ?? current.leasePeriodMonths)
+    ) {
+      assertHouseDates({ ...current, ...data });
+    }
     // Conditional on DRAFT so a concurrent completion cannot be overwritten
     const houseRentalDetails = await prisma.$transaction(async (tx) => {
       const still = await tx.agreement.updateMany({
@@ -199,7 +191,7 @@ export class HouseRentalService {
 
   async completeHouseRentalAgreement(
     agreementId: string,
-    customerId: string
+    customerId: string,
   ): Promise<AgreementWithDetails> {
     return agreementLifecycle.submit(agreementId, customerId, 'HOUSE_RENTAL');
   }

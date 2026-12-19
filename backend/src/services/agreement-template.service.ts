@@ -15,7 +15,7 @@ export class AgreementTemplateService {
 
   constructor(
     templateRepo?: AgreementTemplateRepository,
-    agreementTypeRepo?: AgreementTypeRepository
+    agreementTypeRepo?: AgreementTypeRepository,
   ) {
     this.templateRepo = templateRepo || new AgreementTemplateRepository();
     this.agreementTypeRepo = agreementTypeRepo || new AgreementTypeRepository();
@@ -78,7 +78,7 @@ export class AgreementTemplateService {
       throw new AppError(
         'Template version must be in format X.Y (e.g., 1.0, 1.1)',
         400,
-        'INVALID_VERSION'
+        'INVALID_VERSION',
       );
     }
 
@@ -117,7 +117,7 @@ export class AgreementTemplateService {
       isActive?: boolean;
       isDefault?: boolean;
       content?: string;
-    }
+    },
   ): Promise<AgreementTemplate> {
     const template = await this.getTemplateById(id);
 
@@ -129,7 +129,7 @@ export class AgreementTemplateService {
         throw new AppError(
           'Template content cannot be changed after it has been used by agreements. Create a new version instead',
           409,
-          'TEMPLATE_IN_USE'
+          'TEMPLATE_IN_USE',
         );
       }
     }
@@ -146,7 +146,7 @@ export class AgreementTemplateService {
         throw new AppError(
           'Cannot unset default template without setting another as default',
           400,
-          'CANNOT_UNSET_DEFAULT'
+          'CANNOT_UNSET_DEFAULT',
         );
       }
     }
@@ -180,7 +180,7 @@ export class AgreementTemplateService {
       throw new AppError(
         'Cannot delete default template. Set another template as default first',
         400,
-        'CANNOT_DELETE_DEFAULT'
+        'CANNOT_DELETE_DEFAULT',
       );
     }
 
@@ -189,7 +189,7 @@ export class AgreementTemplateService {
       throw new AppError(
         'Template cannot be deleted because agreements use it. Deactivate it instead',
         409,
-        'TEMPLATE_IN_USE'
+        'TEMPLATE_IN_USE',
       );
     }
 

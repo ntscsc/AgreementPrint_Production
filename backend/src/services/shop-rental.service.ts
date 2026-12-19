@@ -59,10 +59,11 @@ export interface ShopRentalInput {
   tenantContact?: string;
   monthlyRent?: number | Prisma.Decimal;
   securityDeposit?: number | Prisma.Decimal;
-  leasePeriodMonths?: number;
-  startDate?: Date | string;
-  endDate?: Date | string;
+  leasePeriodMonths?: number | null;
+  startDate?: Date | string | null;
+  endDate?: Date | string | null;
   additionalTerms?: JsonInput;
+  wordParticulars?: JsonInput;
 }
 
 export interface AgreementWithDetails extends Agreement {
@@ -117,26 +118,27 @@ const toDetailsData = (data: ShopRentalInput) => ({
   startDate: toDate(data.startDate),
   endDate: toDate(data.endDate),
   additionalTerms: toJson(data.additionalTerms),
+  wordParticulars: toJson(data.wordParticulars),
 });
 
 export class ShopRentalService {
   async createShopRentalAgreement(
     customerId: string,
-    data: ShopRentalInput = {}
+    data: ShopRentalInput = {},
   ): Promise<AgreementWithDetails> {
     const { agreement, details } = await createDraftAgreement(
       customerId,
       'SHOP_RENTAL',
       'SR',
       (tx, agreementId) =>
-        tx.shopRentalAgreementDetails.create({ data: { agreementId, ...toDetailsData(data) } })
+        tx.shopRentalAgreementDetails.create({ data: { agreementId, ...toDetailsData(data), wordParticulars: toJson(data.wordParticulars ?? {}) } }),
     );
     return { ...agreement, shopRentalDetails: details };
   }
 
   async getShopRentalAgreement(
     agreementId: string,
-    customerId: string
+    customerId: string,
   ): Promise<AgreementWithDetails> {
     return agreementLifecycle.loadOwned(agreementId, customerId, 'SHOP_RENTAL');
   }
@@ -144,7 +146,7 @@ export class ShopRentalService {
   async updateShopRentalAgreement(
     agreementId: string,
     customerId: string,
-    data: ShopRentalInput
+    data: ShopRentalInput,
   ): Promise<AgreementWithDetails> {
     const agreement = await agreementLifecycle.loadOwned(agreementId, customerId, 'SHOP_RENTAL');
     agreementLifecycle.assertEditable(agreement);
@@ -168,7 +170,7 @@ export class ShopRentalService {
 
   async completeShopRentalAgreement(
     agreementId: string,
-    customerId: string
+    customerId: string,
   ): Promise<AgreementWithDetails> {
     return agreementLifecycle.submit(agreementId, customerId, 'SHOP_RENTAL');
   }

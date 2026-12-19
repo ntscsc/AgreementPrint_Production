@@ -55,8 +55,8 @@ describe('Release audit regressions (real HTTP/database/private storage)', () =>
           request(app)
             .patch(`/api/v1/agreements/customized-legal/${id}`)
             .set(auth())
-            .attach('document', PDF_BYTES, { filename: name, contentType: 'application/pdf' })
-        )
+            .attach('document', PDF_BYTES, { filename: name, contentType: 'application/pdf' }),
+        ),
       );
       expect(updates.map((r) => r.status)).toEqual([200, 200]);
     } finally {
@@ -88,6 +88,6 @@ describe('Release audit regressions (real HTTP/database/private storage)', () =>
           .expect(400);
         expect(response.body.error.code).toBe('VALIDATION_ERROR');
       }
-    }
+    },
   );
 });

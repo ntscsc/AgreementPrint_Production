@@ -5,7 +5,7 @@ import { amountWords, money, ReceiptSnapshot } from './rent-receipt.domain';
 const escape = (value: string) =>
   value.replace(
     /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
   );
 export const monthLabel = (month: string, tamil = false) =>
   new Date(month + '-01T00:00:00Z').toLocaleDateString(tamil ? 'ta-IN' : 'en-IN', {
@@ -53,7 +53,7 @@ export async function rentReceiptPdf(snapshot: ReceiptSnapshot, month?: string):
     <section><h3>${label('Landlord Details', 'உரிமையாளர் விவரங்கள்')}</h3>${line(label('Name', 'பெயர்'), snapshot.ownerName)}${line(label('Mobile', 'கைபேசி'), snapshot.ownerMobile)}${line(label('PAN', 'PAN'), snapshot.ownerPan)}<p class="address"><b>${label('Address', 'முகவரி')}:</b> ${escape(snapshot.ownerAddress)}</p></section>
     <div class="signature"><div>________________________</div><p>${label("Landlord's Signature", 'உரிமையாளர் கையொப்பம்')}</p></div>
     <footer>${label("Based on information supplied by the customer. Obtain the landlord's signature or acknowledgement as proof of payment.", 'வாடிக்கையாளர் வழங்கிய தகவல்களின் அடிப்படையில் உருவாக்கப்பட்டது. பணம் செலுத்தியதற்கான ஆதாரமாக உரிமையாளரின் கையொப்பம் அல்லது ஒப்புதலைப் பெறவும்.')}</footer>
-  </article>`
+  </article>`,
     )
     .join('');
   const browser = await launchBrowser();
@@ -95,7 +95,7 @@ export async function rentReceiptPdf(snapshot: ReceiptSnapshot, month?: string):
             message: 'Shorten addresses or remove excessive line breaks to fit A4',
           },
         ],
-      }
+      },
     );
   } finally {
     await browser.close();

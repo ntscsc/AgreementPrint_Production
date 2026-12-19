@@ -56,7 +56,7 @@ describe('Customized Legal Agreement Upload & Processing', () => {
         type: 'access',
       },
       config.jwtSecret,
-      { expiresIn: '7d' }
+      { expiresIn: '7d' },
     );
 
     customer2Token = jwt.sign(
@@ -66,7 +66,7 @@ describe('Customized Legal Agreement Upload & Processing', () => {
         type: 'access',
       },
       config.jwtSecret,
-      { expiresIn: '7d' }
+      { expiresIn: '7d' },
     );
 
     // Create CUSTOMIZED_LEGAL agreement type
@@ -106,7 +106,7 @@ describe('Customized Legal Agreement Upload & Processing', () => {
       expect(response.body.data.agreement.status).toBe('DRAFT');
       expect(response.body.data.agreement.customizedDetails).toHaveProperty('sourceDocument');
       expect(response.body.data.agreement.customizedDetails.sourceDocument.originalFilename).toBe(
-        'test-document.pdf'
+        'test-document.pdf',
       );
 
       testAgreementId = response.body.data.agreement.id;

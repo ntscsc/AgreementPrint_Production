@@ -49,7 +49,7 @@ describe('Customer Authentication', () => {
         await prisma.otpChallenge.deleteMany({ where: { customerId } });
         await prisma.customer.delete({ where: { id: customerId } });
       }
-    } catch (error) {
+    } catch {
       // Skip cleanup errors
     }
     await prisma.$disconnect();

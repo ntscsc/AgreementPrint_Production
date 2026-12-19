@@ -24,7 +24,7 @@ describe('Admin paid queue and fulfillment', () => {
     index: number,
     status: OrderStatus,
     paymentStatus: PaymentStatus,
-    paid: boolean
+    paid: boolean,
   ) {
     const agreement = await prisma.agreement.create({
       data: {
@@ -143,7 +143,7 @@ describe('Admin paid queue and fulfillment', () => {
       expect(response.body.error.code).toBe('ORDER_NOT_PAID');
       expect(await prisma.order.findUniqueOrThrow({ where: { id } })).toEqual(before);
       expect(await prisma.orderStatusHistory.count({ where: { orderId: id } })).toBe(0);
-    }
+    },
   );
 
   it('persists each valid fulfillment transition/history and exposes the same customer tracking state', async () => {
@@ -195,21 +195,21 @@ describe('Admin paid queue and fulfillment', () => {
       .set(auth(customer))
       .expect(200);
     expect(orders.body.data.orders.map((o: { id: string }) => o.id).sort()).toEqual(
-      [...paidIds].sort()
+      [...paidIds].sort(),
     );
     const agreements = await request(app)
       .get('/api/v1/agreements?limit=100')
       .set(auth(customer))
       .expect(200);
     const paid = agreements.body.data.agreements.find(
-      (a: { order?: { id: string } }) => a.order?.id === paidIds[0]
+      (a: { order?: { id: string } }) => a.order?.id === paidIds[0],
     );
     expect(paid.isPaid).toBe(true);
     expect(paid.status).toBe('SUBMITTED');
     expect(paid.displayStatus).toBe('DELIVERED');
     expect(paid.checkoutAllowed).toBe(false);
     const unpaid = agreements.body.data.agreements.find(
-      (a: { order?: { id: string } }) => a.order?.id === unpaidId
+      (a: { order?: { id: string } }) => a.order?.id === unpaidId,
     );
     expect(unpaid.isPaid).toBe(false);
     expect(unpaid.checkoutAllowed).toBe(true);
@@ -237,7 +237,7 @@ describe('Admin paid queue and fulfillment', () => {
       }
 
       expect(
-        await prisma.payment.count({ where: { orderId: paidIds[0], status: 'COMPLETED' } })
+        await prisma.payment.count({ where: { orderId: paidIds[0], status: 'COMPLETED' } }),
       ).toBe(1);
     }
   });
@@ -259,7 +259,7 @@ describe('Admin paid queue and fulfillment', () => {
         .set(auth(login.body.data.accessToken))
         .expect(200);
       const agreement = response.body.data.agreements.find(
-        (a: { order?: { id: string } }) => a.order?.id === paidIds[0]
+        (a: { order?: { id: string } }) => a.order?.id === paidIds[0],
       );
       expect(agreement.isPaid).toBe(true);
       expect(agreement.displayStatus).toBe('CANCELLED');
@@ -275,7 +275,7 @@ describe('Admin paid queue and fulfillment', () => {
             deliveryCity: 'Chennai',
             deliveryState: 'Tamil Nadu',
             deliveryPincode: '600001',
-          })
+          }),
         )
         .expect(409);
       await request(app)

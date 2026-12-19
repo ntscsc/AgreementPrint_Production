@@ -30,12 +30,12 @@ import { checkRuntimeDatabase } from '../scripts/lib/runtime-database.cjs';
     it('passes production schema readiness without any migration metadata access', async () => {
       await assertSchemaReady(runtime);
       await expect(
-        runtime.$queryRawUnsafe('SELECT * FROM public._prisma_migrations LIMIT 0')
+        runtime.$queryRawUnsafe('SELECT * FROM public._prisma_migrations LIMIT 0'),
       ).rejects.toMatchObject({ meta: { code: '42501' } });
       await expect(
         runtime.$queryRawUnsafe(
-          'SELECT migration_name,checksum,finished_at,rolled_back_at FROM public._prisma_migrations'
-        )
+          'SELECT migration_name,checksum,finished_at,rolled_back_at FROM public._prisma_migrations',
+        ),
       ).rejects.toMatchObject({ meta: { code: '42501' } });
     });
 
@@ -73,5 +73,5 @@ import { checkRuntimeDatabase } from '../scripts/lib/runtime-database.cjs';
         SELECT has_table_privilege('anon','public.customers','SELECT') AS access`;
       expect(rights[0].access).toBe(false);
     });
-  }
+  },
 );

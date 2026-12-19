@@ -50,7 +50,7 @@ const sendAfterDrain = (req: Request, res: Response, send: () => void): void => 
 };
 
 const mapKnownError = (
-  err: unknown
+  err: unknown,
 ): { message: string; code: string; status: number; details?: unknown } | null => {
   const databaseError = databasePublicError(err);
   if (databaseError) return databaseError;
@@ -59,7 +59,7 @@ const mapKnownError = (
       message: 'Validation failed',
       code: 'VALIDATION_ERROR',
       status: 400,
-      details: err.errors.map((e) => ({ field: e.path.join('.'), message: e.message })),
+      details: err.issues.map((e) => ({ field: e.path.join('.'), message: e.message })),
     };
   }
 
@@ -132,7 +132,7 @@ export const errorHandler = (
   err: Error,
   req: Request,
   res: Response,
-  _next: NextFunction
+  _next: NextFunction,
 ): void => {
   const known = mapKnownError(err);
 

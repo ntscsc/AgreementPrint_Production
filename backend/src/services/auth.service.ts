@@ -51,7 +51,7 @@ export class AuthService {
     customerRepo?: CustomerRepository,
     refreshTokenRepo?: RefreshTokenRepository,
     otpChallengeRepo?: OtpChallengeRepository,
-    otpProvider?: IOtpProvider
+    otpProvider?: IOtpProvider,
   ) {
     this.customerRepo = customerRepo || new CustomerRepository();
     this.refreshTokenRepo = refreshTokenRepo || new RefreshTokenRepository();
@@ -62,7 +62,7 @@ export class AuthService {
   async signupWithPassword(
     input: { username: string; password: string; fullName: string },
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
   ) {
     const passwordHash = await hashPassword(input.password);
     let customer: Customer;
@@ -77,7 +77,7 @@ export class AuthService {
         throw new AppError(
           'USERNAME_UNAVAILABLE',
           'This username is unavailable. Choose another.',
-          409
+          409,
         );
       throw error;
     }
@@ -88,7 +88,7 @@ export class AuthService {
     username: string,
     password: string,
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
   ) {
     const customer = await prisma.customer.findUnique({
       where: { username: username.trim().toLowerCase() },
@@ -125,7 +125,7 @@ export class AuthService {
    */
   async requestOtp(
     mobileNumber: string,
-    name?: string
+    name?: string,
   ): Promise<{ customerId: string; expiresAt: Date }> {
     if (config.otpProvider === 'disabled') {
       throw new AppError('OTP_DISABLED', 'Legacy OTP authentication is disabled', 410);
@@ -150,14 +150,14 @@ export class AuthService {
     const latestChallenge = await this.otpChallengeRepo.findLatestByCustomerId(customer.id);
     if (latestChallenge && !latestChallenge.verifiedAt) {
       const cooldownEnds = new Date(
-        latestChallenge.createdAt.getTime() + config.OTP_RESEND_COOLDOWN_SECONDS * 1000
+        latestChallenge.createdAt.getTime() + config.OTP_RESEND_COOLDOWN_SECONDS * 1000,
       );
       if (new Date() < cooldownEnds) {
         const secondsRemaining = Math.ceil((cooldownEnds.getTime() - Date.now()) / 1000);
         throw new AppError(
           'OTP_COOLDOWN',
           `Please wait ${secondsRemaining} seconds before requesting a new OTP`,
-          429
+          429,
         );
       }
     }
@@ -185,7 +185,7 @@ export class AuthService {
     mobileNumber: string,
     otp: string,
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
   ): Promise<{ customer: Customer; tokens: TokenPair }> {
     if (config.otpProvider === 'disabled') {
       throw new AppError('OTP_DISABLED', 'Legacy OTP authentication is disabled', 410);
@@ -212,7 +212,7 @@ export class AuthService {
       throw new AppError(
         'INVALID_OTP',
         `Invalid OTP. ${remainingAttempts} attempts remaining`,
-        400
+        400,
       );
     }
 
@@ -294,7 +294,7 @@ export class AuthService {
       throw new AppError(
         'INVALID_OAUTH_STATE',
         'OAuth state does not match this browser session',
-        400
+        400,
       );
     }
     return payload.nonce;
@@ -309,7 +309,7 @@ export class AuthService {
     state: string,
     cookieNonce: string | undefined,
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
   ): Promise<{ customer: Customer; tokens: TokenPair; isNewCustomer: boolean }> {
     const google = providers.getGoogleProvider();
     if (!google.isConfigured()) {
@@ -324,11 +324,21 @@ export class AuthService {
     if (!customer && identity.email && identity.emailVerified) {
       const byEmail = await this.customerRepo.findByEmail(identity.email);
       if (byEmail) {
+        // A profile email is user-supplied until independently verified. Linking it
+        // would let a pre-created password account retain access to a Google user.
+        if (!byEmail.isEmailVerified) {
+          throw new AppError(
+            'GOOGLE_ACCOUNT_LINK_REQUIRED',
+            'This email requires secure account linking. Contact support before continuing.',
+            409,
+          );
+        }
+        this.assertActive(byEmail);
         if (byEmail.googleId && byEmail.googleId !== identity.googleId) {
           throw new AppError(
             'GOOGLE_ACCOUNT_CONFLICT',
             'This email is linked to a different Google account',
-            409
+            409,
           );
         }
         customer = await this.customerRepo.update(byEmail.id, {
@@ -343,7 +353,7 @@ export class AuthService {
         throw new AppError(
           'GOOGLE_EMAIL_NOT_VERIFIED',
           'Your Google account email must be verified',
-          401
+          401,
         );
       }
       customer = await this.customerRepo.create({
@@ -376,7 +386,7 @@ export class AuthService {
   async generateTokenPair(
     customer: Customer,
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
   ): Promise<TokenPair> {
     const accessToken = signAccessToken({
       customerId: customer.id,
@@ -404,7 +414,7 @@ export class AuthService {
   async refreshAccessToken(
     refreshToken: string,
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
   ): Promise<TokenPair> {
     const tokenHash = hashOpaqueToken(refreshToken);
     const storedToken = await this.refreshTokenRepo.findByTokenHash(tokenHash);

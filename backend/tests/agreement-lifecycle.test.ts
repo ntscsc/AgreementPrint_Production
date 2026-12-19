@@ -73,7 +73,7 @@ describe('Agreement lifecycle, validation, preview & PDF', () => {
       .set('Authorization', `Bearer ${tokenA}`);
     expect(res.status).toBe(400);
     expect(res.body.error.details.errors.map((e: { field: string }) => e.field)).toContain(
-      'tenantContact'
+      'tenantContact',
     );
   });
 
@@ -133,12 +133,12 @@ describe('Agreement lifecycle, validation, preview & PDF', () => {
     expect(idor.status).toBe(403);
   });
 
-  it('requires stamp selection before rendering and exposes no customer PDF action', async () => {
+  it('previews before stamp selection and exposes no customer PDF action', async () => {
     const preview = await request(app)
       .get(`/api/v1/agreements/${submittedId}/preview`)
       .set('Authorization', `Bearer ${tokenA}`);
     expect(preview.status).toBe(200);
-    expect(preview.body.data.preview.mode).toBe('STAMP_SELECTION_REQUIRED');
+    expect(preview.body.data.preview.mode).toBe('AGREEMENT_TEXT');
     const pdf = await request(app)
       .post(`/api/v1/agreements/${submittedId}/pdf`)
       .set('Authorization', `Bearer ${tokenA}`);

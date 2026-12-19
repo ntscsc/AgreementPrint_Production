@@ -3,7 +3,9 @@ import { request } from "./api.js";
 import { Shell, useProfile } from "./Pages.jsx";
 import { move as navigate } from "../auth/Gates.jsx";
 import "./Collection.css";
-import { collectionSections, collectionStep } from "./collection-steps.js";
+import { collectionSections, collectionLabels, collectionStep, reviewStep } from "./collection-steps.js";
+import { amountMaximum, durationMaximum, financialWords, inclusiveEndDate } from "./collection-values.js";
+const moneyFields = ["monthlyRent", "securityDeposit", "leaseAmount", "paintingDeduction"];
 const titles = [
   "Agreement Classification & Language",
   "Owner / Landlord (Lessor) Representation",
@@ -11,16 +13,8 @@ const titles = [
   "Property & Premises Particulars",
   "Rental Terms & Financial Covenants",
   "Additional Details & Covenants",
+  "Add Custom Rule in Agreement",
   "Review & Statutory Confirmation",
-];
-const steps = [
-  "Agreement",
-  "Owner",
-  "Tenant",
-  "Property",
-  "Rental Terms",
-  "Additional Details",
-  "Review",
 ];
 const field = (key, label, type = "text", optional = false) => ({
   key,
@@ -44,9 +38,7 @@ export default function Collection({ type, agreementId }) {
     owner = lease ? "lessor" : "landlord",
     tenant = lease ? "lessee" : "tenant";
   const profile = useProfile(),
-    [data, setData] = useState(
-      lease || shop ? {} : { durationMonths: 11, leasePeriodMonths: 11 },
-    ),
+    [data, setData] = useState({ durationMonths: 11 }),
     [saved, setSaved] = useState({}),
     [id, setId] = useState(agreementId),
     [status, setStatus] = useState("DRAFT"),
@@ -54,13 +46,13 @@ export default function Collection({ type, agreementId }) {
     [loading, setLoading] = useState(!!agreementId),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
+    [confirmationError, setConfirmationError] = useState(false),
+    confirmation = useRef(null),
     lock = useRef(false),
     form = useRef(null);
   const sourceGroups = [
     [
       field("agreementLanguage", "Agreement Language", "ENGLISH|TAMIL"),
-      field("executionPlace", "Place of execution", "text", true),
-      field("executionDate", "Date of execution", "date", true),
       field(
         "premisesUsage",
         "Premises Usage",
@@ -77,15 +69,15 @@ export default function Collection({ type, agreementId }) {
         "doorNumber|Door / Flat / House Number",
         "street|Street Name / Building",
         "locality|Area / Locality",
-        "city|City / Town",
-        "district|District",
+        "city|City / Town / District",
         "state|State",
         "pincode|PIN Code",
       ].map((x) => field(...x.split("|"))),
     ],
     [
+      field("ownerTitle", "Owner Title", "Mr|Mrs"),
       field(owner + "Name", "Owner Full Name"),
-      field("ownerParentName", "Parent / Spouse Name", "text", lease),
+      field("ownerParentName", "Parent / Spouse Name (optional)", "text", true),
       field(
         "ownerRelationship",
         "Relationship to named person",
@@ -94,17 +86,17 @@ export default function Collection({ type, agreementId }) {
       ),
       field(
         "ownerAge",
-        "Owner age (where present in selected source)",
+        "Owner Age",
         "number",
-        true,
       ),
       field("ownerAddress", "Owner Permanent Address", "textarea"),
       field(owner + "Contact", "Mobile Number", "tel", true),
       field("ownerEmail", "Email Address (optional)", "email", true),
     ],
     [
+      field("tenantTitle", "Tenant Title", "Mr|Mrs"),
       field(tenant + "Name", "Tenant Full Name"),
-      field("tenantParentName", "Parent / Spouse Name", "text", lease),
+      field("tenantParentName", "Parent / Spouse Name (optional)", "text", true),
       field(
         "tenantRelationship",
         "Relationship to named person",
@@ -139,12 +131,22 @@ export default function Collection({ type, agreementId }) {
             ),
           ]
         : []),
+      ...(data.agreementLanguage === "ENGLISH"
+        ? [field("paintingDeduction", "Painting Deduction", "number")]
+        : []),
       field("durationMonths", "Tenancy Duration (months)", "number"),
       field("startDate", "Agreement Start / Possession Date", "date"),
       field("endDate", "Agreement End Date", "date"),
     ],
     [
       ...(shop ? [field("permittedUse", "Permitted business use")] : []),
+      field("electricityResponsibility",
+        data.agreementLanguage === "TAMIL" && !lease && !shop ? "Electricity Connection Charge Paid By" : "Electricity Charges Paid By",
+        "OWNER|TENANT"),
+      ...(shop && data.agreementLanguage === "TAMIL"
+        ? [field("electricityDepositResponsibility", "Electricity Deposit Paid By", "OWNER|TENANT")]
+        : []),
+      field("noticePeriodMonths", "Notice Period (months)", "number"),
       field("witness1Name", "Witness 1 Full Legal Name", "text", true),
       field(
         "witness1Address",
@@ -163,18 +165,11 @@ export default function Collection({ type, agreementId }) {
   ].map((group) =>
     group
       .filter((f) => {
-        if (!lease && !shop && f.key === "executionDate") return false;
         if (f.key === "tenantAge") return false;
         if (f.key === "ownerAge")
           return shop && data.agreementLanguage === "TAMIL";
         if (f.key.endsWith("Relationship"))
-          return data.agreementLanguage === "TAMIL";
-        if (
-          lease &&
-          data.agreementLanguage !== "TAMIL" &&
-          f.key.endsWith("ParentName")
-        )
-          return false;
+          return Boolean(String(data[f.key.replace("Relationship", "ParentName")] ?? "").trim());
         return true;
       })
       .map((f) => ({
@@ -190,6 +185,7 @@ export default function Collection({ type, agreementId }) {
     sourceGroups[1],
     sourceGroups[4],
     sourceGroups[5],
+    [],
   ];
   const params = new URLSearchParams(location.search);
   const requestedStep = collectionStep(location.search);
@@ -202,7 +198,7 @@ export default function Collection({ type, agreementId }) {
   const sectionTitles = titles.map((title) =>
     lease ? title.replace("Rental Terms", "Lease Terms") : title,
   );
-  const stepLabels = steps.map((title) =>
+  const stepLabels = collectionLabels.map((title) =>
     lease ? title.replace("Rental Terms", "Lease Terms") : title,
   );
   const path = (n, record = id) =>
@@ -211,14 +207,14 @@ export default function Collection({ type, agreementId }) {
     (record ? "/" + record : "") +
     "?section=" +
     collectionSections[n] +
-    (returnToReview && n < 6 ? "&return=review" : "");
+    (returnToReview && n < reviewStep ? "&return=review" : "");
   useEffect(() => {
     if (!loading && requestedStep !== step) navigate(path(step), true);
   }, [loading, requestedStep, step]);
   const schedule = (d) =>
     ["doorNumber", "street", "locality", "city", "district", "state", "pincode"]
       .map((k) => d[k])
-      .filter(Boolean)
+      .filter((value, index, values) => value && values.indexOf(value) === index)
       .join(", ");
   useEffect(() => {
     if (!agreementId) return;
@@ -228,12 +224,16 @@ export default function Collection({ type, agreementId }) {
       .then(({ agreement: a }) => {
         if (c.signal.aborted) return;
         const d = a[detail] || {};
-        setData(
-          lease || shop
-            ? d
-            : { ...d, durationMonths: 11, leasePeriodMonths: 11 },
-        );
-        setSaved(d);
+        const draft = {
+          ...d,
+          city: [...new Set([d.city, d.district].filter(Boolean))].join(", "),
+          district: "",
+          ...d.wordParticulars,
+          durationMonths: d.durationMonths ??
+            (lease ? (d.leasePeriodYears ? d.leasePeriodYears * 12 : null) : d.leasePeriodMonths),
+        };
+        setData(draft);
+        setSaved(draft);
         setStatus(a.status);
         setId(a.id);
       })
@@ -255,15 +255,26 @@ export default function Collection({ type, agreementId }) {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [data, saved]);
+  function updateInput(key, value) {
+    setData((previous) => {
+      const next = { ...previous, [key]: value, reviewConfirmed: false };
+      if (key === "startDate" || key === "durationMonths") {
+        next.endDate = inclusiveEndDate(String(next.startDate ?? "").slice(0, 10), next.durationMonths);
+      }
+      return next;
+    });
+  }
   function payload() {
     const result = {};
     for (const f of groups.flat()) {
+      if (["ownerTitle", "tenantTitle", "paintingDeduction"].includes(f.key)) continue;
       const value = data[f.key];
       if (
         value === "" &&
-        f.optional &&
         [
-          "executionDate",
+          "startDate",
+          "endDate",
+          "durationMonths",
           "ownerAge",
           "tenantAge",
           "ownerRelationship",
@@ -287,14 +298,29 @@ export default function Collection({ type, agreementId }) {
     }
     result[shop ? "shopAddress" : "propertyAddress"] =
       schedule(data) || data[shop ? "shopAddress" : "propertyAddress"] || "";
-    if (!lease && result.durationMonths)
-      result.leasePeriodMonths = result.durationMonths;
-    if (!lease && !shop) {
-      result.durationMonths = 11;
-      result.leasePeriodMonths = 11;
+    for (const party of ["owner", "tenant"]) {
+      if (data[party + "ParentName"] === "") result[party + "Relationship"] = null;
     }
+    if (!lease && result.durationMonths !== undefined)
+      result.leasePeriodMonths = result.durationMonths;
+    result.wordParticulars = {
+      ownerTitle: data.ownerTitle || null,
+      tenantTitle: data.tenantTitle || null,
+      paintingDeduction: data.agreementLanguage === "ENGLISH" && data.paintingDeduction != null && data.paintingDeduction !== ""
+        ? Number(data.paintingDeduction) : null,
+      customRules: (data.customRules ?? []).map((rule) => rule.trim()).filter(Boolean),
+    };
+    result.district = "";
     result.reviewConfirmed = !!data.reviewConfirmed;
     return result;
+  }
+  function displayParticular(d, f) {
+    const value = String(d[f.key] ?? "—");
+    if (value === "OWNER" || value === "TENANT") return value === "OWNER" ? "Owner" : "Tenant";
+    const title = f.key === owner + "Name" ? d.ownerTitle : f.key === tenant + "Name" ? d.tenantTitle : null;
+    if (!title || !d[f.key]) return value;
+    const prefix = d.agreementLanguage === "TAMIL" ? (title === "Mr" ? "திரு." : "திருமதி.") : title + ". ";
+    return prefix + value.trim().replace(/^(?:(?:Mrs?\b\.?|திரு\.|திருமதி\.)\s*)+/iu, "");
   }
   function valid(n) {
     return groups[n].every(
@@ -311,7 +337,7 @@ export default function Collection({ type, agreementId }) {
     setNotice("");
     if (
       (validate || next > step) &&
-      step < 6 &&
+      step < reviewStep &&
       (!valid(step) ||
         (next > step && groups.slice(0, next).some((_, i) => !valid(i))) ||
         !form.current.reportValidity())
@@ -319,12 +345,13 @@ export default function Collection({ type, agreementId }) {
       setError("Complete the required fields before continuing.");
       return;
     }
-    if (
-      step === 6 &&
-      validate &&
-      (!data.reviewConfirmed || groups.some((_, i) => !valid(i)))
-    ) {
-      setError("Complete all required sections and confirm your particulars.");
+    if (step === reviewStep && validate && !data.reviewConfirmed) {
+      setConfirmationError(true);
+      confirmation.current?.focus();
+      return;
+    }
+    if (step === reviewStep && validate && groups.some((_, i) => !valid(i))) {
+      setError("Complete all required sections before continuing.");
       return;
     }
     lock.current = true;
@@ -335,10 +362,11 @@ export default function Collection({ type, agreementId }) {
         { method: id ? "PATCH" : "POST", body: payload() },
       );
       setId(a.id);
-      setData(a[detail]);
-      setSaved(a[detail]);
+      const updated = { ...a[detail], ...a[detail].wordParticulars };
+      setData(updated);
+      setSaved(updated);
       setNotice("Draft saved.");
-      if (step === 6 && validate) {
+      if (step === reviewStep && validate) {
         const result = await request("/agreements/" + a.id + "/validate", {
           method: "POST",
         });
@@ -372,12 +400,12 @@ export default function Collection({ type, agreementId }) {
           {stepLabels.map((s, i) => (
             <button
               key={s}
-              disabled={busy || (!id && i > step)}
+              disabled={busy || (!id && i > step) || (i > reviewStep && step !== reviewStep && !readonly)}
               aria-current={step === i ? "step" : undefined}
               className={
-                step === i ? "active" : i < 6 && valid(i) ? "complete" : ""
+                step === i ? "active" : i < reviewStep && valid(i) ? "complete" : ""
               }
-              onClick={() => save(i)}
+              onClick={() => i > reviewStep ? (readonly ? navigate("/customer/agreements/" + type + "/" + id + "/preview") : save(reviewStep, true)) : save(i)}
             >
               {i + 1} {s}
             </button>
@@ -391,14 +419,34 @@ export default function Collection({ type, agreementId }) {
               ref={form}
               onSubmit={(e) => {
                 e.preventDefault();
-                save(returnToReview ? 6 : Math.min(6, step + 1), true);
+                save(returnToReview ? reviewStep : Math.min(reviewStep, step + 1), true);
               }}
             >
               <section>
-                <small>SECTION {step + 1} / 07</small>
+                <small>STEP {step + 1} / {collectionLabels.length}</small>
                 <h2>{sectionTitles[step]}</h2>
                 {step === 0 && <p>Agreement Type — {name}</p>}
-                {step < 6 ? (
+                {collectionSections[step] === "custom-rules" ? (
+                  <div className="collection-rules">
+                    {(data.customRules ?? []).map((rule, index) => (
+                      <div key={index}>
+                        <label>
+                          Rule {index + 1}
+                          <textarea maxLength={3000} rows={5} disabled={busy || readonly} value={rule}
+                            onChange={(event) => updateInput("customRules", data.customRules.map((text, i) => i === index ? event.target.value : text))}
+                          />
+                        </label>
+                        {!readonly && <button type="button" disabled={busy} onClick={() => updateInput("customRules", data.customRules.filter((_, i) => i !== index))}>Remove rule {index + 1}</button>}
+                      </div>
+                    ))}
+                    {!readonly && (
+                      <button type="button" disabled={busy || (data.customRules?.length ?? 0) >= 12}
+                        onClick={() => updateInput("customRules", [...(data.customRules ?? []), ""])}>
+                        + Add Another Rule
+                      </button>
+                    )}
+                  </div>
+                ) : step < reviewStep ? (
                   <div className="collection-fields">
                     {groups[step].map((f) => (
                       <label key={f.key}>
@@ -424,9 +472,9 @@ export default function Collection({ type, agreementId }) {
                               })
                             }
                           >
-                            <option value="">Select</option>
+                            <option value="">{f.key.endsWith("Title") ? "Select Title" : "Select"}</option>
                             {f.type.split("|").map((o) => (
-                              <option key={o}>{o}</option>
+                              <option key={o} value={o}>{o === "OWNER" ? "Owner" : o === "TENANT" ? "Tenant" : o}</option>
                             ))}
                           </select>
                         ) : f.type === "textarea" ? (
@@ -454,25 +502,22 @@ export default function Collection({ type, agreementId }) {
                                   ? "[1-9][0-9]{5}"
                                   : undefined
                             }
-                            min={f.type === "number" ? 0 : undefined}
-                            max={f.key === "rentDueDay" ? 31 : ["monthlyRent", "securityDeposit", "leaseAmount"].includes(f.key) ? 99999999.99 : undefined}
-                            step={f.type === "number" ? (["monthlyRent", "securityDeposit", "leaseAmount"].includes(f.key) ? "0.01" : "1") : undefined}
-                            readOnly={
-                              !lease && !shop && f.key === "durationMonths"
-                            }
+                            min={f.key === "endDate" ? data.startDate?.slice(0, 10) || undefined : f.type === "number" ? (f.key === "durationMonths" || f.key === "rentDueDay" || f.key === "noticePeriodMonths" ? 1 : 0) : undefined}
+                            max={["durationMonths", "noticePeriodMonths"].includes(f.key) ? durationMaximum : f.key === "rentDueDay" ? 31 : moneyFields.includes(f.key) ? amountMaximum : undefined}
+                            step={f.type === "number" ? (moneyFields.includes(f.key) ? "0.01" : "1") : undefined}
+                            aria-describedby={moneyFields.includes(f.key) ? `${f.key}-words` : undefined}
                             value={
                               f.type === "date"
                                 ? String(data[f.key] || "").slice(0, 10)
                                 : (data[f.key] ?? "")
                             }
-                            onChange={(e) =>
-                              setData({
-                                ...data,
-                                [f.key]: e.target.value,
-                                reviewConfirmed: false,
-                              })
-                            }
+                            onChange={(e) => updateInput(f.key, e.target.value)}
                           />
+                        )}
+                        {moneyFields.includes(f.key) && (
+                          <small className="collection-amount-words" id={`${f.key}-words`}>
+                            {financialWords(data[f.key])}
+                          </small>
                         )}
                       </label>
                     ))}
@@ -489,11 +534,11 @@ export default function Collection({ type, agreementId }) {
                         </button>
                         <h3>{sectionTitles[i]}</h3>
                         <dl>
-                          {g.map((f) => (
+                          {g.filter((f) => !f.key.endsWith("Title") && (!f.optional || String(saved[f.key] ?? "").trim())).map((f) => (
                             <React.Fragment key={f.key}>
                               <dt>{f.label}</dt>
                               <dd>
-                                {String(saved[f.key] ?? "—").slice(
+                                {displayParticular(saved, f).slice(
                                   0,
                                   f.type === "date" ? 10 : 500,
                                 )}
@@ -501,26 +546,34 @@ export default function Collection({ type, agreementId }) {
                             </React.Fragment>
                           ))}
                         </dl>
+                        {collectionSections[i] === "custom-rules" && <RuleList rules={saved.customRules} />}
                       </article>
                     ))}
                     <label>
                       <input
                         type="checkbox"
+                        ref={confirmation}
+                        disabled={readonly}
                         checked={!!data.reviewConfirmed}
-                        onChange={(e) =>
-                          setData({
-                            ...data,
-                            reviewConfirmed: e.target.checked,
-                          })
-                        }
+                        aria-invalid={confirmationError || undefined}
+                        aria-describedby={confirmationError ? "collection-confirmation-error" : undefined}
+                        onChange={(e) => {
+                          setConfirmationError(false);
+                          setData({ ...data, reviewConfirmed: e.target.checked });
+                        }}
                       />{" "}
                       I confirm that the particulars entered are correct.
                     </label>
+                    {confirmationError && (
+                      <p className="collection-confirmation-error" id="collection-confirmation-error" role="alert">
+                        Please confirm that the particulars entered are correct before proceeding.
+                      </p>
+                    )}
                   </>
                 )}
                 {collectionSections[step] === "property" && (
                   <aside>
-                    <strong>Schedule of Demised Premises</strong>
+                    <strong>Schedule of Premises</strong>
                     <p>{schedule(data) || "Enter the premises address"}</p>
                   </aside>
                 )}
@@ -543,7 +596,7 @@ export default function Collection({ type, agreementId }) {
                 <button disabled={busy || readonly}>
                   {busy
                     ? "Saving..."
-                    : step === 6
+                    : step === reviewStep
                       ? "Proceed to Stamp Execution"
                       : "Save & Continue"}
                 </button>
@@ -558,12 +611,12 @@ export default function Collection({ type, agreementId }) {
               <dd>{name}</dd>
               {groups
                 .flat()
-                .filter((f) => !f.optional)
+                .filter((f) => !f.key.endsWith("Title") && (!f.optional || (f.key.endsWith("ParentName") && String(data[f.key] ?? "").trim())))
                 .map((f) => (
                   <React.Fragment key={f.key}>
                     <dt>{f.label}</dt>
                     <dd>
-                      {String(data[f.key] ?? "—").slice(
+                      {displayParticular(data, f).slice(
                         0,
                         f.type === "date" ? 10 : 70,
                       )}
@@ -571,9 +624,21 @@ export default function Collection({ type, agreementId }) {
                   </React.Fragment>
                 ))}
             </dl>
+            {!!data.customRules?.some((rule) => rule.trim()) && (
+              <><h3>Custom Rules</h3><RuleList rules={data.customRules} /></>
+            )}
           </aside>
         </div>
       </main>
     </Shell>
+  );
+}
+
+function RuleList({ rules = [] }) {
+  const populated = rules.map((rule) => rule.trim()).filter(Boolean);
+  return populated.length > 0 && (
+    <ol className="collection-rule-list">
+      {populated.map((rule, index) => <li key={index}>{rule}</li>)}
+    </ol>
   );
 }

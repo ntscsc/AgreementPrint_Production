@@ -7,6 +7,7 @@ const types: Record<string, string> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   png: 'image/png',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
 
 /** Private server-side Storage REST requests; never returns credentials or public URLs. */
@@ -14,7 +15,7 @@ export class SupabaseStorageProvider implements StorageProvider {
   constructor(
     private readonly url: string,
     private readonly secret: string,
-    private readonly bucket: string
+    private readonly bucket: string,
   ) {}
 
   private objectUrl(key: string): string {
@@ -26,28 +27,32 @@ export class SupabaseStorageProvider implements StorageProvider {
   private async request(key: string, method: string, data?: Buffer): Promise<Response> {
     const objectUrl = this.objectUrl(key);
     try {
-      const response = await fetch(method === 'DELETE' ? objectUrl.slice(0, objectUrl.lastIndexOf('/')) : objectUrl, {
-        method,
-        headers: {
-          apikey: this.secret,
-          // New sb_secret keys are API keys, not JWT bearer tokens.
-          ...(this.secret.startsWith('sb_secret_')
-            ? {}
-            : { Authorization: `Bearer ${this.secret}` }),
-          ...(data
-            ? {
-                'Content-Type': types[key.split('.').pop()!],
-                'x-upsert': 'false',
-              }
-            : {}),
-          ...(method === 'DELETE' ? { 'Content-Type': 'application/json' } : {}),
+      const response = await fetch(
+        method === 'DELETE' ? objectUrl.slice(0, objectUrl.lastIndexOf('/')) : objectUrl,
+        {
+          method,
+          headers: {
+            apikey: this.secret,
+            // New sb_secret keys are API keys, not JWT bearer tokens.
+            ...(this.secret.startsWith('sb_secret_')
+              ? {}
+              : { Authorization: `Bearer ${this.secret}` }),
+            ...(data
+              ? {
+                  'Content-Type': types[key.split('.').pop()!],
+                  'x-upsert': 'false',
+                }
+              : {}),
+            ...(method === 'DELETE' ? { 'Content-Type': 'application/json' } : {}),
+          },
+          ...(data ? { body: new Uint8Array(data) } : {}),
+          ...(method === 'DELETE' ? { body: JSON.stringify({ prefixes: [key] }) } : {}),
+          signal: AbortSignal.timeout(30000),
+          redirect: 'error',
         },
-        ...(data ? { body: new Uint8Array(data) } : {}),
-        ...(method === 'DELETE' ? { body: JSON.stringify({ prefixes: [key] }) } : {}),
-        signal: AbortSignal.timeout(30000),
-        redirect: 'error',
-      });
-      if (response.ok || response.status === 404 || (method === 'HEAD' && response.status === 400)) return response;
+      );
+      if (response.ok || response.status === 404 || (method === 'HEAD' && response.status === 400))
+        return response;
       await response.body?.cancel();
       throw new Error('Storage request rejected');
     } catch {

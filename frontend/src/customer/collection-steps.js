@@ -5,8 +5,14 @@ export const collectionSections = [
   "property",
   "terms",
   "additional",
+  "custom-rules",
   "review",
 ];
+export const collectionLabels = [
+  "Agreement", "Owner", "Tenant", "Property", "Rental Terms", "Additional Details",
+  "Custom Rules", "Review", "Preview & Stamp",
+];
+export const reviewStep = collectionSections.indexOf("review");
 const legacySections = [
   "agreement",
   "property",

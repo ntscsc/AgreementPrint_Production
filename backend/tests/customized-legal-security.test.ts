@@ -122,7 +122,7 @@ describe('Customized legal upload security & document access', () => {
     expect(oldRow.status).toBe('DELETED');
     expect(fs.existsSync(path.join(config.upload.dir, old.storagePath))).toBe(false);
     expect(
-      (await request(app).get(`/api/v1/documents/${firstDocId}/download`).set(auth(tokenA))).status
+      (await request(app).get(`/api/v1/documents/${firstDocId}/download`).set(auth(tokenA))).status,
     ).toBe(404);
     expect(await prisma.document.count({ where: { agreementId, status: 'ACTIVE' } })).toBe(1);
   });
@@ -135,15 +135,16 @@ describe('Customized legal upload security & document access', () => {
     const own = await request(app).get(`/api/v1/documents/${docId}/download`).set(auth(tokenA));
     expect(own.status).toBe(403);
     expect(
-      (await request(app).get(`/api/v1/documents/${docId}/download`).set(auth(tokenB))).status
+      (await request(app).get(`/api/v1/documents/${docId}/download`).set(auth(tokenB))).status,
     ).toBe(403);
     expect((await request(app).get(`/api/v1/documents/${docId}/download`)).status).toBe(401);
     expect(
       (await request(app).get(`/api/v1/admin/documents/${docId}/download`).set(auth(adminToken)))
-        .status
+        .status,
     ).toBe(200);
     expect(
-      (await request(app).get(`/api/v1/admin/documents/${docId}/download`).set(auth(tokenA))).status
+      (await request(app).get(`/api/v1/admin/documents/${docId}/download`).set(auth(tokenA)))
+        .status,
     ).toBe(403);
   });
 
@@ -214,7 +215,7 @@ describe('Customized legal upload security & document access', () => {
           deliveryCity: 'Chennai',
           deliveryState: 'Tamil Nadu',
           deliveryPincode: '600001',
-        })
+        }),
       )
       .expect(201);
     const order = response.body.data.order;
@@ -232,7 +233,7 @@ describe('Customized legal upload security & document access', () => {
       expect(init.body.data.checkout.amount).toBe(55000);
       expect(init.body.data.checkout.orderId).toBe(order.id);
       expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
-        'PENDING_PAYMENT'
+        'PENDING_PAYMENT',
       );
     } finally {
       providers.setPaymentGateway(originalGateway);
@@ -245,7 +246,7 @@ describe('Customized legal upload security & document access', () => {
     });
     expect(source.orderId).toBe(order.id);
     expect(
-      await prisma.document.count({ where: { agreementId, documentType: 'GENERATED_AGREEMENT' } })
+      await prisma.document.count({ where: { agreementId, documentType: 'GENERATED_AGREEMENT' } }),
     ).toBe(0);
     await request(app).get(`/api/v1/orders/${order.id}`).set(auth(tokenB)).expect(403);
     await request(app).get(`/api/v1/orders/${order.id}/tracking`).set(auth(tokenA)).expect(200);
@@ -254,7 +255,7 @@ describe('Customized legal upload security & document access', () => {
       .set(auth(adminToken))
       .expect(200);
     expect(admin.body.data.order.documents.some((d: { id: string }) => d.id === source.id)).toBe(
-      true
+      true,
     );
     await request(app)
       .get(`/api/v1/admin/documents/${source.id}/download`)

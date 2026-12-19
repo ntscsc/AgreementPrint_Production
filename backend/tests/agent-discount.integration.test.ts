@@ -133,11 +133,24 @@ import { activePricing } from '../src/services/pricing-configuration.service';
       await save(0);
       expect(
         (await request(app).get('/api/v1/admin/pricing').set(auth(adminToken)).expect(200)).body
-          .data.pricing.configuration.agentCodeDiscountPaise
+          .data.pricing.configuration.agentCodeDiscountPaise,
       ).toBe(0);
       expect((await pricing()).totalAmount).toBe('350.00');
       await save(4500);
       expect((await pricing()).totalAmount).toBe('305.00');
+    });
+    it('rejects a stale referral snapshot even when replacing a code leaves the amount unchanged', async () => {
+      const first = (await order()).body.data.order;
+      await apply('DISCOUNT_B').expect(200);
+      await request(app)
+        .post('/api/v1/payments/razorpay/order')
+        .set(auth())
+        .send({ orderId: first.id })
+        .expect(409);
+      expect(gateway.createOrderCalls).toBe(0);
+      const refreshed = (await order()).body.data.order;
+      expect(refreshed.referralCode).toBe('DISCOUNT_B');
+      expect(refreshed.totalAmount).toBe(first.totalAmount);
     });
     it('requires renewed review before gateway creation and verifies an older payment after settings change', async () => {
       const stale = await pricing();
@@ -192,13 +205,13 @@ import { activePricing } from '../src/services/pricing-configuration.service';
         .send({ razorpayOrderId: checkout.razorpayOrderId, ...paid })
         .expect(200);
       expect((await prisma.order.findUniqueOrThrow({ where: { id: updated.id } })).status).toBe(
-        'PAYMENT_CONFIRMED'
+        'PAYMENT_CONFIRMED',
       );
       expect(
         (
           await prisma.commission.findUniqueOrThrow({ where: { orderId: updated.id } })
-        ).commissionAmount.toFixed(2)
+        ).commissionAmount.toFixed(2),
       ).toBe('30.00');
     });
-  }
+  },
 );

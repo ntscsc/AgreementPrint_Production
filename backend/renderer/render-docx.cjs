@@ -6,6 +6,7 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
+const { runOffice } = require('./office-process.cjs');
 const unavailable = (message, code) => Object.assign(new Error(message), { code });
 
 async function launchBrowser() {
@@ -232,14 +233,14 @@ async function rasterizeOnPage(page, pdf, customerPreview) {
   );
 }
 
-async function rasterizePdf(pdf) {
+async function rasterizePdf(pdf, customerPreview) {
   const browser = await launchBrowser();
   try {
     const context = await browser.newContext();
     await context.route('**/*', (route) => route.abort());
     const page = await context.newPage();
     await page.setContent('<!doctype html><html><body></body></html>');
-    return await rasterizeOnPage(page, pdf);
+    return await rasterizeOnPage(page, pdf, customerPreview);
   } finally {
     await browser.close();
   }
@@ -259,8 +260,15 @@ async function converterBinary() {
   }
   return process.platform === 'win32' ? 'soffice.com' : 'soffice';
 }
-let officeProfile;
 let officeQueue = Promise.resolve();
+let officeProfile;
+const ownedOfficeProfiles = new Set();
+process.once('exit', () => {
+  for (const profile of ownedOfficeProfiles) {
+    if (path.dirname(profile) !== path.resolve(os.tmpdir()) || !path.basename(profile).startsWith('agreement-office-')) continue;
+    try { require('node:fs').rmSync(profile, { recursive: true, force: true }); } catch {}
+  }
+});
 async function nativePdf(docx, work) {
   const operation = officeQueue.catch(() => undefined).then(() => convertNativePdf(docx, work));
   officeQueue = operation;
@@ -269,20 +277,12 @@ async function nativePdf(docx, work) {
 async function convertNativePdf(docx, work) {
   const input = path.join(work, 'agreement.docx');
   await fs.writeFile(input, docx, { flag: 'wx', mode: 0o600 });
+  const font = await tamilFontPolicy();
+  // Reuse initialized fonts/registry after success, but never reuse a failed profile.
   if (!officeProfile) {
     officeProfile = await fs.mkdtemp(path.join(os.tmpdir(), 'agreement-office-'));
-    const ownedProfile = officeProfile;
-    process.once('exit', () => {
-      try {
-        if (
-          path.resolve(ownedProfile).startsWith(path.resolve(os.tmpdir()) + path.sep) &&
-          path.basename(ownedProfile).startsWith('agreement-office-')
-        )
-          require('node:fs').rmSync(ownedProfile, { recursive: true, force: true });
-      } catch {}
-    });
+    ownedOfficeProfiles.add(officeProfile);
   }
-  const font = await tamilFontPolicy();
   const profile = officeProfile;
   await fs.mkdir(path.join(profile, 'user'), { recursive: true });
   await fs.writeFile(
@@ -292,7 +292,7 @@ async function convertNativePdf(docx, work) {
       '</value></prop><prop oor:name="Always"><value>true</value></prop><prop oor:name="OnScreenOnly"><value>false</value></prop></node></item></oor:items>'
   );
   try {
-    await promisify(execFile)(
+    await runOffice(
       await converterBinary(),
       [
         '-env:UserInstallation=' + pathToFileURL(profile).href,
@@ -307,40 +307,47 @@ async function convertNativePdf(docx, work) {
         input,
       ],
       {
-        timeout: 120000,
-        windowsHide: true,
-        maxBuffer: 1024 * 1024,
+        timeoutMs: 120000,
         env: { ...process.env, SAL_DISABLE_OPENCL: '1', SAL_DISABLESKIA: '1' },
       }
     );
     const pdf = await fs.readFile(path.join(work, 'agreement.pdf'));
     if (pdf.subarray(0, 5).toString() !== '%PDF-') throw new Error('Invalid converter output');
     return pdf;
-  } catch {
-    throw unavailable(
+  } catch (cause) {
+    officeProfile = undefined;
+    const failure = unavailable(
       'Native DOCX conversion failed. Configure LibreOffice on the server and run renderer:check.',
       'DOCX_CONVERTER_UNAVAILABLE'
     );
+    // Never retain stdout/stderr: Writer can include document contents and private paths.
+    failure.diagnostic = {
+      code: ['string', 'number'].includes(typeof cause.code) ? cause.code : 'INVALID_OUTPUT',
+      signal: cause.signal || null,
+      killed: Boolean(cause.killed),
+    };
+    throw failure;
+  } finally {
+    if (officeProfile !== profile) {
+      // If an OS lock temporarily prevents cleanup, keep ownership for exit cleanup.
+      try {
+        await fs.rm(profile, { recursive: true, force: true, maxRetries: 2, retryDelay: 100 });
+        ownedOfficeProfiles.delete(profile);
+      } catch {}
+    }
   }
 }
-async function render(source, replacements, customerPreview) {
+async function render(source, replacements, customerPreview, options) {
   const work = await fs.mkdtemp(path.join(os.tmpdir(), 'agreement-render-'));
-  let browser;
   try {
     const documentPath = source.endsWith('.doc') ? await convertLegacyDoc(source, work) : source;
     const bytes = await fs.readFile(documentPath);
-    browser = await launchBrowser();
-    const context = await browser.newContext();
-    await context.route('**/*', (route) => route.abort());
-    const page = await context.newPage();
-    await page.setContent('<!doctype html><meta charset="utf-8"><body></body>');
-    const { populateDocx } = require('./populate-docx.cjs');
-    const populated = await populateDocx(page, bytes, replacements);
+    const { populateAgreement } = require('./populate-docx.cjs');
+    const populated = await populateAgreement(bytes, replacements, options);
     const pdf = await nativePdf(populated.docx, work);
-    const pages = await rasterizeOnPage(page, pdf, customerPreview);
+    const pages = await rasterizePdf(pdf, customerPreview);
     return { ...populated, pdf, pages };
   } finally {
-    if (browser) await browser.close();
     if (
       path.resolve(work).startsWith(path.resolve(os.tmpdir()) + path.sep) &&
       path.basename(work).startsWith('agreement-render-')
@@ -454,6 +461,8 @@ async function rendererFingerprint() {
   runtimeVersion = require('node:crypto')
     .createHash('sha256')
     .update(await fs.readFile(__filename))
+    .update(await fs.readFile(path.join(__dirname, 'office-process.cjs')))
+    .update(await fs.readFile(path.join(__dirname, 'office-process.cjs')))
     .update(await fs.readFile(path.join(__dirname, 'populate-docx.cjs')))
     .update(version)
     .update(font.revision)

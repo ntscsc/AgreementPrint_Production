@@ -45,13 +45,13 @@ export const safeEqualHex = (a: string, b: string): boolean => {
 export const computeRazorpaySignature = (
   orderId: string,
   paymentId: string,
-  secret: string
+  secret: string,
 ): string => crypto.createHmac('sha256', secret).update(`${orderId}|${paymentId}`).digest('hex');
 
 export const verifyWebhookSignature = (
   rawBody: Buffer,
   signature: string,
-  secret: string
+  secret: string,
 ): boolean => {
   if (!secret || !signature) return false;
   const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
@@ -68,7 +68,7 @@ export class RazorpayGateway implements PaymentGateway {
       keySecret: string;
       allowLive?: boolean;
       nodeEnv?: string;
-    }
+    },
   ) {}
 
   isConfigured(): boolean {
@@ -90,7 +90,7 @@ export class RazorpayGateway implements PaymentGateway {
       throw new AppError(
         'Razorpay is not configured for the enabled payment mode',
         503,
-        'PAYMENT_GATEWAY_NOT_CONFIGURED'
+        'PAYMENT_GATEWAY_NOT_CONFIGURED',
       );
     }
   }
@@ -167,7 +167,7 @@ export class RazorpayGateway implements PaymentGateway {
       throw new AppError(
         'Razorpay order status could not be verified. Check the configured account/mode and retry. No payment lock was removed.',
         502,
-        'PAYMENT_RECONCILIATION_UNAVAILABLE'
+        'PAYMENT_RECONCILIATION_UNAVAILABLE',
       );
     }
   }
@@ -188,7 +188,7 @@ export class RazorpayGateway implements PaymentGateway {
       throw new AppError(
         'Razorpay payment attempts could not be verified. Retry reconciliation; no payment lock was removed.',
         502,
-        'PAYMENT_RECONCILIATION_UNAVAILABLE'
+        'PAYMENT_RECONCILIATION_UNAVAILABLE',
       );
     }
   }
@@ -196,7 +196,7 @@ export class RazorpayGateway implements PaymentGateway {
     this.assertConfigured();
     return safeEqualHex(
       computeRazorpaySignature(orderId, paymentId, this.cfg.keySecret),
-      signature
+      signature,
     );
   }
 }

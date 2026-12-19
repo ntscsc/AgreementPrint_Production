@@ -35,7 +35,7 @@ describe('Release safety boundaries', () => {
     (name) => {
       const url = `postgresql://postgres@127.0.0.1:55450/${name}`;
       expect(assertTestDatabase(url)).toBe(url);
-    }
+    },
   );
   it.each([
     { nodeEnv: 'test', allowLive: true },
@@ -48,7 +48,7 @@ describe('Release safety boundaries', () => {
         keyId: 'rzp_live_synthetic',
         keySecret: 'synthetic-only',
         ...options,
-      }).isConfigured()
+      }).isConfigured(),
     ).toBe(false);
   });
   it('prepares the production live adapter without making a gateway request', () => {
@@ -58,7 +58,7 @@ describe('Release safety boundaries', () => {
         keySecret: 'synthetic-only',
         nodeEnv: 'production',
         allowLive: true,
-      }).isConfigured()
+      }).isConfigured(),
     ).toBe(true);
   });
   it('rejects overflowing pagination before passing it to Prisma', () => {

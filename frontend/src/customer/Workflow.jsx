@@ -1,3 +1,4 @@
+import { collectionLabels } from "./collection-steps.js";
 ﻿import React, { useEffect, useRef, useState } from "react";
 import { request } from "./api.js";
 import { Shell, useProfile, Icon } from "./Pages.jsx";
@@ -110,16 +111,7 @@ function Heading({ title, custom = false, preview = false }) {
 function Steps({ custom = false, preview = false }) {
   const items = custom
     ? ["Upload Document", "Review & Instructions", "Document Confirmation"]
-    : [
-        "Agreement",
-        "Owner",
-        "Tenant",
-        "Property",
-        "Terms",
-        "Additional Details",
-        "Review",
-        "Preview & Stamp",
-      ];
+    : collectionLabels;
   return (
     <ol className="flow-steps" aria-label="Agreement progress">
       {items.map((s, i) => (
@@ -232,7 +224,7 @@ function sectionsFor(type) {
     [
       type === "shop-rental"
         ? "Commercial Premises Schedule"
-        : "Demised Property Schedule",
+        : "Schedule of Premises",
       [
         [
           type === "shop-rental" ? "shopAddress" : "propertyAddress",
@@ -1117,9 +1109,9 @@ export function AgreementPreview({ type, agreementId }) {
   const cfg = config[type],
     custom = type === "customized-legal",
     customer = useProfile(),
-    loaded = useAgreement(type, agreementId);
+    loaded = useAgreement(type, custom ? agreementId : null);
   const [preview, setPreview] = useState(null),
-    [order, setOrder] = useState(null),
+    [metadata, setMetadata] = useState(null),
     [options, setOptions] = useState([]),
     [pricing, setPricing] = useState(null),
     [busy, setBusy] = useState(false),
@@ -1140,7 +1132,7 @@ export function AgreementPreview({ type, agreementId }) {
     setLoading(true);
     setError("");
     Promise.all([
-      request(`/agreements/${agreementId}`, { signal: c.signal }),
+      custom ? request(`/agreements/${agreementId}`, { signal: c.signal }) : null,
       request(`/agreements/${agreementId}/preview`, { signal: c.signal }).catch(
         (e) => {
           if (!c.signal.aborted)
@@ -1155,7 +1147,7 @@ export function AgreementPreview({ type, agreementId }) {
     ])
       .then(([metadata, p, o, q]) => {
         if (c.signal.aborted) return;
-        setOrder(metadata.agreement.order);
+        setMetadata((custom ? metadata : p).agreement ?? null);
         setPreview(p.preview);
         setOptions(o.options);
         setPricing(q.pricing);
@@ -1168,7 +1160,7 @@ export function AgreementPreview({ type, agreementId }) {
         if (!c.signal.aborted) setLoading(false);
       });
     return () => c.abort();
-  }, [agreementId, cfg.code, retry]);
+  }, [agreementId, cfg.code, custom, retry]);
   async function select(option) {
     if (lock.current) return;
     lock.current = true;
@@ -1181,19 +1173,22 @@ export function AgreementPreview({ type, agreementId }) {
         body: { optionCode: option.code },
       });
       setPricing(result.pricing);
-      const generated = await request(`/agreements/${agreementId}/preview`);
-      setPreview(generated.preview);
+      if (custom) {
+        const generated = await request(`/agreements/${agreementId}/preview`);
+        setPreview(generated.preview);
+      }
       setSuccess("Stamp paper selection saved.");
     } catch (e) {
-      setPreview({ mode: "PREVIEW_ERROR" });
+      if (custom) setPreview({ mode: "PREVIEW_ERROR" });
       setError([e.message, ...Object.values(e.fields || {})].join(" "));
     } finally {
       lock.current = false;
       setBusy(false);
     }
   }
+  const order = metadata?.order;
   const checkoutLocked = order && order.status !== "PENDING_PAYMENT";
-  const a = loaded.agreement,
+  const a = custom ? loaded.agreement : metadata,
     details = a?.[cfg.detail] || {},
     fields = custom
       ? []
@@ -1216,7 +1211,15 @@ export function AgreementPreview({ type, agreementId }) {
           ["Customer", customer?.fullName],
           ["Instructions", details.description],
         ]
-      : fields.map((f) => [f[1], display(f, details[f[0]])])),
+      : [
+          ...fields.map((f) =>
+            details.durationMonths != null && ["leasePeriodYears", "leasePeriodMonths"].includes(f[0])
+              ? ["Tenancy Duration (months)", details.durationMonths]
+              : [f[1], display(f, details[f[0]])],
+          ),
+          ...[["Owner Parent / Spouse Name", details.ownerParentName], ["Tenant Parent / Spouse Name", details.tenantParentName]]
+            .filter(([, value]) => value?.trim()),
+        ]),
   ];
   return (
     <Shell rental workflow customer={customer}>
@@ -1231,7 +1234,7 @@ export function AgreementPreview({ type, agreementId }) {
         />
         <Notice error={error || loaded.error} success={success} />
         {loading || loaded.loading ? (
-          <p role="status">Loading agreement, stamp options and pricing…</p>
+          <p role="status">Loading agreement details…</p>
         ) : !preview || !a ? (
           <div className="flow-note">
             <button
@@ -1296,7 +1299,7 @@ export function AgreementPreview({ type, agreementId }) {
               </p>
             )}
             <div className="flow-columns">
-              <section ref={viewer} className="flow-viewer">
+              {custom ? <section ref={viewer} className="flow-viewer">
                 <div className="flow-toolbar">
                   <span>
                     {a.referenceNumber} {preview.language || ""}{" "}
@@ -1350,7 +1353,7 @@ export function AgreementPreview({ type, agreementId }) {
                   Illustrative stamp paper preview. The actual stamp paper will
                   be provided during document processing.
                 </p>
-              </section>
+              </section> : <AgreementText preview={preview} />}
               <Ledger
                 title={
                   custom ? "Customized Order Summary" : "Live Contract Ledger"
@@ -1394,7 +1397,7 @@ export function AgreementPreview({ type, agreementId }) {
                   className="customer-button flow-full"
                   disabled={
                     busy ||
-                    (!custom && preview.mode !== "CLIENT_TEMPLATE") ||
+                    (!custom && preview.mode !== "AGREEMENT_TEXT") ||
                     (!checkoutLocked && !pricing?.stampPaper)
                   }
                   onClick={() =>
@@ -1420,5 +1423,33 @@ export function AgreementPreview({ type, agreementId }) {
         )}
       </main>
     </Shell>
+  );
+}
+
+function AgreementText({ preview }) {
+  if (preview.mode !== "AGREEMENT_TEXT") return (
+    <p role="alert">Complete the agreement details to view the full preview.</p>
+  );
+  const blocks = [];
+  for (const paragraph of preview.paragraphs) {
+    if (paragraph.number) {
+      const previous = blocks.at(-1);
+      if (previous?.clauses) previous.clauses.push(paragraph);
+      else blocks.push({ clauses: [paragraph] });
+    } else blocks.push(paragraph);
+  }
+  return (
+    <article className="agreement-text" lang={preview.language === "TAMIL" ? "ta" : "en"}>
+      <strong className="agreement-text-draft" lang="en">DRAFT — PREVIEW ONLY</strong>
+      {blocks.map((block, index) => {
+        if (block.clauses) return (
+          <ol key={index} start={block.clauses[0].number}>
+            {block.clauses.map((clause) => <li key={clause.number}>{clause.text}</li>)}
+          </ol>
+        );
+        if (block.heading) return index === 0 ? <h2 key={index}>{block.text}</h2> : <h3 key={index}>{block.text}</h3>;
+        return <p key={index}>{block.text}</p>;
+      })}
+    </article>
   );
 }

@@ -20,8 +20,11 @@ const startServer = async (): Promise<void> => {
       reason: error instanceof Error ? error.message : 'Unknown schema error',
     });
     await disconnectDatabase();
-    throw new Error(
-      'Database schema is not ready. Review prisma:status, back up the database, deploy reviewed migrations and regenerate the client before restarting.'
+    throw Object.assign(
+      new Error(
+        'Database schema is not ready. Review prisma:status, back up the database, deploy reviewed migrations and regenerate the client before restarting.',
+      ),
+      { cause: error },
     );
   }
 

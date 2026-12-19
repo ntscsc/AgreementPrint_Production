@@ -123,7 +123,7 @@ describe('Authenticated rent receipt persistence and downloads', () => {
     token = jwt.sign({ customerId, type: 'access', role: 'customer' }, config.jwtSecret);
     otherToken = jwt.sign(
       { customerId: otherId, type: 'access', role: 'customer' },
-      config.jwtSecret
+      config.jwtSecret,
     );
     const type = await prisma.agreementType.upsert({
       where: { code: 'HOUSE_RENTAL' },
@@ -168,7 +168,7 @@ describe('Authenticated rent receipt persistence and downloads', () => {
       .send({ ...input(), ownerPan: 'bad' });
     expect(invalid.status).toBe(400);
     expect(invalid.body.error.details).toEqual(
-      expect.arrayContaining([expect.objectContaining({ field: 'ownerPan' })])
+      expect.arrayContaining([expect.objectContaining({ field: 'ownerPan' })]),
     );
   });
   it('generates six receipts without an order and idempotently persists the snapshot', async () => {
@@ -184,7 +184,7 @@ describe('Authenticated rent receipt persistence and downloads', () => {
     expect(batch.receiptCount).toBe(6);
     expect(batch.totalPaid).toBe('90000');
     expect(
-      new Set(batch.snapshot.receipts.map((r: { reference: string }) => r.reference)).size
+      new Set(batch.snapshot.receipts.map((r: { reference: string }) => r.reference)).size,
     ).toBe(6);
     const repeated = await request(app)
       .post('/api/v1/rent-receipts')
@@ -201,11 +201,11 @@ describe('Authenticated rent receipt persistence and downloads', () => {
           await request(app)
             .get('/api/v1/rent-receipts' + path)
             .auth(otherToken, { type: 'bearer' })
-        ).status
+        ).status,
       ).toBe(404);
     expect(
       (await request(app).get('/api/v1/rent-receipts').auth(otherToken, { type: 'bearer' })).body
-        .data.total
+        .data.total,
     ).toBe(0);
     const forbidden = await request(app)
       .post('/api/v1/rent-receipts')
@@ -225,7 +225,7 @@ describe('Authenticated rent receipt persistence and downloads', () => {
         await request(app)
           .get('/api/v1/rent-receipts/agreements')
           .auth(otherToken, { type: 'bearer' })
-      ).body.data.agreements
+      ).body.data.agreements,
     ).toEqual([]);
   });
   it('downloads real combined/individual PDFs without duplicating history', async () => {
@@ -244,7 +244,7 @@ describe('Authenticated rent receipt persistence and downloads', () => {
         await request(app)
           .get(`/api/v1/rent-receipts/${batchId}/pdf?month=2025-01`)
           .auth(token, { type: 'bearer' })
-      ).status
+      ).status,
     ).toBe(404);
   });
   it('uses actual partial payment, excludes unconfirmed months, and preserves original agreements', async () => {
@@ -265,7 +265,7 @@ describe('Authenticated rent receipt persistence and downloads', () => {
     });
     expect(
       (await prisma.houseRentalAgreementDetails.findUniqueOrThrow({ where: { agreementId } }))
-        .tenantName
+        .tenantName,
     ).toBe('Original Tenant');
   });
   it('generates twelve cross-year receipts and Tamil mixed text for a Google customer', async () => {

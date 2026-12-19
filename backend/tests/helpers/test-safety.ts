@@ -14,7 +14,7 @@ export function assertTestDatabase(target: string | undefined): string {
     !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
     !/\/(?:test_[a-z0-9_]+|[a-z0-9_]+_tests?)$/i.test(url.pathname) ||
     [...url.searchParams.keys()].some(
-      (key) => !['schema', 'connection_limit', 'pool_timeout', 'connect_timeout'].includes(key)
+      (key) => !['schema', 'connection_limit', 'pool_timeout', 'connect_timeout'].includes(key),
     )
   )
     throw new Error(message);

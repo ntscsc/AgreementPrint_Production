@@ -54,10 +54,24 @@ const isBlank = (value: string | null | undefined): boolean => !value || value.t
 const isValidContact = (value: string): boolean =>
   isValidMobileNumber(value) || isValidEmail(value.trim());
 
-/** Months spanned by [start, end] treating the end date as inclusive. */
-const monthsBetween = (start: Date, end: Date): number => {
-  const days = (end.getTime() - start.getTime()) / 86400000 + 1;
-  return Math.round(days / 30.4375);
+/** Approximate span for compatibility with manually entered and historical dates. */
+export const monthsBetween = (start: Date, end: Date): number => {
+  const calendarSpan =
+    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
+    end.getUTCMonth() - start.getUTCMonth();
+  const distance = (months: number) => {
+    const anniversary = new Date(start);
+    const day = anniversary.getUTCDate();
+    anniversary.setUTCDate(1);
+    anniversary.setUTCMonth(anniversary.getUTCMonth() + months);
+    const lastDay = new Date(anniversary);
+    lastDay.setUTCMonth(lastDay.getUTCMonth() + 1, 0);
+    anniversary.setUTCDate(Math.min(day - 1, lastDay.getUTCDate()));
+    return Math.abs(end.getTime() - anniversary.getTime());
+  };
+  return [calendarSpan - 1, calendarSpan, calendarSpan + 1]
+    .filter((months) => months >= 0)
+    .reduce((closest, months) => (distance(months) <= distance(closest) ? months : closest), 0);
 };
 
 interface CommonRentalFields {
@@ -70,7 +84,7 @@ const validateCommon = (
   issues: ValidationIssue[],
   d: CommonRentalFields,
   periodMonths: number | null,
-  periodField: string
+  periodField: string,
 ): void => {
   if (
     (d.securityDeposit === null || d.securityDeposit === undefined) &&
@@ -101,7 +115,7 @@ const requireText = (
   issues: ValidationIssue[],
   field: string,
   value: string | null,
-  label: string
+  label: string,
 ): void => {
   if (isBlank(value)) issues.push({ field, message: `${label} is required` });
 };
@@ -110,7 +124,7 @@ const requireContact = (
   issues: ValidationIssue[],
   field: string,
   value: string | null,
-  label: string
+  label: string,
 ): void => {
   if (isBlank(value)) {
     issues.push({ field, message: `${label} is required` });
@@ -121,7 +135,7 @@ const requireContact = (
 
 const validateCollection = (
   issues: ValidationIssue[],
-  d: HouseRentalAgreementDetails | LeaseAgreementDetails | ShopRentalAgreementDetails
+  d: HouseRentalAgreementDetails | LeaseAgreementDetails | ShopRentalAgreementDetails,
 ): void => {
   if (!d.agreementLanguage) return;
   for (const field of [
@@ -130,7 +144,6 @@ const validateCollection = (
     'street',
     'locality',
     'city',
-    'district',
     'state',
     'pincode',
     'ownerAddress',
@@ -140,7 +153,6 @@ const validateCollection = (
   }
   if (!d.reviewConfirmed)
     issues.push({ field: 'reviewConfirmed', message: 'Confirm the agreement particulars' });
-  if (!d.durationMonths) issues.push({ field: 'durationMonths', message: 'Duration is required' });
 };
 
 export const validateHouseRental = (d: HouseRentalAgreementDetails | null): ValidationIssue[] => {
@@ -161,17 +173,14 @@ export const validateHouseRental = (d: HouseRentalAgreementDetails | null): Vali
       message: 'Monthly rent is required and must be greater than 0',
     });
   }
-  if (!d.leasePeriodMonths || d.leasePeriodMonths <= 0) {
+  const periodMonths = d.durationMonths ?? d.leasePeriodMonths;
+  if (!periodMonths || periodMonths <= 0) {
     issues.push({
       field: 'leasePeriodMonths',
       message: 'Lease period is required and must be greater than 0',
     });
   }
-  if (d.leasePeriodMonths !== 11 || (d.durationMonths != null && d.durationMonths !== 11))
-    issues.push({ field: 'durationMonths', message: 'House rental term must be 11 months' });
-  if (d.startDate && d.endDate && monthsBetween(d.startDate, d.endDate) !== 11)
-    issues.push({ field: 'endDate', message: 'Dates must span an inclusive 11-month term' });
-  validateCommon(issues, d, d.leasePeriodMonths, 'leasePeriodMonths');
+  validateCommon(issues, d, periodMonths, 'durationMonths');
   validateCollection(issues, d);
   return issues;
 };
@@ -204,7 +213,7 @@ export const validateLease = (d: LeaseAgreementDetails | null): ValidationIssue[
     issues,
     d,
     d.durationMonths ?? (d.leasePeriodYears ? d.leasePeriodYears * 12 : null),
-    'leasePeriodYears'
+    'leasePeriodYears',
   );
   validateCollection(issues, d);
   return issues;
@@ -227,13 +236,14 @@ export const validateShopRental = (d: ShopRentalAgreementDetails | null): Valida
       message: 'Monthly rent is required and must be greater than 0',
     });
   }
-  if (!d.leasePeriodMonths || d.leasePeriodMonths <= 0) {
+  const periodMonths = d.durationMonths ?? d.leasePeriodMonths;
+  if (!periodMonths || periodMonths <= 0) {
     issues.push({
       field: 'leasePeriodMonths',
       message: 'Lease period is required and must be greater than 0',
     });
   }
-  validateCommon(issues, d, d.leasePeriodMonths, 'leasePeriodMonths');
+  validateCommon(issues, d, periodMonths, 'durationMonths');
   validateCollection(issues, d);
   return issues;
 };
@@ -246,7 +256,7 @@ export class AgreementLifecycleService {
   async loadOwned(
     agreementId: string,
     customerId: string,
-    expectedType?: AgreementTypeCode
+    expectedType?: AgreementTypeCode,
   ): Promise<AgreementFull> {
     const agreement = await prisma.agreement.findUnique({
       where: { id: agreementId },
@@ -262,7 +272,7 @@ export class AgreementLifecycleService {
       throw new AppError(
         `Invalid agreement type. This is not a ${expectedType.toLowerCase().replace('_', ' ')} agreement`,
         400,
-        'INVALID_AGREEMENT_TYPE'
+        'INVALID_AGREEMENT_TYPE',
       );
     }
     return agreement;
@@ -286,13 +296,50 @@ export class AgreementLifecycleService {
 
   /** Structured validation of everything required before completion. */
   async validate(agreement: AgreementFull): Promise<ValidationIssue[]> {
+    const details = agreement.houseRentalDetails ?? agreement.leaseDetails ?? agreement.shopRentalDetails;
+    const wordIssues: ValidationIssue[] = [];
+    if (agreement.status === 'DRAFT' && details && (details.wordParticulars || details.agreementLanguage)) {
+      const particulars = details.wordParticulars as { ownerTitle?: string; tenantTitle?: string; paintingDeduction?: number } | null;
+      if (!details.agreementLanguage)
+        wordIssues.push({ field: 'agreementLanguage', message: 'Select the agreement language' });
+      for (const [field, label] of [['ownerTitle', 'Owner title'], ['tenantTitle', 'Tenant title']] as const) {
+        if (!['Mr', 'Mrs'].includes(particulars?.[field] ?? ''))
+          wordIssues.push({ field, message: `${label} is required` });
+      }
+      if (details.agreementLanguage === 'ENGLISH' && particulars?.paintingDeduction == null)
+        wordIssues.push({ field: 'paintingDeduction', message: 'Enter the painting deduction, including zero if none' });
+      if (!details.electricityResponsibility)
+        wordIssues.push({ field: 'electricityResponsibility', message: 'Select who pays the electricity charges' });
+      if (details.agreementLanguage === 'TAMIL' && agreement.agreementType.code === 'SHOP_RENTAL' && !details.electricityDepositResponsibility)
+        wordIssues.push({ field: 'electricityDepositResponsibility', message: 'Select who pays the electricity deposit' });
+      if (!details.noticePeriodMonths)
+        wordIssues.push({ field: 'noticePeriodMonths', message: 'Enter the notice period in months' });
+      if (agreement.agreementType.code !== 'LEASE' && !details.rentDueDay)
+        wordIssues.push({ field: 'rentDueDay', message: 'Enter the rent due day' });
+      if (agreement.agreementType.code === 'SHOP_RENTAL') {
+        requireText(wordIssues, 'shopName', details.shopName, 'Shop name');
+        if (details.agreementLanguage === 'TAMIL') {
+          if (!details.ownerAge) wordIssues.push({ field: 'ownerAge', message: 'Enter the owner’s age' });
+          requireText(wordIssues, 'permittedUse', details.permittedUse, 'Permitted business use');
+        }
+      }
+      if (agreement.agreementType.code !== 'LEASE' && !details.rentDueDay)
+        wordIssues.push({ field: 'rentDueDay', message: 'Enter the rent due day' });
+      if (agreement.agreementType.code === 'SHOP_RENTAL') {
+        requireText(wordIssues, 'shopName', details.shopName, 'Shop name');
+        if (details.agreementLanguage === 'TAMIL') {
+          if (!details.ownerAge) wordIssues.push({ field: 'ownerAge', message: 'Enter the owner’s age' });
+          requireText(wordIssues, 'permittedUse', details.permittedUse, 'Permitted business use');
+        }
+      }
+    }
     switch (agreement.agreementType.code as AgreementTypeCode) {
       case 'HOUSE_RENTAL':
-        return validateHouseRental(agreement.houseRentalDetails);
+        return [...validateHouseRental(agreement.houseRentalDetails), ...wordIssues];
       case 'LEASE':
-        return validateLease(agreement.leaseDetails);
+        return [...validateLease(agreement.leaseDetails), ...wordIssues];
       case 'SHOP_RENTAL':
-        return validateShopRental(agreement.shopRentalDetails);
+        return [...validateShopRental(agreement.shopRentalDetails), ...wordIssues];
       case 'CUSTOMIZED_LEGAL': {
         // Legal content is not interpreted: only the presence of a valid source document.
         const doc = agreement.customizedDetails?.sourceDocument;
@@ -323,7 +370,7 @@ export class AgreementLifecycleService {
   async submit(
     agreementId: string,
     customerId: string,
-    expectedType: AgreementTypeCode
+    expectedType: AgreementTypeCode,
   ): Promise<AgreementFull> {
     const agreement = await this.loadOwned(agreementId, customerId, expectedType);
 
@@ -335,15 +382,15 @@ export class AgreementLifecycleService {
       throw new AppError(
         'Provide a valid mobile number in Customer Contact Details before submitting.',
         400,
-        'CONTACT_REQUIRED'
+        'CONTACT_REQUIRED',
       );
-    const errors = await this.validate(agreement);
+    const errors = expectedType === 'CUSTOMIZED_LEGAL' ? await this.validate(agreement) : [];
     if (errors.length > 0) {
       throw new AppError(
         'Agreement is incomplete or invalid. Please correct the highlighted fields',
         400,
         'INCOMPLETE_AGREEMENT',
-        { errors }
+        { errors },
       );
     }
 
@@ -356,6 +403,14 @@ export class AgreementLifecycleService {
           });
 
     await prisma.$transaction(async (tx) => {
+      if (expectedType !== 'CUSTOMIZED_LEGAL') {
+        await tx.$queryRaw`SELECT id FROM agreements WHERE id = ${agreementId} FOR UPDATE`;
+        const current = await tx.agreement.findUniqueOrThrow({ where: { id: agreementId }, include: agreementFullInclude });
+        this.assertEditable(current);
+        const issues = await this.validate(current);
+        if (issues.length)
+          throw new AppError('Agreement is incomplete or invalid. Please correct the highlighted fields', 400, 'INCOMPLETE_AGREEMENT', { errors: issues });
+      }
       const updated = await tx.agreement.updateMany({
         where: { id: agreementId, status: 'DRAFT' },
         data: { status: 'SUBMITTED', submittedAt: new Date(), templateId: template?.id ?? null },
@@ -364,7 +419,7 @@ export class AgreementLifecycleService {
         throw new AppError(
           'Only draft agreements can be submitted',
           400,
-          'CANNOT_SUBMIT_NON_DRAFT'
+          'CANNOT_SUBMIT_NON_DRAFT',
         );
       }
       if (expectedType === 'CUSTOMIZED_LEGAL')
@@ -381,7 +436,7 @@ export class AgreementLifecycleService {
           entityId: agreementId,
           metadata: { type: expectedType, templateId: template?.id ?? null },
         },
-        tx
+        tx,
       );
     });
 

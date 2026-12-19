@@ -32,7 +32,7 @@ describe('Admin operations', () => {
 
   it('rejects customer tokens on admin endpoints and admin tokens on customer endpoints', async () => {
     expect(
-      (await request(app).get('/api/v1/admin/dashboard/metrics').set(auth(customerToken))).status
+      (await request(app).get('/api/v1/admin/dashboard/metrics').set(auth(customerToken))).status,
     ).toBe(403);
     expect((await request(app).get('/api/v1/admin/dashboard/metrics')).status).toBe(401);
     expect((await request(app).get('/api/v1/orders').set(auth(adminToken))).status).toBe(401);
@@ -131,7 +131,7 @@ describe('Admin operations', () => {
       .send({ isActive: true })
       .expect(200);
     expect((await request(app).get('/api/v1/agreements').set(auth(customerToken))).status).toBe(
-      200
+      200,
     );
   });
 
@@ -204,7 +204,7 @@ describe('Admin operations', () => {
 
   it('validates admin list filters', async () => {
     expect(
-      (await request(app).get('/api/v1/admin/orders?status=BOGUS').set(auth(adminToken))).status
+      (await request(app).get('/api/v1/admin/orders?status=BOGUS').set(auth(adminToken))).status,
     ).toBe(400);
     const orders = await request(app).get('/api/v1/admin/orders?search=NTS').set(auth(adminToken));
     expect(orders.status).toBe(200);

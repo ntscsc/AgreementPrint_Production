@@ -27,7 +27,8 @@ router.post('/visit', async (req, res) => {
   // Only pages actually rendered by the public/customer SPA can submit analytics.
   if (
     !(path === '/' || /^\/customer(?:\/|$)/.test(path)) ||
-    /[?#\\]/.test(path) || Array.from(path).some(char => char.charCodeAt(0) <= 32) ||
+    /[?#\\]/.test(path) ||
+    Array.from(path).some((char) => char.charCodeAt(0) <= 32) ||
     !req.get('user-agent') ||
     bots.test(req.get('user-agent') || '')
   ) {

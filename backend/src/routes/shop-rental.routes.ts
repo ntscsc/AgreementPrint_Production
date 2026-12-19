@@ -33,7 +33,7 @@ router.post('/', validate(createShopRentalSchema), shopRentalController.createSh
 router.get(
   '/:agreementId',
   validate(getShopRentalSchema),
-  shopRentalController.getShopRentalAgreement
+  shopRentalController.getShopRentalAgreement,
 );
 
 /**
@@ -43,7 +43,7 @@ router.get(
 router.patch(
   '/:agreementId',
   validate(updateShopRentalSchema),
-  shopRentalController.updateShopRentalAgreement
+  shopRentalController.updateShopRentalAgreement,
 );
 
 /**
@@ -53,7 +53,7 @@ router.patch(
 router.post(
   '/:agreementId/complete',
   validate(completeShopRentalSchema),
-  shopRentalController.completeShopRentalAgreement
+  shopRentalController.completeShopRentalAgreement,
 );
 
 export default router;

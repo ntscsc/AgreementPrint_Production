@@ -20,7 +20,7 @@ export class AdminAgreementTypeController {
   getAllAgreementTypes = async (
     _req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const agreementTypes = await this.agreementTypeService.getAllAgreementTypes();

@@ -85,7 +85,7 @@ export const validateUploadedFile = (file: Express.Multer.File | undefined): Val
     throw new AppError(
       `File size exceeds maximum allowed size of ${config.upload.maxFileSize / 1024 / 1024}MB`,
       413,
-      'FILE_TOO_LARGE'
+      'FILE_TOO_LARGE',
     );
   }
 
@@ -94,7 +94,7 @@ export const validateUploadedFile = (file: Express.Multer.File | undefined): Val
     throw new AppError(
       'Invalid file type. Only PDF, JPEG, JPG and PNG files are allowed',
       400,
-      'INVALID_FILE_TYPE'
+      'INVALID_FILE_TYPE',
     );
   }
 
@@ -104,7 +104,7 @@ export const validateUploadedFile = (file: Express.Multer.File | undefined): Val
     throw new AppError(
       `Invalid file extension. Allowed extensions: ${ALLOWED_EXTENSIONS.join(', ')}`,
       400,
-      'INVALID_FILE_EXTENSION'
+      'INVALID_FILE_EXTENSION',
     );
   }
   if (extKind !== mimeKind) {
@@ -117,14 +117,14 @@ export const validateUploadedFile = (file: Express.Multer.File | undefined): Val
     throw new AppError(
       'File content does not match its declared type and extension',
       400,
-      'FILE_TYPE_MISMATCH'
+      'FILE_TYPE_MISMATCH',
     );
   }
   if (contentKind !== mimeKind) {
     throw new AppError(
       'File content does not match its declared type',
       400,
-      'INVALID_FILE_CONTENT'
+      'INVALID_FILE_CONTENT',
     );
   }
 

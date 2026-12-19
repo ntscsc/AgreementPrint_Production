@@ -26,7 +26,7 @@ export class CheckoutService {
   private async saveSelection(
     agreementId: string,
     customerId: string,
-    data: Prisma.AgreementUncheckedUpdateInput
+    data: Prisma.AgreementUncheckedUpdateInput,
   ) {
     await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM agreements WHERE id = ${agreementId} AND "customerId" = ${customerId} FOR UPDATE`;
@@ -44,7 +44,7 @@ export class CheckoutService {
         throw new AppError(
           'Payment has locked checkout details. Resume payment or contact support.',
           409,
-          'PAYMENT_SNAPSHOT_LOCKED'
+          'PAYMENT_SNAPSHOT_LOCKED',
         );
       await tx.agreement.update({ where: { id: agreementId }, data });
     });
@@ -55,7 +55,7 @@ export class CheckoutService {
       throw new AppError(
         'This agreement has already been paid for and can no longer be changed',
         409,
-        'AGREEMENT_COMMITTED'
+        'AGREEMENT_COMMITTED',
       );
     }
     if (agreement.order && agreement.order.status === 'CANCELLED') {
@@ -75,13 +75,13 @@ export class CheckoutService {
       throw new AppError(
         'An existing payment attempt has locked checkout details. Resume payment or contact support.',
         409,
-        'PAYMENT_SNAPSHOT_LOCKED'
+        'PAYMENT_SNAPSHOT_LOCKED',
       );
     if (agreement.agreementType.code === 'CUSTOMIZED_LEGAL') {
       throw new AppError(
         'Customized agreements do not use stamp paper',
         400,
-        'STAMP_PAPER_NOT_APPLICABLE'
+        'STAMP_PAPER_NOT_APPLICABLE',
       );
     }
     const option = await pricingService.resolveOption(optionCode, agreement.agreementType.code);
@@ -109,7 +109,7 @@ export class CheckoutService {
       deliveryPincode?: string;
       deliveryCity?: string;
       deliveryState?: string;
-    }
+    },
   ) {
     const agreement = await agreementLifecycle.loadOwned(agreementId, customerId);
     const order = await prisma.order.findUnique({
@@ -136,7 +136,7 @@ export class CheckoutService {
         throw new AppError(
           'A payment attempt has locked the delivery address. Resume the saved checkout or contact support.',
           409,
-          'PAYMENT_SNAPSHOT_LOCKED'
+          'PAYMENT_SNAPSHOT_LOCKED',
         );
       return {
         currency: 'INR',
@@ -170,7 +170,7 @@ export class CheckoutService {
         agreementId,
         delivery,
         prisma,
-        agreement.broker
+        agreement.broker,
       );
       void _raw;
       return quote;
@@ -198,11 +198,11 @@ export class CheckoutService {
       throw new AppError(
         'An existing payment attempt has locked checkout details. Resume payment or contact support.',
         409,
-        'PAYMENT_SNAPSHOT_LOCKED'
+        'PAYMENT_SNAPSHOT_LOCKED',
       );
 
-    const broker = await prisma.broker.findUnique({
-      where: { agentCode: normalizeAgentCode(agentCode) },
+    const broker = await prisma.broker.findFirst({
+      where: { agentCode: { equals: agentCode.trim(), mode: 'insensitive' } },
     });
     if (!broker || !broker.isActive) {
       await this.saveSelection(agreementId, customerId, { brokerId: null });
@@ -238,7 +238,7 @@ export class CheckoutService {
       throw new AppError(
         'An existing payment attempt has locked checkout details. Resume payment or contact support.',
         409,
-        'PAYMENT_SNAPSHOT_LOCKED'
+        'PAYMENT_SNAPSHOT_LOCKED',
       );
     if (!agreement.brokerId) {
       throw new NotFoundError('No referral code is applied to this agreement');

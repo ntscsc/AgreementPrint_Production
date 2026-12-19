@@ -8,7 +8,6 @@ import { AppError, NotFoundError } from '../utils/AppError';
 import { normalizeMobileNumber } from '../utils/mobile.util';
 import { normalizeEmail } from '../utils/email.util';
 import { activityLog } from './activity-log.service';
-import { normalizeAgentCode } from './checkout.service';
 
 export interface BrokerInput {
   name?: string;
@@ -30,10 +29,10 @@ const toMobile = (mobile: string): string => {
 export class BrokerService {
   async create(
     input: Required<Pick<BrokerInput, 'name' | 'mobile' | 'agentCode'>> & BrokerInput,
-    adminId: string
+    adminId: string,
   ) {
-    const agentCode = normalizeAgentCode(input.agentCode);
-    const exists = await prisma.broker.findUnique({ where: { agentCode } });
+    const agentCode = input.agentCode.trim();
+    const exists = await prisma.broker.findFirst({ where: { agentCode: { equals: agentCode, mode: 'insensitive' } } });
     if (exists) throw new AppError('Agent code already exists', 409, 'AGENT_CODE_EXISTS');
     const broker = await prisma.broker.create({
       data: {
@@ -68,17 +67,17 @@ export class BrokerService {
       data.commissionRate = new Prisma.Decimal(input.commissionRate);
     if (input.isActive !== undefined) data.isActive = input.isActive;
     if (input.agentCode !== undefined) {
-      const agentCode = normalizeAgentCode(input.agentCode);
+      const agentCode = input.agentCode.trim();
       if (agentCode !== broker.agentCode) {
         const referred = await prisma.order.count({ where: { brokerId: id } });
         if (referred > 0) {
           throw new AppError(
             'Agent code cannot change after it has been used for orders',
             409,
-            'AGENT_CODE_IN_USE'
+            'AGENT_CODE_IN_USE',
           );
         }
-        const taken = await prisma.broker.findUnique({ where: { agentCode } });
+        const taken = await prisma.broker.findFirst({ where: { agentCode: { equals: agentCode, mode: 'insensitive' } } });
         if (taken) throw new AppError('Agent code already exists', 409, 'AGENT_CODE_EXISTS');
         data.agentCode = agentCode;
       }

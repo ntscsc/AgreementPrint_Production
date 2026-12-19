@@ -39,7 +39,7 @@ export class AuthController {
               req.body.username,
               req.body.password,
               req.ip,
-              req.get('user-agent')
+              req.get('user-agent'),
             );
         const { customer, tokens } = result;
         res
@@ -266,8 +266,10 @@ export class AuthController {
       const { code, state, error } = req.query as { code?: string; state?: string; error?: string };
       const cookieNonce = readCookie(req, OAUTH_COOKIE);
       res.clearCookie(OAUTH_COOKIE, {
-        path: OAUTH_COOKIE_PATH, httpOnly: true,
-        secure: config.nodeEnv === 'production', sameSite: 'lax',
+        path: OAUTH_COOKIE_PATH,
+        httpOnly: true,
+        secure: config.nodeEnv === 'production',
+        sameSite: 'lax',
       });
       if (error) {
         throw new AppError('Google sign-in was cancelled or denied', 400, 'GOOGLE_AUTH_DENIED');
@@ -280,7 +282,7 @@ export class AuthController {
         state,
         cookieNonce,
         req.ip,
-        req.get('user-agent')
+        req.get('user-agent'),
       );
       const payload = {
         customer: {
@@ -308,7 +310,7 @@ export class AuthController {
           },
         }).replace(
           /[<>&\u2028\u2029]/g,
-          (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`
+          (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`,
         );
         res
           .status(200)
@@ -319,7 +321,7 @@ export class AuthController {
           })
           .type('html')
           .send(
-            `<!doctype html><html><head><meta charset="utf-8"><title>Google sign-in</title></head><body><p id="status">Completing sign-in?</p><script>const message=${message};if(window.opener){window.opener.postMessage(message,${JSON.stringify(targetOrigin)});window.close()}else{document.getElementById('status').textContent='Sign-in complete. You may close this window.'}</script></body></html>`
+            `<!doctype html><html><head><meta charset="utf-8"><title>Google sign-in</title></head><body><p id="status">Completing sign-in?</p><script>const message=${message};if(window.opener){window.opener.postMessage(message,${JSON.stringify(targetOrigin)});window.close()}else{document.getElementById('status').textContent='Sign-in complete. You may close this window.'}</script></body></html>`,
           );
         return;
       }

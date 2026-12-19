@@ -43,7 +43,7 @@ interface TokenInfo {
 export class HttpGoogleOAuthProvider implements GoogleOAuthProvider {
   constructor(
     private readonly cfg: GoogleOAuthConfig,
-    private readonly fetchImpl: typeof fetch = fetch
+    private readonly fetchImpl: typeof fetch = fetch,
   ) {}
 
   isConfigured(): boolean {
@@ -67,6 +67,8 @@ export class HttpGoogleOAuthProvider implements GoogleOAuthProvider {
   async exchangeCode(code: string, expectedNonce: string): Promise<GoogleIdentity> {
     const tokenRes = await this.fetchImpl('https://oauth2.googleapis.com/token', {
       method: 'POST',
+      signal: AbortSignal.timeout(10000),
+      redirect: 'error',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         code,
@@ -85,7 +87,8 @@ export class HttpGoogleOAuthProvider implements GoogleOAuthProvider {
     }
 
     const infoRes = await this.fetchImpl(
-      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(tokens.id_token)}`
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(tokens.id_token)}`,
+      { signal: AbortSignal.timeout(10000), redirect: 'error' },
     );
     if (!infoRes.ok) {
       throw new AppError('Invalid Google identity token', 401, 'GOOGLE_TOKEN_INVALID');

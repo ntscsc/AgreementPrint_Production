@@ -35,7 +35,7 @@ export default function Header({ notify }) {
       if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <div className="navbar">
-        <AppBrand href="/#home" title="Agreement Print.in" />
+        <AppBrand href="/#home" />
         <button
           ref={toggle}
           type="button"

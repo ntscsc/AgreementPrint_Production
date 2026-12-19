@@ -1,3 +1,4 @@
+import { recipientFromAgreement } from "./delivery.js";
 import { checkoutFailure } from "./checkout.js";
 import { PolicyReferences } from "../legal/Pages.jsx";
 import React, { useEffect, useRef, useState } from "react";
@@ -23,7 +24,6 @@ import { payOrder } from "./payment.js";
 import { isSafeTrackingUrl } from "../shared/tracking-url.js";
 import "../admin/tracking-url.css";
 import DeliveryDetails from "./DeliveryDetails.jsx";
-import CustomerContact from "./CustomerContact.jsx";
 import {
   senderFields,
   deliveryFields,
@@ -296,7 +296,7 @@ export function Checkout({ agreementId }) {
       } catch {
         /* Optional convenience only. */
       }
-    setDelivery((current) => ({ ...current, [key]: value }));
+    setDelivery((current) => ({ ...current, ...(key === "deliveryAddressSource" ? recipientFromAgreement(a, value) : {}), [key]: value }));
     setFields((current) => ({
       ...current,
       [key]: undefined,
@@ -352,7 +352,7 @@ export function Checkout({ agreementId }) {
       );
       return;
     }
-    const found = deliveryErrors(delivery, undefined, true);
+    const found = deliveryErrors(delivery, undefined, false);
     if (p?.frozen) delete found.deliveryRegion;
     setFields(found);
     if (!consent) {
@@ -484,13 +484,6 @@ export function Checkout({ agreementId }) {
                       Refresh pricing / quotation
                     </button>
                   </section>
-                  <CustomerContact
-                    customer={customer}
-                    delivery={delivery}
-                    fields={fields}
-                    disabled={busy || locked || p?.frozen || restoringDelivery}
-                    onChange={changeDelivery}
-                  />
                   <DeliveryDetails
                     agreement={a}
                     delivery={delivery}
@@ -936,7 +929,12 @@ export function OrderTracking({ orderId }) {
                 </section>
                 <section className="ops-card customer-delivery-tracking">
                   <h2>Track Your Delivery</h2>
-                  {isSafeTrackingUrl(order.trackingUrl) ? (
+                  {order.courierName && order.trackingNumber ? (
+                    <dl>
+                      <dt>Courier Name</dt><dd>{order.courierName}</dd>
+                      <dt>POD ID / Tracking Number</dt><dd>{order.trackingNumber}</dd>
+                    </dl>
+                  ) : isSafeTrackingUrl(order.trackingUrl) ? (
                     <>
                       <p>
                         Your delivery tracking link is available. Track the
@@ -954,9 +952,9 @@ export function OrderTracking({ orderId }) {
                     </>
                   ) : (
                     <>
-                      <strong>Tracking link not available yet</strong>
+                      <strong>Tracking details pending</strong>
                       <p>
-                        The delivery tracking link will appear here once it is
+                        The delivery tracking details will appear here once provided
                         provided by our team.
                       </p>
                     </>

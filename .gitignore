@@ -9,3 +9,8 @@ backend/uploads/
 .verify/
 output/
 *.log
+/FINAL_PRODUCTION_AUDIT_REPORT.md
+**/test-results/
+**/playwright-report/
+*.dump
+*.backup

@@ -21,7 +21,7 @@ export const resolveAgreementOrder = <
     order: { id: string; status: string; paidAt: Date | null; payments: { id: string }[] } | null;
   },
 >(
-  agreement: T
+  agreement: T,
 ) => {
   const paid = !!agreement.order?.paidAt && !!agreement.order.payments.length;
   const details = (

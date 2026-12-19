@@ -88,7 +88,7 @@ export class UnconfiguredGateway extends FakeRazorpayGateway {
 export class FakeGoogleProvider implements GoogleOAuthProvider {
   constructor(
     public identity: GoogleIdentity,
-    private configured = true
+    private configured = true,
   ) {}
   lastNonce: string | null = null;
   isConfigured(): boolean {

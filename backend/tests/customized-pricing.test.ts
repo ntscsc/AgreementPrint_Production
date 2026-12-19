@@ -95,15 +95,15 @@ describe('Customized checkout uses the published request-specific quotation', ()
           .expect(201);
         expect(init.body.data.checkout.amount).toBe(Math.round((fee + 50) * 100));
         expect(gateway.orders.get(init.body.data.checkout.razorpayOrderId)?.amount).toBe(
-          Math.round((fee + 50) * 100)
+          Math.round((fee + 50) * 100),
         );
         expect(
-          (await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).paidAt
+          (await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).paidAt,
         ).toBeNull();
       } finally {
         providers.setPaymentGateway(original);
       }
       expect(await prisma.agreementType.findMany()).toEqual(otherTypes);
-    }
+    },
   );
 });

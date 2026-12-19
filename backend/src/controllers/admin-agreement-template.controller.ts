@@ -20,7 +20,7 @@ export class AdminAgreementTemplateController {
   getTemplatesByAgreementType = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const { agreementTypeId } = req.params;

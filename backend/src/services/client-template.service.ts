@@ -6,6 +6,8 @@ import { AgreementFull, agreementLifecycle } from './agreement-lifecycle.service
 import { amountWords, integerWords } from '../utils/agreement-number-words';
 import logger from '../utils/logger';
 import { render, protectPdf, rendererFingerprint } from '../../renderer/render-docx.cjs';
+import { populateAgreement } from '../../renderer/populate-docx.cjs';
+import { isValidAgreementText, wordParticularsSchema } from '../validators/collection-fields';
 
 export interface SourceRule {
   context: string;
@@ -25,6 +27,7 @@ export interface ClientTemplate {
   pageCount: number | null;
   rules: SourceRule[];
   renderedFields: string[];
+  splitClauseAfter?: string;
 }
 export interface RenderedAgreement {
   pages: { image: string; width: number; height: number }[];
@@ -36,6 +39,9 @@ export interface Replacement extends SourceRule {
   value: string;
 }
 const backendRoot = path.resolve(__dirname, '../..');
+export function agreementWordParticulars(details: Record<string, unknown>) {
+  return wordParticularsSchema.parse(details.wordParticulars ?? {});
+}
 export const templateDirectory = () =>
   process.env.CLIENT_TEMPLATE_DIR
     ? path.resolve(process.env.CLIENT_TEMPLATE_DIR)
@@ -46,18 +52,18 @@ export const readClientTemplates = async (): Promise<ClientTemplate[]> =>
 export async function resolveClientTemplate(
   type: string,
   language: string | null,
-  stampValue: number | null
+  stampValue: number | null,
 ) {
   const templates = await readClientTemplates();
   const selected = templates.find(
-    (t) => t.agreementType === type && t.language === language && t.stampValue === stampValue
+    (t) => t.agreementType === type && t.language === language && t.stampValue === stampValue,
   );
   if (!selected)
     throw new AppError(
       'Agreement template is not available for the selected language and stamp-paper type.',
       409,
       'CLIENT_TEMPLATE_UNAVAILABLE',
-      { agreementType: type, language, stampValue }
+      { agreementType: type, language, stampValue },
     );
   const source = path.join(templateDirectory(), selected.file);
   let bytes: Buffer;
@@ -68,7 +74,7 @@ export async function resolveClientTemplate(
       'The selected agreement template file is unavailable.',
       503,
       'CLIENT_TEMPLATE_MISSING',
-      { agreementType: type, language, stampValue, expectedTemplate: selected.file }
+      { agreementType: type, language, stampValue, expectedTemplate: selected.file },
     );
   }
   if (crypto.createHash('sha256').update(bytes).digest('hex') !== selected.sha256)
@@ -76,7 +82,7 @@ export async function resolveClientTemplate(
       'The agreement template has changed and its field mapping must be reviewed.',
       409,
       'CLIENT_TEMPLATE_CHANGED',
-      { expectedTemplate: selected.file }
+      { expectedTemplate: selected.file },
     );
   return { template: selected, source, bytes };
 }
@@ -90,10 +96,34 @@ export function agreementDetails(a: AgreementFull): Record<string, unknown> {
 
 const dateValue = (v: unknown) =>
   new Date(String(v)).toISOString().slice(0, 10).split('-').reverse().join('/');
+const relationshipNames: Record<string, { english: string; tamil: string }> = {
+  SON_OF: { english: 'son of', tamil: 'மகன்' },
+  DAUGHTER_OF: { english: 'daughter of', tamil: 'மகள்' },
+  SPOUSE_OF: { english: 'spouse of', tamil: 'வாழ்க்கைத் துணை' },
+};
+
+function parentParticular(
+  details: Record<string, unknown>,
+  party: 'owner' | 'tenant',
+  tamil: boolean,
+): string {
+  const name = String(details[party + 'ParentName'] ?? '').trim();
+  if (!name) return '';
+  const relationship = relationshipNames[String(details[party + 'Relationship'])];
+  if (tamil) {
+    return relationship
+      ? `${name} அவர்களின் ${relationship.tamil} `
+      : `(பெற்றோர் / வாழ்க்கைத் துணை பெயர்: ${name}) `;
+  }
+  return relationship
+    ? `, ${relationship.english} ${name}`
+    : ` (Parent / Spouse: ${name})`;
+}
+
 export function buildClientReplacements(
   template: ClientTemplate,
   details: Record<string, unknown>,
-  _customerPreview = false
+  _customerPreview = false,
 ): Replacement[] {
   const errors: { field: string; message: string }[] = [];
   const labels: Record<string, string> = {
@@ -123,14 +153,25 @@ export function buildClientReplacements(
     endDate: 'End date',
   };
   const tamil = template.language === 'TAMIL';
+  const particulars = agreementWordParticulars(details);
+  const addressParts = ["doorNumber", "street", "locality", "city", "district", "state", "pincode"]
+    .map((key) => String(details[key] ?? "").trim()).filter(Boolean);
+  const uniqueParts = [...new Set(addressParts)];
+  const propertyAddress = uniqueParts.length ? (tamil ? [...uniqueParts].reverse() : uniqueParts).join(", ") : null;
   const replacements = template.rules.map((rule) => {
+    if (rule.transform === 'omit') return { ...rule, value: '' };
+    if (rule.transform === 'rentalPartyLabel') return { ...rule, value: 'The Tenant agrees' };
     const raw = /^witness[12]$/.test(rule.field)
       ? [details[`${rule.field}Name`], details[`${rule.field}Address`]].filter(Boolean).join('\n')
       : rule.field === 'durationMonths'
         ? (details.durationMonths ??
           details.leasePeriodMonths ??
           (Number(details.leasePeriodYears) * 12 || null))
-        : details[rule.field];
+        : ['propertyAddress', 'shopAddress'].includes(rule.field) && propertyAddress
+          ? propertyAddress
+        : rule.field === 'paintingDeduction'
+          ? particulars.paintingDeduction
+          : details[rule.field];
     if (raw === null || raw === undefined || String(raw).trim() === '') {
       if (!rule.optional && !errors.some((error) => error.field === rule.field))
         errors.push({
@@ -139,11 +180,58 @@ export function buildClientReplacements(
         });
       return {
         ...rule,
-        value: /^witness[12]$/.test(rule.field) ? rule.field.slice(-1) + '.' : '',
+        value: /^witness[12]$/.test(rule.field)
+          ? rule.field.slice(-1) + '.'
+          : ['paintingDeduction', 'noticePeriodMonths', 'electricityResponsibility', 'electricityDepositResponsibility'].includes(rule.field)
+            ? rule.sample
+            : '',
       };
     }
     let value = raw instanceof Date ? raw.toISOString() : String(raw);
     switch (rule.transform) {
+      case 'executionLocation':
+        value = (rule.sample.startsWith(' AT ') ? ' AT ' : ' ') + value.trim();
+        break;
+      case 'englishParent':
+      case 'tamilParent':
+        value = parentParticular(details, rule.field === 'ownerParentName' ? 'owner' : 'tenant', tamil);
+        break;
+      case 'ownerTitledName':
+      case 'tenantTitledName': {
+        const party = rule.transform === 'ownerTitledName' ? 'owner' : 'tenant';
+        const title = particulars[party === 'owner' ? 'ownerTitle' : 'tenantTitle'];
+        const prefix = title
+          ? tamil ? (title === 'Mr' ? 'திரு.' : 'திருமதி.') : title + '. '
+          : rule.sample.match(/^(?:Mrs?\.|திரு\.|திருமதி\.)\s*/u)?.[0] || '';
+        value = prefix + value.trim().replace(/^(?:(?:Mrs?\b\.?|திரு\.|திருமதி\.)\s*)+/iu, '');
+        if (!tamil && template.agreementType === 'LEASE')
+          value += parentParticular(details, party, false);
+        break;
+      }
+      case 'englishNotice':
+        value = `${integerWords(Number(value))} ${Number(value) === 1 ? 'Month' : 'Months'}`;
+        break;
+      case 'englishNoticePossessive':
+        value += Number(value) === 1 ? ' month’s' : ' months’';
+        break;
+      case 'tamilNotice':
+        value += ' மாத';
+        break;
+      case 'rentalElectricity':
+        value = `The ${value === 'OWNER' ? 'Owner' : 'Tenant'} shall pay the electricity consumption charges.`;
+        break;
+      case 'leaseElectricity':
+        value = `the ${value === 'OWNER' ? 'Lessor' : 'Lessee'} shall pay the Electricity consumption charges and the Lessee shall pay`;
+        break;
+      case 'tamilElectricity':
+        value = value === 'OWNER' ? 'உரிமையாளர்' : 'வாடகைதாரர்';
+        break;
+      case 'tamilElectricitySentence':
+        value = rule.sample.replace('வாடகைதாரர்', value === 'OWNER' ? 'உரிமையாளர்' : 'வாடகைதாரர்');
+        break;
+      case 'tamilLeaseElectricity':
+        value = `வீட்டில் 2-வது பார்ட்டி உபயோகப்படுத்தும் மின்சாரத்துக்கு உண்டான மின் கட்டணத்தை ${value === 'OWNER' ? '1-வது' : '2-வது'} பார்ட்டி மின் வாரியத்தின் வசம் செலுத்த வேண்டும்.`;
+        break;
       case 'date':
         value = dateValue(value);
         break;
@@ -153,11 +241,20 @@ export function buildClientReplacements(
       case 'words':
         value = amountWords(value, tamil);
         break;
-      case 'numberWords':
-        value = `${value}(${integerWords(Number(value))})`;
+      case 'monthsInWords':
+        value = `${integerWords(Number(value))} ${Number(value) === 1 ? 'Month' : 'Months'}`;
         break;
+      case 'monthsWithWords':
+      case 'months': {
+        const label = rule.transform === 'monthsWithWords' ? `${value}(${integerWords(Number(value))})` : value;
+        value = `${label} ${Number(value) === 1 ? 'month' : 'months'}`;
+        break;
+      }
       case 'tamilMonths':
         value = `${value} மாதம்`;
+        break;
+      case 'tamilLeaseTerm':
+        value = `${dateValue(details.endDate)} (${value} மாதம்)`;
         break;
       case 'quotedShop':
         value = `”${value}”`;
@@ -170,15 +267,6 @@ export function buildClientReplacements(
       }
       case 'tamilDueDay':
         value += '-க்குள்';
-        break;
-      case 'relationship':
-        value =
-          (
-            { SON_OF: 'மகன்', DAUGHTER_OF: 'மகள்', SPOUSE_OF: 'வாழ்க்கைத் துணை' } as Record<
-              string,
-              string
-            >
-          )[value] || '';
         break;
       case 'witness':
         break;
@@ -203,6 +291,8 @@ export function buildClientReplacements(
       }
     }
     if (/^witness[12]$/.test(rule.field)) value = `${rule.field.slice(-1)}. ${value}`;
+    if (!isValidAgreementText(value))
+      errors.push({ field: rule.field, message: `${labels[rule.field] || 'This particular'} contains an invalid character` });
     return { ...rule, value };
   });
   if (errors.length)
@@ -210,9 +300,27 @@ export function buildClientReplacements(
       'Complete the particulars required by the selected client template.',
       400,
       'INCOMPLETE_AGREEMENT',
-      { errors }
+      { errors },
     );
   return replacements;
+}
+
+export async function agreementTextPreview(agreement: AgreementFull) {
+  const details = agreementDetails(agreement);
+  if (agreement.status !== 'DRAFT' && !details.agreementLanguage)
+    return { mode: 'AGREEMENT_DETAILS_REQUIRED' as const };
+  const errors = await agreementLifecycle.validate(agreement);
+  if (errors.length)
+    throw new AppError('Complete the agreement particulars before previewing.', 400, 'INCOMPLETE_AGREEMENT', { errors });
+  // The customer view always uses the same approved source regardless of stamp selection.
+  const selected = await resolveClientTemplate(agreement.agreementType.code, details.agreementLanguage as string, 100);
+  const replacements = buildClientReplacements(selected.template, details);
+  const { paragraphs } = await populateAgreement(selected.bytes, replacements, {
+    textOnly: true,
+    customRules: agreementWordParticulars(details).customRules,
+    splitClauseAfter: selected.template.splitClauseAfter,
+  });
+  return { mode: 'AGREEMENT_TEXT' as const, language: selected.template.language, paragraphs };
 }
 
 // Render operations are bounded and serialized to avoid starting unbounded browser processes.
@@ -222,7 +330,7 @@ const legalCache = new Map<string, { expiresAt: number; output: Promise<Rendered
 const renderedCache = new Map<string, { expiresAt: number; output: Promise<RenderedAgreement> }>();
 export async function renderClientAgreement(
   agreement: AgreementFull,
-  customerPreview = false
+  customerPreview = false,
 ): Promise<RenderedAgreement & { template: ClientTemplate; fingerprint: string }> {
   const details = agreementDetails(agreement);
   const stampValue = agreement.stampPaperValue ?? agreement.stampPaperOption?.stampValue ?? null;
@@ -231,7 +339,7 @@ export async function renderClientAgreement(
     selected = await resolveClientTemplate(
       agreement.agreementType.code,
       details.agreementLanguage as string | null,
-      stampValue
+      stampValue,
     );
     const errors = await agreementLifecycle.validate(agreement);
     if (errors.length)
@@ -239,14 +347,16 @@ export async function renderClientAgreement(
         'Complete the agreement particulars before previewing.',
         400,
         'INCOMPLETE_AGREEMENT',
-        { errors }
+        { errors },
       );
     const replacements = buildClientReplacements(selected.template, details, customerPreview);
+    const customRules = agreementWordParticulars(details).customRules ?? [];
     const legalFingerprint = crypto
       .createHash('sha256')
       .update(agreement.id)
       .update(selected.template.sha256)
       .update(JSON.stringify(replacements))
+      .update(JSON.stringify(customRules))
       .update(await rendererFingerprint())
       .digest('hex');
     const fingerprint = crypto
@@ -271,7 +381,9 @@ export async function renderClientAgreement(
           }
           legal = {
             expiresAt: Date.now() + 120000,
-            output: render(selected!.source, replacements),
+            output: render(selected!.source, replacements, undefined, {
+              customRules, splitClauseAfter: selected!.template.splitClauseAfter,
+            }),
           };
           legalCache.set(legalFingerprint, legal);
         }
@@ -309,6 +421,7 @@ export async function renderClientAgreement(
       selectedTemplate: selected?.template.file,
       stage: selected ? 'populate/render' : 'resolve',
       code: (error as { code?: string }).code || 'RENDER_FAILED',
+      converter: (error as { diagnostic?: unknown }).diagnostic,
     });
     if (error instanceof AppError) throw error;
     const rendererError = error as { code?: string; message?: string };
@@ -331,12 +444,12 @@ export async function renderClientAgreement(
           language: details.agreementLanguage,
           stampValue,
           expectedTemplate: selected?.template.file,
-        }
+        },
       );
     throw new AppError(
       'The agreement could not be rendered. Please retry or contact support.',
       503,
-      'CLIENT_TEMPLATE_RENDER_FAILED'
+      'CLIENT_TEMPLATE_RENDER_FAILED',
     );
   }
 }

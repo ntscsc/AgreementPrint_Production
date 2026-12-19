@@ -85,11 +85,11 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
           agreementId: '11111111-1111-4111-8111-111111111111',
           ...completeDeliveryPayload,
           [field]: '   ',
-        })
+        }),
       )
       .expect(400);
     expect(
-      result.body.error.details.some((issue: { field: string }) => issue.field === `body.${field}`)
+      result.body.error.details.some((issue: { field: string }) => issue.field === `body.${field}`),
     ).toBe(true);
   });
   it.each([
@@ -100,7 +100,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
     { deliveryConfirmed: false },
   ])('rejects invalid delivery input %j', (patch) => {
     expect(deliveryDetailsSchema.safeParse({ ...completeDeliveryPayload, ...patch }).success).toBe(
-      false
+      false,
     );
   });
   it('stores a confirmed snapshot, reuses pending orders and permits owner/admin-only access', async () => {
@@ -115,7 +115,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
       .expect(201);
     const orderId = created.body.data.order.id;
     expect(created.body.data.order.senderMobile).toBe(
-      (await prisma.customer.findUniqueOrThrow({ where: { id: customerId } })).mobile
+      (await prisma.customer.findUniqueOrThrow({ where: { id: customerId } })).mobile,
     );
     expect(created.body.data.order.deliveryConfirmedAt).toBeTruthy();
     const changed = await request(app)
@@ -127,7 +127,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
           ...completeDeliveryPayload,
           recipientName: 'தமிழ் பெறுநர்',
           deliveryAddress: '25, தமிழ் தெரு',
-        })
+        }),
       )
       .expect(200);
     expect(changed.body.data.order.id).toBe(orderId);
@@ -142,7 +142,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
     expect(adminResult.body.data.order.deliveryAddress).toBe('25, தமிழ் தெரு');
     expect(adminResult.body.data.order.senderName).toBe('Test Customer');
     expect(
-      await prisma.houseRentalAgreementDetails.findUniqueOrThrow({ where: { agreementId: id } })
+      await prisma.houseRentalAgreementDetails.findUniqueOrThrow({ where: { agreementId: id } }),
     ).toEqual(before);
     const init = await request(app)
       .post('/api/v1/payments/razorpay/order')
@@ -170,7 +170,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
           agreementId: id,
           ...completeDeliveryPayload,
           recipientName: 'Changed after payment',
-        })
+        }),
       )
       .expect(409);
     await request(app)
@@ -179,7 +179,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
       .send({ orderId })
       .expect(409);
     expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).recipientName).toBe(
-      'தமிழ் பெறுநர்'
+      'தமிழ் பெறுநர்',
     );
   });
   it('keeps historical records readable but blocks unpaid legacy checkout until delivery is completed', async () => {
@@ -253,7 +253,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
           agreementId: id,
           ...completeDeliveryPayload,
           senderAddress: 'Another contact address',
-        })
+        }),
       )
       .expect(200);
     expect(retry.body.data.order.senderName).toBe(saved.senderName);
@@ -308,7 +308,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
       .post('/api/v1/orders')
       .set(auth(token))
       .send(
-        await reviewedCheckout(token, { agreementId: id, ...completeDeliveryPayload, ...simple })
+        await reviewedCheckout(token, { agreementId: id, ...completeDeliveryPayload, ...simple }),
       )
       .expect(201);
     const order = created.body.data.order;
@@ -339,10 +339,10 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
     const path = await import('path');
     await fs.writeFile(
       path.resolve(__dirname, '../../.verify/courier-label/tamil-long-label.pdf'),
-      label.body
+      label.body,
     );
     expect(
-      (await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).deliveryAddress
+      (await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).deliveryAddress,
     ).toBe(simple.deliveryAddress);
   });
 });

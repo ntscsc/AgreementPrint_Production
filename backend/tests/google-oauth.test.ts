@@ -56,7 +56,7 @@ describe('Customer Google OAuth', () => {
   it('rejects a callback without the browser-bound state cookie (CSRF)', async () => {
     const { state } = await start();
     const res = await request(app).get(
-      `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`
+      `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`,
     );
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('INVALID_OAUTH_STATE');
@@ -74,7 +74,7 @@ describe('Customer Google OAuth', () => {
     const { cookie, state } = await start();
     const res = await request(app)
       .get(
-        `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`
+        `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`,
       )
       .set('Cookie', cookie);
     expect(res.status).toBe(200);
@@ -91,9 +91,39 @@ describe('Customer Google OAuth', () => {
     expect(admin.status).toBe(401);
   });
 
+  it('rejects an unverified email collision without issuing a session or linking accounts', async () => {
+    const existing = await prisma.customer.create({
+      data: { email: 'unverified-collision@example.test', fullName: 'Synthetic Account' },
+    });
+    google.identity = {
+      googleId: 'synthetic-collision-google',
+      email: existing.email,
+      emailVerified: true,
+      name: 'Synthetic Google Owner',
+    };
+    const tokensBefore = await prisma.refreshToken.count();
+    const { cookie, state } = await start();
+    const response = await request(app)
+      .get(
+        `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`,
+      )
+      .set('Cookie', cookie);
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('GOOGLE_ACCOUNT_LINK_REQUIRED');
+    expect(await prisma.refreshToken.count()).toBe(tokensBefore);
+    expect(
+      (await prisma.customer.findUniqueOrThrow({ where: { id: existing.id } })).googleId,
+    ).toBeNull();
+  });
+
   it('links an existing customer by verified email and blocks disabled accounts', async () => {
     await prisma.customer.create({
-      data: { mobile: '+919000000777', email: 'linked@example.com', fullName: 'Existing' },
+      data: {
+        mobile: '+919000000777',
+        email: 'linked@example.com',
+        fullName: 'Existing',
+        isEmailVerified: true,
+      },
     });
     google.identity = {
       googleId: 'google-sub-2',
@@ -104,7 +134,7 @@ describe('Customer Google OAuth', () => {
     let { cookie, state } = await start();
     const linked = await request(app)
       .get(
-        `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`
+        `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`,
       )
       .set('Cookie', cookie);
     expect(linked.status).toBe(200);
@@ -118,7 +148,7 @@ describe('Customer Google OAuth', () => {
     ({ cookie, state } = await start());
     const blocked = await request(app)
       .get(
-        `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`
+        `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`,
       )
       .set('Cookie', cookie);
     expect(blocked.status).toBe(403);
@@ -134,7 +164,7 @@ describe('Customer Google OAuth', () => {
     const { cookie, state } = await start();
     const res = await request(app)
       .get(
-        `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`
+        `/api/v1/auth/customer/google/callback?code=valid-code&state=${encodeURIComponent(state)}`,
       )
       .set('Cookie', cookie);
     expect(res.status).toBe(401);

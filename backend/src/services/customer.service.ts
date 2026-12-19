@@ -45,7 +45,7 @@ export class CustomerService {
    */
   async updateProfile(customerId: string, data: UpdateProfileData): Promise<Customer> {
     // Verify customer exists and is active
-    await this.getProfile(customerId);
+    const customer = await this.getProfile(customerId);
 
     // Validate email if provided
     if (data.email !== undefined) {
@@ -71,12 +71,13 @@ export class CustomerService {
     }
 
     // Update only allowed fields
-    const updateData: { fullName?: string; email?: string } = {};
+    const updateData: { fullName?: string; email?: string; isEmailVerified?: boolean } = {};
     if (data.fullName !== undefined) {
       updateData.fullName = data.fullName;
     }
     if (data.email !== undefined) {
       updateData.email = data.email;
+      if (data.email !== customer.email) updateData.isEmailVerified = false;
     }
 
     const updatedCustomer = await this.customerRepo.update(customerId, updateData);
@@ -106,7 +107,7 @@ export class CustomerService {
       throw new AppError(
         'CUSTOMER_ALREADY_DEACTIVATED',
         'Customer account is already deactivated',
-        400
+        400,
       );
     }
 

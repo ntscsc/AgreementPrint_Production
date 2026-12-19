@@ -26,7 +26,7 @@ export const getAuthAdmin = (req: Request): Admin => {
 export const getPagination = (
   query: Request['query'],
   defaultLimit = 20,
-  maxLimit = 100
+  maxLimit = 100,
 ): { page: number; limit: number; skip: number } => {
   const page = Math.max(1, parseInt(String(query.page ?? '1'), 10) || 1);
   const rawLimit = parseInt(String(query.limit ?? defaultLimit), 10) || defaultLimit;
@@ -40,7 +40,7 @@ export const getPagination = (
 export const paginationMeta = (
   page: number,
   limit: number,
-  total: number
+  total: number,
 ): { page: number; limit: number; total: number; totalPages: number } => ({
   page,
   limit,

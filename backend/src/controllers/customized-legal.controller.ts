@@ -52,19 +52,19 @@ export class CustomizedLegalController {
   createCustomizedLegalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const agreement = await this.service.createCustomizedLegalAgreement(
         getAuthCustomerId(req),
         req.file,
-        req.body
+        req.body,
       );
       successResponse(
         res,
         'Customized legal agreement created successfully',
         { agreement: toResponse(agreement) },
-        201
+        201,
       );
     } catch (error) {
       next(error);
@@ -74,12 +74,12 @@ export class CustomizedLegalController {
   getCustomizedLegalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const agreement = await this.service.getCustomizedLegalAgreement(
         req.params.agreementId,
-        getAuthCustomerId(req)
+        getAuthCustomerId(req),
       );
       successResponse(res, 'Customized legal agreement retrieved successfully', {
         agreement: toResponse(agreement),
@@ -92,14 +92,14 @@ export class CustomizedLegalController {
   updateCustomizedLegalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const agreement = await this.service.updateCustomizedLegalAgreement(
         req.params.agreementId,
         getAuthCustomerId(req),
         req.file,
-        req.body
+        req.body,
       );
       successResponse(res, 'Customized legal agreement updated successfully', {
         agreement: toResponse(agreement),
@@ -112,12 +112,12 @@ export class CustomizedLegalController {
   completeCustomizedLegalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const agreement = await this.service.completeCustomizedLegalAgreement(
         req.params.agreementId,
-        getAuthCustomerId(req)
+        getAuthCustomerId(req),
       );
       successResponse(res, 'Customized legal agreement submitted successfully', {
         agreement: toResponse(agreement),
@@ -132,7 +132,7 @@ export class CustomizedLegalController {
     try {
       const doc = await documentService.getForCustomer(
         req.params.documentId,
-        getAuthCustomerId(req)
+        getAuthCustomerId(req),
       );
       await documentService.send(doc, res);
     } catch (error) {

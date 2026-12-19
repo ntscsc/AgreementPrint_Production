@@ -194,7 +194,7 @@ describe('Agreement Template Management', () => {
 
     it('should reject access without admin token', async () => {
       const response = await request(app).get(
-        `/api/v1/admin/agreement-types/${testAgreementTypeId}/templates`
+        `/api/v1/admin/agreement-types/${testAgreementTypeId}/templates`,
       );
 
       expect(response.status).toBe(401);

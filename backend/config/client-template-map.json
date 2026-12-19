@@ -10,18 +10,18 @@
     "rules": [
       {
         "context": "Mr. S. CHIDAMBARAM",
-        "sample": "S. CHIDAMBARAM",
+        "sample": "Mr. S. CHIDAMBARAM",
         "field": "landlordName",
-        "transform": "text",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
       {
         "context": "Mr. S. CHIDAMBARAM",
-        "sample": "Shenbagaperumal",
+        "sample": ", S/o Shenbagaperumal",
         "field": "ownerParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "englishParent",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -34,18 +34,18 @@
       },
       {
         "context": "Mr. R. MAYAKUTHAN",
-        "sample": "R. MAYAKUTHAN",
+        "sample": "Mr. R. MAYAKUTHAN",
         "field": "tenantName",
-        "transform": "text",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
       {
         "context": "Mr. R. MAYAKUTHAN",
-        "sample": "Ramasami",
+        "sample": ", S/o Ramasami",
         "field": "tenantParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "englishParent",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -58,10 +58,10 @@
       },
       {
         "context": "This RENTAL AGREEMENT",
-        "sample": "CHENNAI",
+        "sample": " AT CHENNAI",
         "field": "executionPlace",
-        "transform": "text",
-        "optional": false,
+        "transform": "executionLocation",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -114,9 +114,9 @@
       },
       {
         "context": "The Rental Agreement will be",
-        "sample": "Eleven",
+        "sample": "Eleven Months",
         "field": "durationMonths",
-        "transform": "words",
+        "transform": "monthsInWords",
         "optional": false,
         "occurrences": 1
       },
@@ -138,9 +138,9 @@
       },
       {
         "context": "It is hereby mutually agreed",
-        "sample": "11(Eleven)",
+        "sample": "11(Eleven) months",
         "field": "durationMonths",
-        "transform": "numberWords",
+        "transform": "monthsWithWords",
         "optional": false,
         "occurrences": 1
       },
@@ -157,6 +157,46 @@
         "sample": "2.",
         "field": "witness2",
         "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "The annual rent increase shall be 10%. The Lessee agrees that Rs.2,000/- towards painting charges shall be deducted from the lease advance when vacating the premises.",
+        "sample": "2,000",
+        "field": "paintingDeduction",
+        "transform": "money",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "Either party shall have the right to terminate this agreement by giving Two Months notice to the other, intimating his intention to vacate and quit.",
+        "sample": "Two Months",
+        "field": "noticePeriodMonths",
+        "transform": "englishNotice",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached the Owner herein with a request to let out to them on monthly rent of the premises along with Amenities and fixtures of Rs.7,000/- (Rupees Seven Thousand only) per month, rent should be paid on or before 5th of every month. Electricity consumption charges pay by tenant.",
+        "sample": "Electricity consumption charges pay by tenant.",
+        "field": "electricityResponsibility",
+        "transform": "rentalElectricity",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "In Witness whereof the Parties have hereunto set their respective hands and subscribed their signatures to this deed of Rental Agreement, on the Day, Month and Year first above written, in the presence of the following witnesses.",
+        "sample": ", on the Day, Month and Year first above written",
+        "field": "executionDate",
+        "transform": "omit",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "The annual rent increase shall be 10%. The Lessee agrees that Rs.2,000/- towards painting charges shall be deducted from the lease advance when vacating the premises.",
+        "sample": "The Lessee agrees",
+        "field": "rentalPartyLabel",
+        "transform": "rentalPartyLabel",
         "optional": true,
         "occurrences": 1
       }
@@ -177,7 +217,13 @@
       "tenantName",
       "tenantParentName",
       "witness1",
-      "witness2"
+      "witness2",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths",
+      "paintingDeduction"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -381,18 +427,18 @@
     "rules": [
       {
         "context": "Mr. S. CHIDAMBARAM",
-        "sample": "S. CHIDAMBARAM",
+        "sample": "Mr. S. CHIDAMBARAM",
         "field": "landlordName",
-        "transform": "text",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
       {
         "context": "Mr. S. CHIDAMBARAM",
-        "sample": "Shenbagaperumal",
+        "sample": ", S/o Shenbagaperumal",
         "field": "ownerParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "englishParent",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -405,18 +451,18 @@
       },
       {
         "context": "Mr. R. MAYAKUTHAN",
-        "sample": "R. MAYAKUTHAN",
+        "sample": "Mr. R. MAYAKUTHAN",
         "field": "tenantName",
-        "transform": "text",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
       {
         "context": "Mr. R. MAYAKUTHAN",
-        "sample": "Ramasami",
+        "sample": ", S/o Ramasami",
         "field": "tenantParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "englishParent",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -429,10 +475,10 @@
       },
       {
         "context": "This RENTAL AGREEMENT",
-        "sample": "CHENNAI",
+        "sample": " AT CHENNAI",
         "field": "executionPlace",
-        "transform": "text",
-        "optional": false,
+        "transform": "executionLocation",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -485,9 +531,9 @@
       },
       {
         "context": "The Rental Agreement will be",
-        "sample": "Eleven",
+        "sample": "Eleven Months",
         "field": "durationMonths",
-        "transform": "words",
+        "transform": "monthsInWords",
         "optional": false,
         "occurrences": 1
       },
@@ -509,9 +555,9 @@
       },
       {
         "context": "It is hereby mutually agreed",
-        "sample": "11(Eleven)",
+        "sample": "11(Eleven) months",
         "field": "durationMonths",
-        "transform": "numberWords",
+        "transform": "monthsWithWords",
         "optional": false,
         "occurrences": 1
       },
@@ -528,6 +574,38 @@
         "sample": "  ",
         "field": "witness1",
         "transform": "witnessSlot",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "The annual rent increase shall be 10%. The Tenant agrees that Rs.2,000/- towards painting charges shall be deducted from the lease advance when vacating the premises.",
+        "sample": "2,000",
+        "field": "paintingDeduction",
+        "transform": "money",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "Either party shall have the right to terminate this agreement by giving Two Months notice to the other, intimating his intention to vacate and quit.",
+        "sample": "Two Months",
+        "field": "noticePeriodMonths",
+        "transform": "englishNotice",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached the Owner herein with a request to let out to them on monthly rent of the premises along with Amenities and fixtures of Rs.7,000/- (Rupees Seven Thousand only) per month, rent should be paid on or before 5th of every month. Electricity consumption charges pay by tenant.",
+        "sample": "Electricity consumption charges pay by tenant.",
+        "field": "electricityResponsibility",
+        "transform": "rentalElectricity",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "In Witness whereof the Parties have hereunto set their respective hands and subscribed their signatures to this deed of Rental Agreement, on the Day, Month and Year first above written, in the presence of the following witnesses.",
+        "sample": ", on the Day, Month and Year first above written",
+        "field": "executionDate",
+        "transform": "omit",
         "optional": true,
         "occurrences": 1
       }
@@ -548,7 +626,13 @@
       "tenantName",
       "tenantParentName",
       "witness1",
-      "witness2"
+      "witness2",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths",
+      "paintingDeduction"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -752,9 +836,9 @@
     "rules": [
       {
         "context": "Mrs. S. SUBHASHREE",
-        "sample": "S. SUBHASHREE",
+        "sample": "Mrs. S. SUBHASHREE",
         "field": "lessorName",
-        "transform": "text",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -768,9 +852,9 @@
       },
       {
         "context": "Mr. R. THIYAGARAJAN",
-        "sample": "R. THIYAGARAJAN",
+        "sample": "Mr. R. THIYAGARAJAN",
         "field": "lesseeName",
-        "transform": "text",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -792,18 +876,18 @@
       },
       {
         "context": "This deed of lease",
-        "sample": "Chennai",
+        "sample": " Chennai",
         "field": "executionPlace",
-        "transform": "text",
-        "optional": false,
+        "transform": "executionLocation",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "IN WITNESS WHEREOF",
-        "sample": "CHENNAI",
+        "sample": " AT CHENNAI",
         "field": "executionPlace",
-        "transform": "text",
-        "optional": false,
+        "transform": "executionLocation",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -824,9 +908,9 @@
       },
       {
         "context": "The premises shall be leased",
-        "sample": "11",
+        "sample": "11 months",
         "field": "durationMonths",
-        "transform": "text",
+        "transform": "months",
         "optional": false,
         "occurrences": 1
       },
@@ -848,17 +932,17 @@
       },
       {
         "context": "The Lessee shall deposit",
-        "sample": "11",
+        "sample": "11 months",
         "field": "durationMonths",
-        "transform": "text",
+        "transform": "months",
         "optional": false,
         "occurrences": 1
       },
       {
         "context": "The Lease Period shall",
-        "sample": "11",
+        "sample": "11 months",
         "field": "durationMonths",
-        "transform": "text",
+        "transform": "months",
         "optional": false,
         "occurrences": 2
       },
@@ -877,6 +961,30 @@
         "transform": "witness",
         "optional": true,
         "occurrences": 1
+      },
+      {
+        "context": "The Lessee agrees that Rs.2,000/- towards painting charges shall be deducted from the lease advance when vacating the premises.",
+        "sample": "2,000",
+        "field": "paintingDeduction",
+        "transform": "money",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lessee shall keep the tenanted premises clean and well lighted. This agreement can be terminated by 3 months’ notice by either side.",
+        "sample": "3 months’",
+        "field": "noticePeriodMonths",
+        "transform": "englishNoticePossessive",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lessor shall pay the Property tax; conservancy charges etc. the Lessee shall pay the Electricity consumption charges and the maintenance charges for the tenanted portion apart from the agreed lease amount.",
+        "sample": "the Lessee shall pay the Electricity consumption charges and",
+        "field": "electricityResponsibility",
+        "transform": "leaseElectricity",
+        "optional": true,
+        "occurrences": 1
       }
     ],
     "renderedFields": [
@@ -891,7 +999,15 @@
       "startDate",
       "tenantAddress",
       "witness1",
-      "witness2"
+      "witness2",
+      "ownerParentName",
+      "tenantParentName",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths",
+      "paintingDeduction"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -1095,9 +1211,9 @@
     "rules": [
       {
         "context": "Mrs. S. SUBHASHREE",
-        "sample": "S. SUBHASHREE",
+        "sample": "Mrs. S. SUBHASHREE",
         "field": "lessorName",
-        "transform": "text",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -1111,9 +1227,9 @@
       },
       {
         "context": "Mr. R. THIYAGARAJAN",
-        "sample": "R. THIYAGARAJAN",
+        "sample": "Mr. R. THIYAGARAJAN",
         "field": "lesseeName",
-        "transform": "text",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -1135,18 +1251,18 @@
       },
       {
         "context": "This deed of lease",
-        "sample": "Chennai",
+        "sample": " Chennai",
         "field": "executionPlace",
-        "transform": "text",
-        "optional": false,
+        "transform": "executionLocation",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "IN WITNESS WHEREOF",
-        "sample": "CHENNAI",
+        "sample": " AT CHENNAI",
         "field": "executionPlace",
-        "transform": "text",
-        "optional": false,
+        "transform": "executionLocation",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -1167,9 +1283,9 @@
       },
       {
         "context": "The premises shall be leased",
-        "sample": "11",
+        "sample": "11 months",
         "field": "durationMonths",
-        "transform": "text",
+        "transform": "months",
         "optional": false,
         "occurrences": 1
       },
@@ -1191,17 +1307,17 @@
       },
       {
         "context": "The Lessee shall deposit",
-        "sample": "11",
+        "sample": "11 months",
         "field": "durationMonths",
-        "transform": "text",
+        "transform": "months",
         "optional": false,
         "occurrences": 1
       },
       {
         "context": "The Lease Period shall",
-        "sample": "11",
+        "sample": "11 months",
         "field": "durationMonths",
-        "transform": "text",
+        "transform": "months",
         "optional": false,
         "occurrences": 2
       },
@@ -1220,6 +1336,30 @@
         "transform": "witness",
         "optional": true,
         "occurrences": 1
+      },
+      {
+        "context": "The Lessee agrees that Rs.2,000/- towards painting charges shall be deducted from the lease advance when vacating the premises.",
+        "sample": "2,000",
+        "field": "paintingDeduction",
+        "transform": "money",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lessee shall keep the tenanted premises clean and well lighted. This agreement can be terminated by 3 months’ notice by either side.",
+        "sample": "3 months’",
+        "field": "noticePeriodMonths",
+        "transform": "englishNoticePossessive",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "The Lessor shall pay the Property tax; conservancy charges etc. the Lessee shall pay the Electricity consumption charges and the maintenance charges for the tenanted portion apart from the agreed lease amount.",
+        "sample": "the Lessee shall pay the Electricity consumption charges and",
+        "field": "electricityResponsibility",
+        "transform": "leaseElectricity",
+        "optional": true,
+        "occurrences": 1
       }
     ],
     "renderedFields": [
@@ -1234,7 +1374,15 @@
       "startDate",
       "tenantAddress",
       "witness1",
-      "witness2"
+      "witness2",
+      "ownerParentName",
+      "tenantParentName",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths",
+      "paintingDeduction"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -1438,18 +1586,18 @@
     "rules": [
       {
         "context": "Mr. S. CHIDAMBARAM",
-        "sample": "S. CHIDAMBARAM",
+        "sample": "Mr. S. CHIDAMBARAM",
         "field": "landlordName",
-        "transform": "text",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
       {
         "context": "Mr. S. CHIDAMBARAM",
-        "sample": "Shenbagaperumal",
+        "sample": ", S/o Shenbagaperumal",
         "field": "ownerParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "englishParent",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -1462,18 +1610,18 @@
       },
       {
         "context": "Mr. R. MAYAKUTHAN",
-        "sample": "R. MAYAKUTHAN",
+        "sample": "Mr. R. MAYAKUTHAN",
         "field": "tenantName",
-        "transform": "text",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
       {
         "context": "Mr. R. MAYAKUTHAN",
-        "sample": "Ramasami",
+        "sample": ", S/o Ramasami",
         "field": "tenantParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "englishParent",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -1486,10 +1634,10 @@
       },
       {
         "context": "This RENTAL AGREEMENT",
-        "sample": "CHENNAI",
+        "sample": " AT CHENNAI",
         "field": "executionPlace",
-        "transform": "text",
-        "optional": false,
+        "transform": "executionLocation",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -1550,9 +1698,9 @@
       },
       {
         "context": "The Rental Agreement will be",
-        "sample": "Eleven",
+        "sample": "Eleven Months",
         "field": "durationMonths",
-        "transform": "words",
+        "transform": "monthsInWords",
         "optional": false,
         "occurrences": 1
       },
@@ -1574,9 +1722,9 @@
       },
       {
         "context": "It is hereby mutually agreed",
-        "sample": "11(Eleven)",
+        "sample": "11(Eleven) months",
         "field": "durationMonths",
-        "transform": "numberWords",
+        "transform": "monthsWithWords",
         "optional": false,
         "occurrences": 1
       },
@@ -1593,6 +1741,38 @@
         "sample": "2.",
         "field": "witness2",
         "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant agrees that Rs.2,000/- towards painting charges shall be deducted from the lease advance when vacating the premises.",
+        "sample": "2,000",
+        "field": "paintingDeduction",
+        "transform": "money",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "Either party shall have the right to terminate this agreement by giving Two Months notice to the other, intimating his intention to vacate and quit.",
+        "sample": "Two Months",
+        "field": "noticePeriodMonths",
+        "transform": "englishNotice",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached the Owner herein with a request to let out to them on monthly rent of the premises along with Amenities and fixtures of Rs.7,000/- (Rupees Seven Thousand only) per month, rent should be paid on or before 5th of every month. Electricity consumption charges pay by tenant.",
+        "sample": "Electricity consumption charges pay by tenant.",
+        "field": "electricityResponsibility",
+        "transform": "rentalElectricity",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "In Witness whereof the Parties have hereunto set their respective hands and subscribed their signatures to this deed of Rental Agreement, on the Day, Month and Year first above written, in the presence of the following witnesses.",
+        "sample": ", on the Day, Month and Year first above written",
+        "field": "executionDate",
+        "transform": "omit",
         "optional": true,
         "occurrences": 1
       }
@@ -1614,7 +1794,13 @@
       "tenantName",
       "tenantParentName",
       "witness1",
-      "witness2"
+      "witness2",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths",
+      "paintingDeduction"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -1818,18 +2004,18 @@
     "rules": [
       {
         "context": "Mr. S. CHIDAMBARAM",
-        "sample": "S. CHIDAMBARAM",
+        "sample": "Mr. S. CHIDAMBARAM",
         "field": "landlordName",
-        "transform": "text",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
       {
         "context": "Mr. S. CHIDAMBARAM",
-        "sample": "Shenbagaperumal",
+        "sample": ", S/o Shenbagaperumal",
         "field": "ownerParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "englishParent",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -1842,18 +2028,18 @@
       },
       {
         "context": "Mr. R. MAYAKUTHAN",
-        "sample": "R. MAYAKUTHAN",
+        "sample": "Mr. R. MAYAKUTHAN",
         "field": "tenantName",
-        "transform": "text",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
       {
         "context": "Mr. R. MAYAKUTHAN",
-        "sample": "Ramasami",
+        "sample": ", S/o Ramasami",
         "field": "tenantParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "englishParent",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -1866,10 +2052,10 @@
       },
       {
         "context": "This RENTAL AGREEMENT",
-        "sample": "CHENNAI",
+        "sample": " AT CHENNAI",
         "field": "executionPlace",
-        "transform": "text",
-        "optional": false,
+        "transform": "executionLocation",
+        "optional": true,
         "occurrences": 1
       },
       {
@@ -1930,9 +2116,9 @@
       },
       {
         "context": "The Rental Agreement will be",
-        "sample": "Eleven",
+        "sample": "Eleven Months",
         "field": "durationMonths",
-        "transform": "words",
+        "transform": "monthsInWords",
         "optional": false,
         "occurrences": 1
       },
@@ -1954,9 +2140,9 @@
       },
       {
         "context": "It is hereby mutually agreed",
-        "sample": "11(Eleven)",
+        "sample": "11(Eleven) months",
         "field": "durationMonths",
-        "transform": "numberWords",
+        "transform": "monthsWithWords",
         "optional": false,
         "occurrences": 1
       },
@@ -1973,6 +2159,38 @@
         "sample": "2.",
         "field": "witness2",
         "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "The Tenant agrees that Rs.2,000/- towards painting charges shall be deducted from the lease advance when vacating the premises.",
+        "sample": "2,000",
+        "field": "paintingDeduction",
+        "transform": "money",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "Either party shall have the right to terminate this agreement by giving Two Months notice to the other, intimating his intention to vacate and quit.",
+        "sample": "Two Months",
+        "field": "noticePeriodMonths",
+        "transform": "englishNotice",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "Whereas the Tenant approached the Owner herein with a request to let out to them on monthly rent of the premises along with Amenities and fixtures of Rs.7,000/- (Rupees Seven Thousand only) per month, rent should be paid on or before 5th of every month. Electricity consumption charges pay by tenant.",
+        "sample": "Electricity consumption charges pay by tenant.",
+        "field": "electricityResponsibility",
+        "transform": "rentalElectricity",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "In Witness whereof the Parties have hereunto set their respective hands and subscribed their signatures to this deed of Rental Agreement, on the Day, Month and Year first above written, in the presence of the following witnesses.",
+        "sample": ", on the Day, Month and Year first above written",
+        "field": "executionDate",
+        "transform": "omit",
         "optional": true,
         "occurrences": 1
       }
@@ -1994,7 +2212,13 @@
       "tenantName",
       "tenantParentName",
       "witness1",
-      "witness2"
+      "witness2",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths",
+      "paintingDeduction"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -2185,7 +2409,8 @@
         "classification": "rendered",
         "database": "ShopRentalAgreementDetails.shopAddress"
       }
-    }
+    },
+    "splitClauseAfter": "The Tenant shall not tamper or remove any of the fitting and fixtures in the said portion."
   },
   {
     "file": "கடை வாடகை ஒப்பந்தப் பத்திரம்_rs100 StampPaper.docx",
@@ -2206,25 +2431,25 @@
       },
       {
         "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி",
+        "sample": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, ",
         "field": "executionDate",
-        "transform": "tamilDate",
-        "optional": false,
+        "transform": "omit",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "ஜனாப் சதக்கதுல்லா",
+        "sample": "திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி ",
         "field": "ownerParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "பதுருன்னிசா",
+        "sample": "திருமதி.பதுருன்னிசா",
         "field": "landlordName",
-        "transform": "text",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -2233,14 +2458,6 @@
         "sample": "78",
         "field": "ownerAge",
         "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "மனைவி",
-        "field": "ownerRelationship",
-        "transform": "relationship",
         "optional": false,
         "occurrences": 1
       },
@@ -2254,25 +2471,17 @@
       },
       {
         "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
-        "sample": "முனுசாமி",
+        "sample": "திரு.முனுசாமி அவர்களின் மகன் ",
         "field": "tenantParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
-        "sample": "பாபு",
+        "sample": "திரு.பாபு",
         "field": "tenantName",
-        "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
-        "sample": "மகன்",
-        "field": "tenantRelationship",
-        "transform": "relationship",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -2387,6 +2596,30 @@
         "transform": "witness",
         "optional": true,
         "occurrences": 1
+      },
+      {
+        "context": "1வது பார்ட்டிக்கு கடை தேவைப்பட்டால் 3 மாத முன்னறிவிப்பு செய்துவிட்டு கடை காலி செய்ய வேண்டும் அதேபோல் 2வது பார்ட்டிக்கு கடை தேவைப்படாத பட்சத்தில் 3 மாத முன்னறிவிப்பு செய்து விட்டு காலி செய்ய வேண்டும்.",
+        "sample": "3 மாத",
+        "field": "noticePeriodMonths",
+        "transform": "tamilNotice",
+        "optional": true,
+        "occurrences": 2
+      },
+      {
+        "context": "கடையின் மின்கட்டணத்தை வாடகைதாரர் மின்சார வாரிய வசம் செலுத்த வேண்டும். கடையின் மின் உபயோக கட்டண டெபாசிட் தொகை வாடகைதாரர் செலுத்த வேண்டும்.",
+        "sample": "கடையின் மின்கட்டணத்தை வாடகைதாரர் மின்சார வாரிய வசம் செலுத்த வேண்டும்",
+        "field": "electricityResponsibility",
+        "transform": "tamilElectricitySentence",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "கடையின் மின்கட்டணத்தை வாடகைதாரர் மின்சார வாரிய வசம் செலுத்த வேண்டும். கடையின் மின் உபயோக கட்டண டெபாசிட் தொகை வாடகைதாரர் செலுத்த வேண்டும்.",
+        "sample": "கடையின் மின் உபயோக கட்டண டெபாசிட் தொகை வாடகைதாரர் செலுத்த வேண்டும்.",
+        "field": "electricityDepositResponsibility",
+        "transform": "tamilElectricitySentence",
+        "optional": true,
+        "occurrences": 1
       }
     ],
     "renderedFields": [
@@ -2398,7 +2631,6 @@
       "ownerAddress",
       "ownerAge",
       "ownerParentName",
-      "ownerRelationship",
       "permittedUse",
       "rentDueDay",
       "securityDeposit",
@@ -2408,9 +2640,14 @@
       "tenantAddress",
       "tenantName",
       "tenantParentName",
-      "tenantRelationship",
       "witness1",
-      "witness2"
+      "witness2",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths",
+      "electricityDepositResponsibility"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -2622,25 +2859,25 @@
       },
       {
         "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி",
+        "sample": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, ",
         "field": "executionDate",
-        "transform": "tamilDate",
-        "optional": false,
+        "transform": "omit",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "ஜனாப் சதக்கதுல்லா",
+        "sample": "திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி ",
         "field": "ownerParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "பதுருன்னிசா",
+        "sample": "திருமதி.பதுருன்னிசா",
         "field": "landlordName",
-        "transform": "text",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -2649,14 +2886,6 @@
         "sample": "78",
         "field": "ownerAge",
         "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "2022-ம் ஆண்டு பிப்ரவரி மாதம் 3ஆம் தேதி, சென்னை – 600 114, பழவந்தாங்கல், பக்தவச்சலம் நகர் 9வது தெரு, எண்.5, என்ற விலாசத்தில் வசிக்கும் திரு.ஜனாப் சதக்கதுல்லா அவர்களின் மனைவி திருமதி.பதுருன்னிசா, வயது 78 அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "மனைவி",
-        "field": "ownerRelationship",
-        "transform": "relationship",
         "optional": false,
         "occurrences": 1
       },
@@ -2670,25 +2899,17 @@
       },
       {
         "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
-        "sample": "முனுசாமி",
+        "sample": "திரு.முனுசாமி அவர்களின் மகன் ",
         "field": "tenantParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
-        "sample": "பாபு",
+        "sample": "திரு.பாபு",
         "field": "tenantName",
-        "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "சென்னை – 600 087, ஆழ்வார்திருநகர், ஸ்ரீலட்சுமி நகர், 4வது குறுக்கு தெரு, எண்.3, என்ற விலாசத்தில் வசிக்கும் திரு.முனுசாமி அவர்களின் மகன் திரு.பாபு அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப்பத்திரம் என்னவென்றால்,",
-        "sample": "மகன்",
-        "field": "tenantRelationship",
-        "transform": "relationship",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -2803,6 +3024,30 @@
         "transform": "witness",
         "optional": true,
         "occurrences": 1
+      },
+      {
+        "context": "1வது பார்ட்டிக்கு கடை தேவைப்பட்டால் 3 மாத முன்னறிவிப்பு செய்துவிட்டு கடை காலி செய்ய வேண்டும் அதேபோல் 2வது பார்ட்டிக்கு கடை தேவைப்படாத பட்சத்தில் 3 மாத முன்னறிவிப்பு செய்து விட்டு காலி செய்ய வேண்டும்.",
+        "sample": "3 மாத",
+        "field": "noticePeriodMonths",
+        "transform": "tamilNotice",
+        "optional": true,
+        "occurrences": 2
+      },
+      {
+        "context": "கடையின் மின்கட்டணத்தை வாடகைதாரர் மின்சார வாரிய வசம் செலுத்த வேண்டும். கடையின் மின் உபயோக கட்டண டெபாசிட் தொகை வாடகைதாரர் செலுத்த வேண்டும்.",
+        "sample": "கடையின் மின்கட்டணத்தை வாடகைதாரர் மின்சார வாரிய வசம் செலுத்த வேண்டும்",
+        "field": "electricityResponsibility",
+        "transform": "tamilElectricitySentence",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "கடையின் மின்கட்டணத்தை வாடகைதாரர் மின்சார வாரிய வசம் செலுத்த வேண்டும். கடையின் மின் உபயோக கட்டண டெபாசிட் தொகை வாடகைதாரர் செலுத்த வேண்டும்.",
+        "sample": "கடையின் மின் உபயோக கட்டண டெபாசிட் தொகை வாடகைதாரர் செலுத்த வேண்டும்.",
+        "field": "electricityDepositResponsibility",
+        "transform": "tamilElectricitySentence",
+        "optional": true,
+        "occurrences": 1
       }
     ],
     "renderedFields": [
@@ -2814,7 +3059,6 @@
       "ownerAddress",
       "ownerAge",
       "ownerParentName",
-      "ownerRelationship",
       "permittedUse",
       "rentDueDay",
       "securityDeposit",
@@ -2824,9 +3068,14 @@
       "tenantAddress",
       "tenantName",
       "tenantParentName",
-      "tenantRelationship",
       "witness1",
-      "witness2"
+      "witness2",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths",
+      "electricityDepositResponsibility"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -3038,25 +3287,17 @@
       },
       {
         "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "வேலு",
+        "sample": "திரு.வேலு அவர்களின் மகன் ",
         "field": "ownerParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "A.V.தர்மலிங்கம்",
+        "sample": "திரு.A.V.தர்மலிங்கம்",
         "field": "lessorName",
-        "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "மகன்",
-        "field": "ownerRelationship",
-        "transform": "relationship",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -3070,25 +3311,17 @@
       },
       {
         "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
-        "sample": "சேகர்",
+        "sample": "திரு.சேகர் அவர்களின் மனைவி ",
         "field": "tenantParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
-        "sample": "G.தேன்மொழி",
+        "sample": "திருமதி.G.தேன்மொழி",
         "field": "lesseeName",
-        "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
-        "sample": "மனைவி",
-        "field": "tenantRelationship",
-        "transform": "relationship",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -3120,7 +3353,7 @@
         "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம், என்ற விலாசத்தில் உள்ள வீடு 1வது பார்டிக்கு சொந்தமானது. மேற்காணும் முகவரியில் உள்ள வீட்டை 1-வது பார்ட்டி குத்தகைக்கு விட இருப்பதை 2-வது பார்ட்டி அறிந்து வீட்டை குத்தகைக்கு கேட்டதன் பேரில் 1-வது பார்ட்டியும் 2வது பார்ட்டிக்கு குத்தகைக்கு விட சம்மதித்து இருபார்டிகளும் சேர்ந்து கீழ்கண்ட நிபந்தனைகளுக்கு கட்டுப்பட்டு இந்த குத்தகை ஒப்பந்தப் பத்திரம் எழுதிக்கொள்கிறோம். குத்தகை காலம் 01/12/2021 முதல் 11 மாதம் வரை.",
         "sample": "11 மாதம்",
         "field": "durationMonths",
-        "transform": "tamilMonths",
+        "transform": "tamilLeaseTerm",
         "optional": false,
         "occurrences": 1
       },
@@ -3155,6 +3388,22 @@
         "transform": "witness",
         "optional": true,
         "occurrences": 1
+      },
+      {
+        "context": "மேற்படி வீடு 2-வது பார்ட்டிக்கு தேவைப்படாத பட்சத்தில் மூன்று மாத கால முன்னறிவிப்பும், அதேபோல் 1-வது பார்ட்டிக்கு வீடு தேவைப்படும் பட்சத்தில் மூன்று மாத முன்னறிவிப்பும் ஒருவருக்கொருவர் தெரியப்படுத்தி தக்க முடிவு மேற்கொள்ள வேண்டும்.",
+        "sample": "மூன்று மாத",
+        "field": "noticePeriodMonths",
+        "transform": "tamilNotice",
+        "optional": true,
+        "occurrences": 2
+      },
+      {
+        "context": "வீட்டில் 2-வது பார்ட்டி உபயோகப்படுத்தும் மின்சாரத்துக்கு உண்டான மின் கட்டணம் மின் வாரியத்தின் வசம் செலுத்த வேண்டும்.",
+        "sample": "வீட்டில் 2-வது பார்ட்டி உபயோகப்படுத்தும் மின்சாரத்துக்கு உண்டான மின் கட்டணம் மின் வாரியத்தின் வசம் செலுத்த வேண்டும்.",
+        "field": "electricityResponsibility",
+        "transform": "tamilLeaseElectricity",
+        "optional": true,
+        "occurrences": 1
       }
     ],
     "renderedFields": [
@@ -3164,14 +3413,18 @@
       "lessorName",
       "ownerAddress",
       "ownerParentName",
-      "ownerRelationship",
       "propertyAddress",
       "startDate",
       "tenantAddress",
       "tenantParentName",
-      "tenantRelationship",
       "witness1",
-      "witness2"
+      "witness2",
+      "endDate",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -3383,25 +3636,17 @@
       },
       {
         "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "வேலு",
+        "sample": "திரு.வேலு அவர்களின் மகன் ",
         "field": "ownerParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "A.V.தர்மலிங்கம்",
+        "sample": "திரு.A.V.தர்மலிங்கம்",
         "field": "lessorName",
-        "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, என்ற விலாசத்தில் வசிக்கும் திரு.வேலு அவர்களின் மகன் திரு.A.V.தர்மலிங்கம் அவர்கள் (உரிமையாளர்) 1வது பார்ட்டியாகவும்.",
-        "sample": "மகன்",
-        "field": "ownerRelationship",
-        "transform": "relationship",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -3415,25 +3660,17 @@
       },
       {
         "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
-        "sample": "சேகர்",
+        "sample": "திரு.சேகர் அவர்களின் மனைவி ",
         "field": "tenantParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
-        "sample": "G.தேன்மொழி",
+        "sample": "திருமதி.G.தேன்மொழி",
         "field": "lesseeName",
-        "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "சென்னை – 600 061, நங்கநல்லூர், 4வது குறுக்கு தெரு, 46வது தெரு, ஜோதி இல்லம், எண்.2/25, என்ற விலாசத்தில் வசிக்கும் திரு.சேகர் அவர்களின் மனைவி திருமதி.G.தேன்மொழி, அவர்கள் (குத்தகைதாரர்) 2-வது பார்ட்டியாகவும்.",
-        "sample": "மனைவி",
-        "field": "tenantRelationship",
-        "transform": "relationship",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -3465,7 +3702,7 @@
         "context": "சென்னை – 600 061, நங்கநல்லூர், 15வது குறுக்கு தெரு, இந்து காலனி, எண்.D/4, முதல் தளம், என்ற விலாசத்தில் உள்ள வீடு 1வது பார்டிக்கு சொந்தமானது. மேற்காணும் முகவரியில் உள்ள வீட்டை 1-வது பார்ட்டி குத்தகைக்கு விட இருப்பதை 2-வது பார்ட்டி அறிந்து வீட்டை குத்தகைக்கு கேட்டதன் பேரில் 1-வது பார்ட்டியும் 2வது பார்ட்டிக்கு குத்தகைக்கு விட சம்மதித்து இருபார்டிகளும் சேர்ந்து கீழ்கண்ட நிபந்தனைகளுக்கு கட்டுப்பட்டு இந்த குத்தகை ஒப்பந்தப் பத்திரம் எழுதிக்கொள்கிறோம். குத்தகை காலம் 01/12/2021 முதல் 11 மாதம் வரை.",
         "sample": "11 மாதம்",
         "field": "durationMonths",
-        "transform": "tamilMonths",
+        "transform": "tamilLeaseTerm",
         "optional": false,
         "occurrences": 1
       },
@@ -3500,6 +3737,22 @@
         "transform": "witness",
         "optional": true,
         "occurrences": 1
+      },
+      {
+        "context": "மேற்படி வீடு 2-வது பார்ட்டிக்கு தேவைப்படாத பட்சத்தில் மூன்று மாத கால முன்னறிவிப்பும், அதேபோல் 1-வது பார்ட்டிக்கு வீடு தேவைப்படும் பட்சத்தில் மூன்று மாத முன்னறிவிப்பும் ஒருவருக்கொருவர் தெரியப்படுத்தி தக்க முடிவு மேற்கொள்ள வேண்டும்.",
+        "sample": "மூன்று மாத",
+        "field": "noticePeriodMonths",
+        "transform": "tamilNotice",
+        "optional": true,
+        "occurrences": 2
+      },
+      {
+        "context": "வீட்டில் 2-வது பார்ட்டி உபயோகப்படுத்தும் மின்சாரத்துக்கு உண்டான மின் கட்டணம் மின் வாரியத்தின் வசம் செலுத்த வேண்டும்.",
+        "sample": "வீட்டில் 2-வது பார்ட்டி உபயோகப்படுத்தும் மின்சாரத்துக்கு உண்டான மின் கட்டணம் மின் வாரியத்தின் வசம் செலுத்த வேண்டும்.",
+        "field": "electricityResponsibility",
+        "transform": "tamilLeaseElectricity",
+        "optional": true,
+        "occurrences": 1
       }
     ],
     "renderedFields": [
@@ -3509,14 +3762,18 @@
       "lessorName",
       "ownerAddress",
       "ownerParentName",
-      "ownerRelationship",
       "propertyAddress",
       "startDate",
       "tenantAddress",
       "tenantParentName",
-      "tenantRelationship",
       "witness1",
-      "witness2"
+      "witness2",
+      "endDate",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -3728,25 +3985,17 @@
       },
       {
         "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
-        "sample": "D.கண்ணன்",
+        "sample": "திரு.D.கண்ணன் வர்களின் மகன் ",
         "field": "ownerParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
-        "sample": "K.மணி",
+        "sample": "திரு.K.மணி",
         "field": "landlordName",
-        "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
-        "sample": "மகன்",
-        "field": "ownerRelationship",
-        "transform": "relationship",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -3760,25 +4009,17 @@
       },
       {
         "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
-        "sample": "இராமசந்திரன்",
+        "sample": "திரு.இராமசந்திரன் அவர்களின் மகன் ",
         "field": "tenantParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
-        "sample": "மோகன் தாஸ்",
+        "sample": "திரு.மோகன் தாஸ்",
         "field": "tenantName",
-        "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
-        "sample": "மகன்",
-        "field": "tenantRelationship",
-        "transform": "relationship",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -3877,6 +4118,22 @@
         "transform": "witness",
         "optional": true,
         "occurrences": 1
+      },
+      {
+        "context": "வீடு 2 வது பார்ட்டிக்கு காலி செய்ய விரும்பினால் 3 மாத முன் அறிவிப்பு செய்துவிட்டு காலி செய்யலாம். அதே போல் 1 வது பார்ட்டிக்கு காலி செய்ய விரும்பினால் 3 மாத முன் அறிவிப்பு செய்துவிட்டு காலி செய்யலாம்",
+        "sample": "3 மாத",
+        "field": "noticePeriodMonths",
+        "transform": "tamilNotice",
+        "optional": true,
+        "occurrences": 2
+      },
+      {
+        "context": "வீட்டிற்குண்டான மின் இணைப்புக் கட்டனத்தை வாடகைதாரர் செலுத்த வேண்டும். வீட்டின் உரிமையாளர் சொத்து வரியை கட்டிக் கொள்கிரார்.",
+        "sample": "வாடகைதாரர்",
+        "field": "electricityResponsibility",
+        "transform": "tamilElectricity",
+        "optional": true,
+        "occurrences": 1
       }
     ],
     "renderedFields": [
@@ -3886,7 +4143,6 @@
       "monthlyRent",
       "ownerAddress",
       "ownerParentName",
-      "ownerRelationship",
       "propertyAddress",
       "rentDueDay",
       "securityDeposit",
@@ -3894,9 +4150,13 @@
       "tenantAddress",
       "tenantName",
       "tenantParentName",
-      "tenantRelationship",
       "witness1",
-      "witness2"
+      "witness2",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths"
     ],
     "fieldMapping": {
       "agreementLanguage": {
@@ -4108,25 +4368,17 @@
       },
       {
         "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
-        "sample": "D.கண்ணன்",
+        "sample": "திரு.D.கண்ணன் வர்களின் மகன் ",
         "field": "ownerParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
-        "sample": "K.மணி",
+        "sample": "திரு.K.மணி",
         "field": "landlordName",
-        "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "சென்னை – 600 117, கோவிலம்பாக்கம், 3வது தெரு, ரோஸ் நகர், 3வது தெரு, பிளாட் எண்.18, எண்.3/307, என்ற விலாசத்தில் வசிக்கும் திரு.D.கண்ணன் வர்களின் மகன் திரு.K.மணி அவர்கள் (உரிமையாளர்) 1-வது பார்ட்டியாகவும்.",
-        "sample": "மகன்",
-        "field": "ownerRelationship",
-        "transform": "relationship",
+        "transform": "ownerTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -4140,25 +4392,17 @@
       },
       {
         "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
-        "sample": "இராமசந்திரன்",
+        "sample": "திரு.இராமசந்திரன் அவர்களின் மகன் ",
         "field": "tenantParentName",
-        "transform": "text",
-        "optional": false,
+        "transform": "tamilParent",
+        "optional": true,
         "occurrences": 1
       },
       {
         "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
-        "sample": "மோகன் தாஸ்",
+        "sample": "திரு.மோகன் தாஸ்",
         "field": "tenantName",
-        "transform": "text",
-        "optional": false,
-        "occurrences": 1
-      },
-      {
-        "context": "ராமநாதபுரம் – 623 704, மேலச்சிறுப்போது, கீழச்சிறுபோது, முதுகுளத்தூர், சடையனேரி அஞ்சல், எண்.6/349, என்ற விலாசத்தில் வசிக்கும் திரு.இராமசந்திரன் அவர்களின் மகன் திரு.மோகன் தாஸ் அவர்கள் (வாடகைதாரர்) 2-வது பார்ட்டியாகவும், ஆக நாம் இரு பார்டிகளும் சம்மதித்து செய்துக் கொள்ளும் வாடகை ஒப்பந்தப் பத்திரம் என்னவென்றால்,",
-        "sample": "மகன்",
-        "field": "tenantRelationship",
-        "transform": "relationship",
+        "transform": "tenantTitledName",
         "optional": false,
         "occurrences": 1
       },
@@ -4257,6 +4501,22 @@
         "transform": "witness",
         "optional": true,
         "occurrences": 1
+      },
+      {
+        "context": "வீடு 2 வது பார்ட்டிக்கு காலி செய்ய விரும்பினால் 3 மாத முன் அறிவிப்பு செய்துவிட்டு காலி செய்யலாம். அதே போல் 1 வது பார்ட்டிக்கு காலி செய்ய விரும்பினால் 3 மாத முன் அறிவிப்பு செய்துவிட்டு காலி செய்யலாம்",
+        "sample": "3 மாத",
+        "field": "noticePeriodMonths",
+        "transform": "tamilNotice",
+        "optional": true,
+        "occurrences": 2
+      },
+      {
+        "context": "வீட்டிற்குண்டான மின் இணைப்புக் கட்டனத்தை வாடகைதாரர் செலுத்த வேண்டும். வீட்டின் உரிமையாளர் சொத்து வரியை கட்டிக் கொள்கிரார்.",
+        "sample": "வாடகைதாரர்",
+        "field": "electricityResponsibility",
+        "transform": "tamilElectricity",
+        "optional": true,
+        "occurrences": 1
       }
     ],
     "renderedFields": [
@@ -4266,7 +4526,6 @@
       "monthlyRent",
       "ownerAddress",
       "ownerParentName",
-      "ownerRelationship",
       "propertyAddress",
       "rentDueDay",
       "securityDeposit",
@@ -4274,9 +4533,13 @@
       "tenantAddress",
       "tenantName",
       "tenantParentName",
-      "tenantRelationship",
       "witness1",
-      "witness2"
+      "witness2",
+      "ownerTitle",
+      "tenantTitle",
+      "customRules",
+      "electricityResponsibility",
+      "noticePeriodMonths"
     ],
     "fieldMapping": {
       "agreementLanguage": {

@@ -33,7 +33,7 @@ router.get('/', adminAgreementTypeController.getAllAgreementTypes);
 router.get(
   '/:id',
   validate(getAgreementTypeSchema),
-  adminAgreementTypeController.getAgreementTypeById
+  adminAgreementTypeController.getAgreementTypeById,
 );
 
 /**
@@ -43,7 +43,7 @@ router.get(
 router.post(
   '/',
   validate(createAgreementTypeSchema),
-  adminAgreementTypeController.createAgreementType
+  adminAgreementTypeController.createAgreementType,
 );
 
 /**
@@ -53,7 +53,7 @@ router.post(
 router.patch(
   '/:id',
   validate(updateAgreementTypeSchema),
-  adminAgreementTypeController.updateAgreementType
+  adminAgreementTypeController.updateAgreementType,
 );
 
 /**
@@ -63,7 +63,7 @@ router.patch(
 router.delete(
   '/:id',
   validate(deleteAgreementTypeSchema),
-  adminAgreementTypeController.deleteAgreementType
+  adminAgreementTypeController.deleteAgreementType,
 );
 
 export default router;

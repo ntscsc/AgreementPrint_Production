@@ -60,9 +60,8 @@ const brokerFields = {
   agentCode: z
     .string()
     .trim()
-    .min(2)
-    .max(30)
-    .regex(/^[A-Za-z0-9_-]+$/, 'Agent code may contain letters, digits, _ and -'),
+    .min(1)
+    .max(30),
   commissionRate: z.number().min(0).max(100).multipleOf(0.01).optional(),
   isActive: z.boolean().optional(),
 };

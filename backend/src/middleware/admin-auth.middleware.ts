@@ -15,7 +15,7 @@ import { AppError } from '../utils/app-error';
 export const requireAdminAuth = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   res.setHeader('Cache-Control', 'private, no-store');
   try {
@@ -47,7 +47,7 @@ export const requireAdminAuth = async (
 export const requireAdminAccess = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   await requireAdminAuth(req, res, (error?: unknown) => {
     if (
@@ -69,7 +69,7 @@ export const requireAdminAccess = async (
 export const optionalAdminAuth = async (
   req: Request,
   _res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;

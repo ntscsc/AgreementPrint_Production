@@ -201,7 +201,7 @@ describe('Checkout, orders, payments, commissions', () => {
 
   it('prevents other customers from reading or paying the order', async () => {
     expect((await request(app).get(`/api/v1/orders/${orderId}`).set(auth(otherToken))).status).toBe(
-      403
+      403,
     );
     expect(
       (
@@ -209,7 +209,7 @@ describe('Checkout, orders, payments, commissions', () => {
           .post('/api/v1/payments/razorpay/order')
           .set(auth(otherToken))
           .send({ orderId })
-      ).status
+      ).status,
     ).toBe(403);
   });
 
@@ -237,12 +237,12 @@ describe('Checkout, orders, payments, commissions', () => {
         request(app)
           .post('/api/v1/payments/razorpay/order')
           .set(auth(customerToken))
-          .send({ orderId })
-      )
+          .send({ orderId }),
+      ),
     );
     expect(concurrent.status).toBe(201);
     expect(concurrent.body.data.checkout.razorpayOrderId).toBe(
-      ok.body.data.checkout.razorpayOrderId
+      ok.body.data.checkout.razorpayOrderId,
     );
     expect(gateway.createOrderCalls - priorCalls).toBe(1);
     expect(ok.status).toBe(201);
@@ -455,7 +455,7 @@ describe('Checkout, orders, payments, commissions', () => {
     expect(tracking.body.data.tracking.currentStatus).toBe('DELIVERED');
     expect(tracking.body.data.tracking.trackingNumber).toBe('EE123456789IN');
     expect(
-      tracking.body.data.tracking.steps.every((s: { completed: boolean }) => s.completed)
+      tracking.body.data.tracking.steps.every((s: { completed: boolean }) => s.completed),
     ).toBe(true);
 
     const list = await request(app).get('/api/v1/orders').set(auth(customerToken));
@@ -504,7 +504,7 @@ describe('Checkout, orders, payments, commissions', () => {
       .set(auth(customerToken));
     expect(custAttempt.status).toBe(403);
     expect(await prisma.activityLog.count({ where: { action: 'COMMISSION_STATUS_CHANGED' } })).toBe(
-      1
+      1,
     );
   });
 
@@ -552,7 +552,7 @@ describe('Checkout, orders, payments, commissions', () => {
     expect(
       await prisma.activityLog.count({
         where: { entityId: pendingId, action: 'PAYMENT_CAPTURED_AT_STALE_PRICE' },
-      })
+      }),
     ).toBe(1);
   });
 });

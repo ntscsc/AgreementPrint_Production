@@ -5,11 +5,16 @@ import healthService, { HealthService } from '../src/services/health.service';
 import * as schema from '../src/config/schema-readiness';
 
 describe('Health probes', () => {
-  afterEach(() => { jest.restoreAllMocks(); jest.useRealTimers(); });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
 
   it('liveness has no dependency checks and never claims database connectivity', async () => {
     const query = jest.spyOn(prisma, '$queryRaw').mockRejectedValue(new Error('Unavailable'));
-    const audit = jest.spyOn(schema, 'assertSchemaReady').mockRejectedValue(new Error('Unavailable'));
+    const audit = jest
+      .spyOn(schema, 'assertSchemaReady')
+      .mockRejectedValue(new Error('Unavailable'));
     const response = await request(app).get('/api/v1/health');
     expect(response.status).toBe(200);
     expect(response.body.success).toBe(true);
@@ -44,7 +49,9 @@ describe('Health probes', () => {
   it('HTTP readiness times out with 503 while liveness remains available', async () => {
     jest.spyOn(prisma, '$queryRaw').mockImplementation(() => new Promise(() => {}) as never);
     const service = new HealthService(20);
-    jest.spyOn(healthService, 'getHealthStatus').mockImplementation(() => service.getHealthStatus());
+    jest
+      .spyOn(healthService, 'getHealthStatus')
+      .mockImplementation(() => service.getHealthStatus());
     const response = await request(app).get('/api/v1/health/ready');
     expect(response.status).toBe(503);
     expect(response.body.error.details.database.connected).toBe(false);
@@ -54,9 +61,15 @@ describe('Health probes', () => {
   it('shares pending queries and holds the slot after timeout until actual settlement', async () => {
     jest.useFakeTimers();
     let settle!: (value: unknown) => void;
-    const query = jest.spyOn(prisma, '$queryRaw').mockImplementationOnce(
-      () => new Promise((resolve) => { settle = resolve; }) as never
-    ).mockResolvedValue([1]);
+    const query = jest
+      .spyOn(prisma, '$queryRaw')
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            settle = resolve;
+          }) as never,
+      )
+      .mockResolvedValue([1]);
     const service = new HealthService(100);
     const first = service.getHealthStatus();
     const second = service.getHealthStatus();

@@ -52,7 +52,7 @@ export const toCustomerAgreement = (a: AgreementFull) =>
 export class AgreementService {
   async list(
     customerId: string,
-    filter: { status?: AgreementStatus; type?: string; skip: number; take: number }
+    filter: { status?: AgreementStatus; type?: string; skip: number; take: number },
   ) {
     const where: Prisma.AgreementWhereInput = {
       customerId,

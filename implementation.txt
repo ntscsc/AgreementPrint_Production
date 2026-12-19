@@ -1,32 +1,40 @@
-Implement a configurable agent-code discount in the existing customer checkout and admin dashboard. The attached screenshot shows the customer’s “Complete Your Payment” page and the existing “Have an Agent Code?” field.
+## Phase 7 — Minimal Typography & Readability Enhancement
 
-Start by tracing the current flow from applying an agent code through calculating the order total, creating the Razorpay order, and verifying payment. Locate the existing admin settings, authentication, and database migration patterns. Reuse those patterns and keep the changes focused on this feature.
+Implement a small, carefully controlled UI/UX improvement across the AgreementPrint.in website.
 
-Customer checkout
+### Requirements
 
-- Apply a flat ₹30 discount by default when the customer clicks Apply and the server validates the agent code using the existing rules. This is one global discount for valid agent codes.
-- Keep the agent code optional. With no valid code applied, charge the regular price. If a code is invalid, show a clear error. If the customer removes or replaces a previously applied code, clear the old discount and recalculate.
-- Show the original amount, the agent-code discount, and the final payable amount before the customer pays. Applying the code repeatedly must apply the discount only once. Preserve the existing agent referral tracking.
+The client feels that some smaller supporting texts, descriptions and labels appear too dim, dull and difficult to read.
 
-Admin dashboard
+- Slightly increase the font size of existing small text wherever genuinely necessary (approximately 1px).
+- Slightly increase the font weight of lightweight supporting text, preferably from 400 to 500 where appropriate.
+- Improve the readability of excessively dim text using existing color palette values only.
+- Pay particular attention to the landing page descriptions, How It Works section, additional services, form labels, helper texts, customer dashboard and admin dashboard.
+- Maintain the existing visual hierarchy. Supporting text must not compete with headings or primary content.
 
-- Add an “Agent Code Discount” field to the appropriate admin settings page. Clearly label it as an amount in INR and show the current saved value.
-- Default to ₹30 on new and existing installations where the setting has never been configured. Save changes in the database so they persist across restarts and deployments. Treat ₹0 as a valid saved value that disables the discount while preserving referral tracking.
-- Enforce admin permissions on the server. Validate the amount on the server and in the form. Reject negative, blank, nonnumeric, or unsupported amounts and show clear save success and error messages.
-- Use the project’s migration conventions. Make the migration safe for existing data and ensure a rerun preserves any amount an admin has already saved.
+### Strict Restrictions
 
-Pricing and Razorpay
+- Preserve the existing color scheme, typography family, design identity and layout.
+- Do not make every text bold or increase every font size.
+- Do not change headings, buttons, icons, branding, spacing, borders, backgrounds or component structures unnecessarily.
+- Do not introduce horizontal overflow, awkward text wrapping, alignment issues or responsive layout regressions.
+- Do not modify agreement previews, Word documents, PDF templates or document formatting.
+- Do not modify backend, database, API, business logic or existing functionality.
+- Preserve all previously implemented changes from Phases 1–6.
+- Prefer minimal changes to existing shared CSS styles. Avoid unnecessary refactoring, new dependencies and blanket global overrides.
 
-- Calculate the discount and final total on the backend using the validated agent code, saved admin setting, and existing pricing rules. Use integer paise for payment amounts. The frontend should display the totals returned by the backend.
-- Before creating a Razorpay order, revalidate the code and price. If the admin changed the discount since the customer last saw the total, refresh the amount and ask the customer to confirm it before opening Razorpay.
-- Store the original amount, applied discount, and final amount on the order or its existing payment record. Once a Razorpay order is created, verify payment against its stored amount and currency. Later admin changes should apply to new payment orders and should never silently reprice an existing Razorpay order.
-- Handle discounts that would reduce the payable amount below the supported Razorpay minimum. Reuse an existing zero-payment flow if the app supports it. Otherwise enforce the payment minimum on the server and make the actual applied discount and payable amount clear before payment.
-- Preserve existing behaviours for taxes, fees, referrals, and payment verification. If the codebase leaves a product decision unclear, such as whether this discount can stack with another offer, flag it before making an assumption.
+### Verification and Token Budget
 
-Verification and handoff
+Only 4% of the current usage limit remains. Complete this task with the minimum possible token consumption.
 
-- Verify a valid code gets ₹30 by default, checkout without a code charges the normal amount, and invalid, removed, replaced, and repeatedly applied codes behave correctly.
-- Verify an admin can save a new amount, the setting survives reload, ₹0 works, and a non-admin cannot change it.
-- Verify a setting change during checkout, the Razorpay amount in paise, and payment verification for an order created before the setting changed. Use existing tests or test-mode credentials.
-- Run the repository’s relevant tests, lint checks, and build. Fix failures caused by the change and review the final diff for unrelated edits.
-- Leave the changes ready for my review. Do not commit, push, deploy, or use live payment credentials. Summarize the changes, checks that passed, anything you could not verify, and the exact migration or deployment steps I need before pushing to GitHub.
+Inspect only relevant frontend styles, make precise CSS adjustments, run the frontend production build and Git whitespace checks, and perform a lightweight responsive sanity check.
+
+Do not run the full regression suite or generate a lengthy implementation report.
+
+Return only:
+- Changes completed.
+- Modified files.
+- Verification results.
+- Any remaining issues.
+
+Do not stage, commit, push or deploy anything.

@@ -41,14 +41,14 @@ export class PricingService {
     return options.filter(
       (o) =>
         [100, 200].includes(o.stampValue) &&
-        (!agreementTypeCode || isOptionApplicable(o, agreementTypeCode))
+        (!agreementTypeCode || isOptionApplicable(o, agreementTypeCode)),
     );
   }
 
   /** Resolve a selectable stamp paper option for an agreement type. */
   async resolveOption(
     optionCodeOrId: string,
-    agreementTypeCode: string
+    agreementTypeCode: string,
   ): Promise<StampPaperOption> {
     const option = await prisma.stampPaperOption.findFirst({
       where: { OR: [{ code: optionCodeOrId }, { id: optionCodeOrId }] },
@@ -60,7 +60,7 @@ export class PricingService {
       throw new AppError(
         'This stamp paper option is not applicable to this agreement type',
         400,
-        'STAMP_PAPER_NOT_APPLICABLE'
+        'STAMP_PAPER_NOT_APPLICABLE',
       );
     }
     return option;
@@ -78,7 +78,7 @@ export class PricingService {
       deliveryState?: string;
     },
     db: Prisma.TransactionClient = prisma,
-    broker?: { isActive: boolean } | null
+    broker?: { isActive: boolean } | null,
   ): Promise<
     PriceQuote & {
       raw: {
@@ -100,7 +100,7 @@ export class PricingService {
         throw new AppError(
           'The selected stamp paper option is no longer available. Please select again',
           409,
-          'STAMP_PAPER_UNAVAILABLE'
+          'STAMP_PAPER_UNAVAILABLE',
         );
       }
     }
@@ -117,7 +117,7 @@ export class PricingService {
       throw new AppError(
         'Awaiting confirmation and pricing from our team.',
         409,
-        'QUOTATION_REQUIRED'
+        'QUOTATION_REQUIRED',
       );
     }
     const standard =
@@ -141,14 +141,14 @@ export class PricingService {
       throw new AppError(
         'The applied agent code is no longer active. Remove it or apply another code',
         400,
-        'INACTIVE_AGENT_CODE'
+        'INACTIVE_AGENT_CODE',
       );
     const original = agreementAmount.plus(courierCharge);
     // No zero-payment flow: retain at least INR 1 for Razorpay.
     const discount = broker
       ? Prisma.Decimal.min(
           fromPaise(revision.configuration.agentCodeDiscountPaise),
-          Prisma.Decimal.max(0, original.minus(1))
+          Prisma.Decimal.max(0, original.minus(1)),
         )
       : new Prisma.Decimal(0);
     const total = original.minus(discount);

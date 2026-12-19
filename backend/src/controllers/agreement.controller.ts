@@ -12,7 +12,7 @@ import {
   getQueryString,
   paginationMeta,
 } from '../utils/request-context';
-import { agreementService } from '../services/agreement.service';
+import { agreementService, toCustomerAgreement } from '../services/agreement.service';
 import { agreementLifecycle } from '../services/agreement-lifecycle.service';
 import { agreementDocumentService } from '../services/agreement-document.service';
 import { documentService } from '../services/document.service';
@@ -45,24 +45,27 @@ export const agreementController = {
     successResponse(
       res,
       result.valid ? 'Agreement is valid' : 'Agreement has validation errors',
-      result
+      result,
     );
   }),
 
   preview: asyncHandler(async (req, res) => {
     const agreement = await agreementLifecycle.loadOwned(
       req.params.agreementId,
-      getAuthCustomerId(req)
+      getAuthCustomerId(req),
     );
     res.setHeader('Cache-Control', 'private, no-store');
     const preview = await agreementDocumentService.preview(agreement, true);
-    successResponse(res, 'Agreement preview generated', { preview });
+    successResponse(res, 'Agreement preview generated', {
+      preview,
+      ...(agreement.agreementType.code === 'CUSTOMIZED_LEGAL' ? {} : { agreement: toCustomerAgreement(agreement) }),
+    });
   }),
 
   documents: asyncHandler(async (req, res) => {
     const agreement = await agreementLifecycle.loadOwned(
       req.params.agreementId,
-      getAuthCustomerId(req)
+      getAuthCustomerId(req),
     );
     const documents = await documentService.listForAgreement(agreement.id);
     successResponse(res, 'Documents retrieved successfully', { documents });
@@ -72,7 +75,7 @@ export const agreementController = {
     const pricing = await checkoutService.selectStampPaper(
       req.params.agreementId,
       getAuthCustomerId(req),
-      req.body.optionCode
+      req.body.optionCode,
     );
     successResponse(res, 'Stamp paper selected', { pricing });
   }),
@@ -81,7 +84,7 @@ export const agreementController = {
     const pricing = await checkoutService.getPricing(
       req.params.agreementId,
       getAuthCustomerId(req),
-      req.query.deliveryRegion ? { deliveryRegion: String(req.query.deliveryRegion) } : undefined
+      req.query.deliveryRegion ? { deliveryRegion: String(req.query.deliveryRegion) } : undefined,
     );
     res.setHeader('Cache-Control', 'no-store');
     successResponse(res, 'Pricing calculated', { pricing });
@@ -91,7 +94,7 @@ export const agreementController = {
     const referral = await checkoutService.applyReferralCode(
       req.params.agreementId,
       getAuthCustomerId(req),
-      req.body.agentCode
+      req.body.agentCode,
     );
     successResponse(res, 'Referral code applied', { referral });
   }),
@@ -103,7 +106,7 @@ export const agreementController = {
 
   stampPaperOptions: asyncHandler(async (req, res) => {
     const options = await pricingService.listOptionsForType(
-      getQueryString(req.query, 'agreementType')
+      getQueryString(req.query, 'agreementType'),
     );
     const config = await activePricing();
     const typeCode = getQueryString(req.query, 'agreementType') as
@@ -118,7 +121,7 @@ export const agreementController = {
         agreementPrice:
           typeCode && config.configuration.standard[typeCode]
             ? fromPaise(
-                config.configuration.standard[typeCode][String(o.stampValue) as '100' | '200']
+                config.configuration.standard[typeCode][String(o.stampValue) as '100' | '200'],
               ).toFixed(2)
             : null,
         applicableAgreementTypes: o.applicableAgreementTypes,

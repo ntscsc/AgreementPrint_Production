@@ -21,6 +21,7 @@ import { pricingService, toPaise } from './pricing.service';
 import { activityLog } from './activity-log.service';
 import { notificationService } from './notification.service';
 import logger from '../utils/logger';
+import { queuePaidWord } from './agreement-word.service';
 import { checkoutDeliverySchema } from '../validators/delivery.validator';
 
 type Source = 'checkout_callback' | 'webhook' | 'admin_reconciliation';
@@ -68,7 +69,7 @@ export class PaymentService {
   private async loadOwnedOrder(
     customerId: string,
     orderId: string,
-    db: Prisma.TransactionClient = prisma
+    db: Prisma.TransactionClient = prisma,
   ) {
     const order = await db.order.findUnique({ where: { id: orderId } });
     if (!order) throw new NotFoundError('Order not found');
@@ -106,7 +107,7 @@ export class PaymentService {
       throw new AppError(
         'Gateway reconciliation is unavailable. Check the Razorpay test-mode account configuration; no lock was removed.',
         503,
-        'PAYMENT_RECONCILIATION_UNAVAILABLE'
+        'PAYMENT_RECONCILIATION_UNAVAILABLE',
       );
     const states = [];
     for (const payment of attempts) {
@@ -119,7 +120,7 @@ export class PaymentService {
         throw new AppError(
           'Gateway order does not match the stored payment snapshot. Reconciliation requires support review; no amount was changed.',
           409,
-          'PAYMENT_RECONCILIATION_MISMATCH'
+          'PAYMENT_RECONCILIATION_MISMATCH',
         );
       const payments = await gateway.fetchOrderPayments(actual.id);
       for (const actualPayment of payments) {
@@ -127,7 +128,7 @@ export class PaymentService {
           throw new AppError(
             'Gateway payment association mismatch',
             409,
-            'PAYMENT_RECONCILIATION_MISMATCH'
+            'PAYMENT_RECONCILIATION_MISMATCH',
           );
         await this.applyGatewayPayment(payment, actualPayment, 'admin_reconciliation');
       }
@@ -165,7 +166,7 @@ export class PaymentService {
       throw new AppError(
         'Payment gateway is not configured',
         503,
-        'PAYMENT_GATEWAY_NOT_CONFIGURED'
+        'PAYMENT_GATEWAY_NOT_CONFIGURED',
       );
     }
     return prisma.$transaction(
@@ -194,7 +195,7 @@ export class PaymentService {
                 field: issue.path.join('.'),
                 message: issue.message,
               })),
-            }
+            },
           );
         }
         const amount = new Prisma.Decimal(order.totalAmount);
@@ -214,7 +215,7 @@ export class PaymentService {
           throw new AppError(
             'The administrator must publish a valid quotation before payment can be initiated. Existing legacy gateway attempts require administrator reconciliation.',
             409,
-            'QUOTATION_REQUIRED'
+            'QUOTATION_REQUIRED',
           );
         if (
           agreement.agreementType.code === 'CUSTOMIZED_LEGAL' &&
@@ -223,21 +224,25 @@ export class PaymentService {
           throw new AppError(
             'The quotation revision no longer matches this payment snapshot. Ask the administrator to reconcile the request before retrying payment.',
             409,
-            'QUOTATION_SNAPSHOT_CONFLICT'
+            'QUOTATION_SNAPSHOT_CONFLICT',
           );
         }
         if (agreement.status !== 'SUBMITTED') {
           throw new AppError(
             'Agreement is not eligible for payment',
             409,
-            'AGREEMENT_NOT_COMPLETED'
+            'AGREEMENT_NOT_COMPLETED',
           );
         }
         if (order.currency !== 'INR') {
           throw new AppError('Only INR payments are supported', 409, 'INVALID_ORDER_CURRENCY');
         }
         if (amount.lt(1)) {
-          throw new AppError('Payable amount must be at least INR 1.00', 409, 'INVALID_ORDER_AMOUNT');
+          throw new AppError(
+            'Payable amount must be at least INR 1.00',
+            409,
+            'INVALID_ORDER_AMOUNT',
+          );
         }
 
         // Idempotency: reuse an open gateway order for the same amount
@@ -261,17 +266,21 @@ export class PaymentService {
               deliveryState: order.deliveryState!,
             },
             tx,
-            agreement.broker
+            agreement.broker,
           );
           if (
+            agreement.brokerId !== order.brokerId ||
+            (agreement.broker?.agentCode ?? null) !== order.referralCode ||
             current.pricingVersion !== order.pricingVersion ||
             current.quotationVersion !== order.quotationVersion ||
+            (current.raw.option?.id ?? null) !== order.stampPaperOptionId ||
+            (current.raw.option?.stampValue ?? null) !== order.stampPaperValue ||
             !current.raw.total.equals(amount)
           )
             throw new AppError(
               'Pricing changed. Return to checkout and review the latest amount.',
               409,
-              'PRICING_CHANGED'
+              'PRICING_CHANGED',
             );
         }
         let payment: Payment;
@@ -310,7 +319,7 @@ export class PaymentService {
             throw new AppError(
               'Payment gateway returned an unexpected amount',
               502,
-              'PAYMENT_GATEWAY_ERROR'
+              'PAYMENT_GATEWAY_ERROR',
             );
           }
           payment = await tx.payment.update({
@@ -339,7 +348,7 @@ export class PaymentService {
               entityId: payment.id,
               metadata: { orderId, razorpayOrderId: gatewayOrder.id, amount: amount.toFixed(2) },
             },
-            tx
+            tx,
           );
         }
 
@@ -353,7 +362,7 @@ export class PaymentService {
           orderNumber: order.orderNumber,
         };
       },
-      { timeout: 20000 }
+      { timeout: 20000 },
     );
   }
 
@@ -365,14 +374,14 @@ export class PaymentService {
       razorpayPaymentId: string;
       razorpaySignature: string;
     },
-    ipAddress?: string
+    ipAddress?: string,
   ) {
     const gateway = this.gateway();
     if (!gateway.isConfigured()) {
       throw new AppError(
         'Payment gateway is not configured',
         503,
-        'PAYMENT_GATEWAY_NOT_CONFIGURED'
+        'PAYMENT_GATEWAY_NOT_CONFIGURED',
       );
     }
     const payment = await prisma.payment.findUnique({
@@ -388,7 +397,7 @@ export class PaymentService {
       !gateway.verifyPaymentSignature(
         input.razorpayOrderId,
         input.razorpayPaymentId,
-        input.razorpaySignature
+        input.razorpaySignature,
       )
     ) {
       await activityLog.record({
@@ -421,7 +430,7 @@ export class PaymentService {
   /** Client-reported checkout failure. Informational only: it can never mark a payment paid. */
   async reportFailure(
     customerId: string,
-    input: { razorpayOrderId: string; code?: string; description?: string }
+    input: { razorpayOrderId: string; code?: string; description?: string },
   ) {
     const payment = await prisma.payment.findUnique({
       where: { razorpayOrderId: input.razorpayOrderId },
@@ -446,7 +455,7 @@ export class PaymentService {
   /** Razorpay webhook. Requires a valid signature over the exact raw body. */
   async handleWebhook(
     rawBody: Buffer | undefined,
-    signature: string | undefined
+    signature: string | undefined,
   ): Promise<{ handled: boolean; event?: string }> {
     if (
       !config.razorpay.webhookSecret ||
@@ -456,7 +465,7 @@ export class PaymentService {
       throw new AppError(
         'Payment webhook is not configured',
         503,
-        'PAYMENT_WEBHOOK_NOT_CONFIGURED'
+        'PAYMENT_WEBHOOK_NOT_CONFIGURED',
       );
     }
     if (
@@ -545,7 +554,7 @@ export class PaymentService {
   private async applyGatewayPayment(
     payment: Payment,
     gp: GatewayPayment,
-    source: Source
+    source: Source,
   ): Promise<void> {
     if (gp.orderId !== payment.razorpayOrderId) {
       throw new AppError('Payment does not belong to this order', 400, 'PAYMENT_ORDER_MISMATCH');
@@ -556,7 +565,7 @@ export class PaymentService {
         payment.id,
         'AMOUNT_MISMATCH',
         `Expected ${expectedPaise} ${payment.currency}, received ${gp.amount} ${gp.currency}`,
-        source
+        source,
       );
       throw new AppError('Payment amount does not match the order', 400, 'PAYMENT_AMOUNT_MISMATCH');
     }
@@ -580,7 +589,7 @@ export class PaymentService {
         gp.errorCode ?? 'PAYMENT_FAILED',
         gp.errorDescription ?? 'Payment failed',
         source,
-        gp.id
+        gp.id,
       );
     }
   }
@@ -638,9 +647,10 @@ export class PaymentService {
         if (broker) {
           const rate = new Prisma.Decimal(broker.commissionRate);
           const snapshot = order.pricingSnapshot as Prisma.JsonObject | null;
-          const originalAmount = typeof snapshot?.originalAmount === 'string'
-            ? new Prisma.Decimal(snapshot.originalAmount)
-            : new Prisma.Decimal(order.totalAmount);
+          const originalAmount =
+            typeof snapshot?.originalAmount === 'string'
+              ? new Prisma.Decimal(snapshot.originalAmount)
+              : new Prisma.Decimal(order.totalAmount);
           const orderAmount = originalAmount.minus(order.courierCharge ?? 0);
           await tx.commission.upsert({
             where: { orderId: order.id },
@@ -672,7 +682,7 @@ export class PaymentService {
               currentTotal: order.totalAmount.toFixed(2),
             },
           },
-          tx
+          tx,
         );
       }
 
@@ -684,12 +694,16 @@ export class PaymentService {
           entityId: paymentId,
           metadata: { orderId: order.id, razorpayPaymentId: gp.id, amount: gp.amount, source },
         },
-        tx
+        tx,
       );
-      return { customerId: order.customerId, orderNumber: order.orderNumber, orderId: order.id };
+      return {
+        customerId: order.customerId, orderNumber: order.orderNumber, orderId: order.id,
+        generateWord: !!order.agreementWordPlan && order.status === 'PENDING_PAYMENT' && matchesCurrentPrice,
+      };
     });
 
     if (result) {
+      if (result.generateWord) queuePaidWord(result.orderId);
       await notificationService.notifyCustomer({
         customerId: result.customerId,
         event: 'PAYMENT_RECEIVED',
@@ -705,7 +719,7 @@ export class PaymentService {
     code: string,
     reason: string,
     source: Source,
-    razorpayPaymentId?: string
+    razorpayPaymentId?: string,
   ): Promise<void> {
     const updated = await prisma.payment.updateMany({
       where: {

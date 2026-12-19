@@ -29,7 +29,7 @@ router.get(
   asyncHandler(async (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     successResponse(res, 'Pricing configuration', { pricing: await activePricing() });
-  })
+  }),
 );
 router.put(
   '/pricing',
@@ -41,17 +41,17 @@ router.put(
           configuration: configurationSchema,
         })
         .strict(),
-    })
+    }),
   ),
   asyncHandler(async (req, res) => {
     successResponse(res, 'Pricing changes saved', {
       pricing: await savePricing(
         getAuthAdmin(req),
         req.body.expectedVersion,
-        req.body.configuration
+        req.body.configuration,
       ),
     });
-  })
+  }),
 );
 const params = z.object({ agreementId: z.string().uuid() });
 router.get(
@@ -78,14 +78,14 @@ router.get(
             .optional(),
         })
         .strict(),
-    })
+    }),
   ),
   asyncHandler(async (req, res) => {
     const { page, limit, skip } = getPagination(req.query);
     const status = req.query.status as string | undefined;
     const where = await customizedRequestWhere(
       status,
-      req.query.scope === 'history' ? 'history' : 'requests'
+      req.query.scope === 'history' ? 'history' : 'requests',
     );
     const [requests, total] = await prisma.$transaction([
       prisma.agreement.findMany({
@@ -131,7 +131,7 @@ router.get(
       })),
       pagination: paginationMeta(page, limit, total),
     });
-  })
+  }),
 );
 router.get(
   '/customized-requests/:agreementId',
@@ -141,7 +141,7 @@ router.get(
     successResponse(res, 'Customized request', {
       request: await getCustomizedRequest(req.params.agreementId),
     });
-  })
+  }),
 );
 router.get(
   '/customized-requests/:agreementId/source',
@@ -159,7 +159,7 @@ router.get(
       ipAddress: req.ip,
     });
     await documentService.send(source, res);
-  })
+  }),
 );
 router.post(
   '/customized-requests/:agreementId/reconcile-payment',
@@ -173,7 +173,7 @@ router.post(
           message: 'No payment order exists. The first quotation can be published.',
         };
     successResponse(res, 'Payment status checked', { reconciliation });
-  })
+  }),
 );
 router.post(
   '/customized-requests/:agreementId/quotation',
@@ -188,14 +188,14 @@ router.post(
           contacted: z.literal(true),
         })
         .strict(),
-    })
+    }),
   ),
   asyncHandler(async (req, res) => {
     await publishQuotation(req.params.agreementId, getAuthAdmin(req).id, req.body);
     successResponse(res, 'Quotation published', {
       request: await getCustomizedRequest(req.params.agreementId),
     });
-  })
+  }),
 );
 router.post(
   '/customized-requests/:agreementId/review',
@@ -233,6 +233,6 @@ router.post(
     if (!changed.count)
       throw new AppError('Request is not awaiting review', 409, 'INVALID_STATUS_TRANSITION');
     successResponse(res, 'Request under review');
-  })
+  }),
 );
 export default router;

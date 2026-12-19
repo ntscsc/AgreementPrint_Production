@@ -67,7 +67,7 @@ const tokenFor = (brokerId: string, month: string, rows: RecordRow[]) =>
           r.updatedAt.toISOString(),
           r.order.paidAt?.toISOString(),
         ]),
-      ])
+      ]),
     )
     .digest('hex');
 const eventId = (brokerId: string, month: string, token: string) => {
@@ -81,7 +81,7 @@ const eventId = (brokerId: string, month: string, token: string) => {
 export class MonthlyCommissionService {
   async list(
     month: string,
-    filter: { search?: string; status?: string; skip: number; take: number }
+    filter: { search?: string; status?: string; skip: number; take: number },
   ) {
     const groups = await prisma.commission.groupBy({
       by: ['brokerId', 'status'],
@@ -128,7 +128,7 @@ export class MonthlyCommissionService {
         total: new Prisma.Decimal(0),
         paid: new Prisma.Decimal(0),
         pending: new Prisma.Decimal(0),
-      }
+      },
     );
     const search = filter.search?.trim().toLowerCase();
     const filtered = mapped
@@ -137,11 +137,12 @@ export class MonthlyCommissionService {
           (!search ||
             r.broker.name.toLowerCase().includes(search) ||
             r.broker.agentCode.toLowerCase().includes(search)) &&
-          (!filter.status || r.payoutStatus === filter.status)
+          (!filter.status || r.payoutStatus === filter.status),
       )
       .sort(
         (a, b) =>
-          a.broker.name.localeCompare(b.broker.name, 'en') || a.broker.id.localeCompare(b.broker.id)
+          a.broker.name.localeCompare(b.broker.name, 'en') ||
+          a.broker.id.localeCompare(b.broker.id),
       );
     return {
       month,
@@ -174,13 +175,13 @@ export class MonthlyCommissionService {
         const records = await this.records(tx, brokerId, month);
         const total = records.reduce(
           (sum, r) => sum.plus(r.commissionAmount),
-          new Prisma.Decimal(0)
+          new Prisma.Decimal(0),
         );
         const paid = records
           .filter((r) => r.status === 'PAID')
           .reduce((sum, r) => sum.plus(r.commissionAmount), new Prisma.Decimal(0));
         const outstanding = records.filter(
-          (r) => COMMISSION_TRANSITIONS[r.status].includes('PAID') && r.commissionAmount.gt(0)
+          (r) => COMMISSION_TRANSITIONS[r.status].includes('PAID') && r.commissionAmount.gt(0),
         );
         const history = await tx.activityLog.findMany({
           where: { action: 'MONTHLY_COMMISSION_SETTLED', entityType: 'BROKER', entityId: brokerId },
@@ -199,11 +200,11 @@ export class MonthlyCommissionService {
           reviewToken: outstanding.length ? tokenFor(brokerId, month, records) : null,
           records,
           settlements: history.filter(
-            (h) => (h.metadata as { month?: string } | null)?.month === month
+            (h) => (h.metadata as { month?: string } | null)?.month === month,
           ),
         };
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
   }
   async settle(
@@ -211,7 +212,7 @@ export class MonthlyCommissionService {
     month: string,
     reviewToken: string,
     adminId: string,
-    options: { paymentReference?: string; ipAddress?: string } = {}
+    options: { paymentReference?: string; ipAddress?: string } = {},
   ) {
     const id = eventId(brokerId, month, reviewToken);
     return prisma.$transaction(
@@ -231,16 +232,16 @@ export class MonthlyCommissionService {
           throw new AppError(
             'Commission records changed. Review the updated settlement before confirming.',
             409,
-            'STALE_SETTLEMENT'
+            'STALE_SETTLEMENT',
           );
         const outstanding = records.filter(
-          (r) => COMMISSION_TRANSITIONS[r.status].includes('PAID') && r.commissionAmount.gt(0)
+          (r) => COMMISSION_TRANSITIONS[r.status].includes('PAID') && r.commissionAmount.gt(0),
         );
         if (!outstanding.length)
           throw new AppError('No outstanding commission to settle', 409, 'NO_PAYABLE_COMMISSION');
         const amount = outstanding.reduce(
           (sum, r) => sum.plus(r.commissionAmount),
-          new Prisma.Decimal(0)
+          new Prisma.Decimal(0),
         );
         const now = new Date();
         const updated = await tx.commission.updateMany({
@@ -272,7 +273,7 @@ export class MonthlyCommissionService {
               },
               ipAddress: options.ipAddress,
             },
-            tx
+            tx,
           );
         const settlement = await tx.activityLog.create({
           data: {
@@ -296,7 +297,7 @@ export class MonthlyCommissionService {
         });
         return { settlement, alreadyRecorded: false };
       },
-      { timeout: 15000 }
+      { timeout: 15000 },
     );
   }
 }

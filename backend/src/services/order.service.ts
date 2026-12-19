@@ -1,3 +1,5 @@
+import { FIXED_SENDER } from '../config/fixed-sender';
+import { freezeAgreementWord } from './agreement-word.service';
 import { paidOrderWhere } from './paid-order';
 /**
  * Orders (Objective 18) and order status / delivery tracking (Objective 19).
@@ -15,7 +17,6 @@ import { notificationService } from './notification.service';
 import { toPublicDocument } from './document.service';
 import {
   deliveryDetailsSchema,
-  senderDetailsSchema,
   DeliveryInput,
 } from '../validators/delivery.validator';
 
@@ -118,7 +119,7 @@ export class OrderService {
     customerId: string,
     agreementId: string,
     delivery: DeliveryDetails,
-    reviewToken?: string
+    reviewToken?: string,
   ): Promise<{
     order: Awaited<ReturnType<OrderService['getCustomerOrder']>>;
     created: boolean;
@@ -153,19 +154,19 @@ export class OrderService {
             keys.some((key) =>
               key === 'deliveryRegion'
                 ? parsed.deliveryRegion !== storedDeliveryRegion(frozen.deliveryRegion)
-                : parsed[key] !== frozen[key]
+                : parsed[key] !== frozen[key],
             )
           )
             throw new AppError(
               'Payment has already locked this delivery address. Resume the saved checkout or contact support.',
               409,
-              'PAYMENT_SNAPSHOT_LOCKED'
+              'PAYMENT_SNAPSHOT_LOCKED',
             );
           if (reviewToken && reviewToken !== `order:${frozen.id}`)
             throw new AppError(
               'Review the saved payment amount before retrying.',
               409,
-              'PRICING_CHANGED'
+              'PRICING_CHANGED',
             );
           return { id: frozen.id, created: false };
         }
@@ -183,7 +184,7 @@ export class OrderService {
             'ORDER_ALREADY_EXISTS',
             {
               orderId: settledOrder.id,
-            }
+            },
           );
         }
 
@@ -191,7 +192,7 @@ export class OrderService {
           throw new AppError(
             'The agreement must be completed before an order can be placed',
             400,
-            'AGREEMENT_NOT_COMPLETED'
+            'AGREEMENT_NOT_COMPLETED',
           );
         }
         const customized = agreement.agreementType.code === 'CUSTOMIZED_LEGAL';
@@ -199,14 +200,14 @@ export class OrderService {
           throw new AppError(
             'Please select a stamp paper option first',
             400,
-            'STAMP_PAPER_REQUIRED'
+            'STAMP_PAPER_REQUIRED',
           );
         }
         if (agreement.broker && !agreement.broker.isActive) {
           throw new AppError(
             'The applied agent code is no longer active. Remove it or apply another code',
             400,
-            'INACTIVE_AGENT_CODE'
+            'INACTIVE_AGENT_CODE',
           );
         }
 
@@ -214,7 +215,7 @@ export class OrderService {
           throw new AppError(
             'A valid uploaded source document is required',
             409,
-            'SOURCE_DOCUMENT_MISSING'
+            'SOURCE_DOCUMENT_MISSING',
           );
         }
         const quote = await pricingService.quote(
@@ -223,19 +224,19 @@ export class OrderService {
           agreementId,
           delivery,
           tx,
-          agreement.broker
+          agreement.broker,
         );
         if (reviewToken && quote.reviewToken !== reviewToken)
           throw new AppError(
             'Pricing or quotation changed. Review the updated amount before payment.',
             409,
-            'PRICING_CHANGED'
+            'PRICING_CHANGED',
           );
         if (quote.raw.total.lte(0)) {
           throw new AppError(
             'Pricing is not configured for this agreement',
             409,
-            'PRICING_NOT_CONFIGURED'
+            'PRICING_NOT_CONFIGURED',
           );
         }
 
@@ -250,35 +251,9 @@ export class OrderService {
         }
         const deliverySnapshot = { ...parsedDelivery.data };
         delete deliverySnapshot.deliveryConfirmed;
-        const customer = await tx.customer.findUniqueOrThrow({ where: { id: customerId } });
-        const previous = await tx.order.findUnique({ where: { agreementId } });
-        // Snapshot only the authenticated creator's identity and their explicitly supplied
-        // contact address. Legal-party and delivery addresses are never sender defaults.
-        const sender = {
-          senderName: previous?.senderName || customer.fullName || parsedDelivery.data.senderName,
-          senderMobile:
-            previous?.senderMobile || customer.mobile || parsedDelivery.data.senderMobile,
-          senderAddress: previous?.senderAddress || parsedDelivery.data.senderAddress,
-          senderCity: previous?.senderCity || parsedDelivery.data.senderCity,
-          senderState: previous?.senderState || parsedDelivery.data.senderState,
-          senderPincode: previous?.senderPincode || parsedDelivery.data.senderPincode,
-        };
-        const checkedSender = senderDetailsSchema.safeParse(sender);
-        if (!checkedSender.success) {
-          throw new AppError(
-            'Complete your customer contact information before checkout',
-            400,
-            'INCOMPLETE_SENDER_DETAILS',
-            {
-              errors: checkedSender.error.issues.map((issue) => ({
-                field: issue.path.join('.'),
-                message: issue.message,
-              })),
-            }
-          );
-        }
-        Object.assign(deliverySnapshot, checkedSender.data, { deliveryAddressSource: 'OTHER' });
+        Object.assign(deliverySnapshot, FIXED_SENDER);
         const snapshot = {
+          agreementWordPlan: await freezeAgreementWord(agreement, quote.raw.option?.stampValue ?? null),
           baseAmount: quote.raw.serviceFee,
           stampPaperCost: quote.raw.stampPaperCost,
           totalAmount: quote.raw.total,
@@ -321,7 +296,7 @@ export class OrderService {
               {
                 orderId: existing.id,
                 status: existing.status,
-              }
+              },
             );
           }
           const updated = await tx.order.updateMany({
@@ -332,7 +307,7 @@ export class OrderService {
             throw new AppError(
               'An order already exists for this agreement',
               409,
-              'ORDER_ALREADY_EXISTS'
+              'ORDER_ALREADY_EXISTS',
             );
           }
           return { id: existing.id, created: false };
@@ -376,13 +351,13 @@ export class OrderService {
               entityId: created.id,
               metadata: { agreementId, totalAmount: snapshot.totalAmount.toFixed(2) },
             },
-            tx
+            tx,
           );
           return created;
         })();
         return { id: order.id, created: true };
       },
-      { timeout: 15000 }
+      { timeout: 15000 },
     );
     return { order: await this.getCustomerOrder(customerId, result.id), created: result.created };
   }
@@ -412,7 +387,7 @@ export class OrderService {
           },
           orderBy: { createdAt: 'desc' },
         },
-        documents: { where: { status: 'ACTIVE' } },
+        documents: { where: { status: 'ACTIVE', documentType: { not: 'GENERATED_AGREEMENT_WORD' } } },
       },
     });
     if (!order) throw new NotFoundError('Order not found');
@@ -491,7 +466,7 @@ export class OrderService {
       courierName?: string;
       trackingNumber?: string;
       ipAddress?: string;
-    } = {}
+    } = {},
   ) {
     const order = await prisma.order.findUnique({ where: { id: orderId } });
     if (!order) throw new NotFoundError('Order not found');
@@ -510,7 +485,7 @@ export class OrderService {
       throw new AppError(
         'Payment must be confirmed before fulfillment can be updated',
         409,
-        'ORDER_NOT_PAID'
+        'ORDER_NOT_PAID',
       );
     }
 
@@ -526,7 +501,7 @@ export class OrderService {
         `Invalid status transition from ${order.status} to ${toStatus}`,
         400,
         'INVALID_STATUS_TRANSITION',
-        { from: order.status, to: toStatus, allowed: ORDER_TRANSITIONS[order.status] }
+        { from: order.status, to: toStatus, allowed: ORDER_TRANSITIONS[order.status] },
       );
     }
 
@@ -551,7 +526,7 @@ export class OrderService {
         throw new AppError(
           'Order status changed concurrently. Please retry',
           409,
-          'STATUS_CONFLICT'
+          'STATUS_CONFLICT',
         );
       }
       await tx.orderStatusHistory.create({
@@ -580,7 +555,7 @@ export class OrderService {
           metadata: { from: order.status, to: toStatus, note: options.note ?? null },
           ipAddress: options.ipAddress,
         },
-        tx
+        tx,
       );
       return tx.order.findUniqueOrThrow({ where: { id: orderId } });
     });

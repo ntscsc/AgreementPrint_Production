@@ -766,3 +766,21 @@
   .customer-app .preview-flow { padding-left: 12px; padding-right: 12px; }
   .preview-flow .flow-document-scroll { padding: 8px; }
 }
+
+.agreement-text {
+  min-width: 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.agreement-text :is(p, li) {
+  white-space: pre-wrap;
+}
+.agreement-text li + li {
+  margin-block-start: 0.75rem;
+}
+.agreement-text-draft {
+  display: inline-block;
+  color: #962c37;
+  font-size: 0.85rem;
+  margin-block-end: 0.5rem;
+}

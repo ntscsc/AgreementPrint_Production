@@ -75,7 +75,7 @@ export class CommissionService {
     id: string,
     toStatus: CommissionStatus,
     adminId: string,
-    options: { paymentReference?: string; notes?: string; ipAddress?: string }
+    options: { paymentReference?: string; notes?: string; ipAddress?: string },
   ) {
     const current = await prisma.commission.findUnique({ where: { id } });
     if (!current) throw new NotFoundError('Commission not found');
@@ -84,7 +84,7 @@ export class CommissionService {
       throw new AppError(
         `Invalid commission status transition from ${current.status} to ${toStatus}`,
         400,
-        'INVALID_STATUS_TRANSITION'
+        'INVALID_STATUS_TRANSITION',
       );
     }
     const now = new Date();
@@ -118,7 +118,7 @@ export class CommissionService {
           },
           ipAddress: options.ipAddress,
         },
-        tx
+        tx,
       );
     });
     return this.get(id);

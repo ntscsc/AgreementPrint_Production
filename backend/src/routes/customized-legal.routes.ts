@@ -30,7 +30,7 @@ router.post(
   '/',
   uploadSingleDocument,
   validate(createCustomizedLegalSchema),
-  customizedLegalController.createCustomizedLegalAgreement
+  customizedLegalController.createCustomizedLegalAgreement,
 );
 
 /**
@@ -40,7 +40,7 @@ router.post(
 router.get(
   '/:agreementId',
   validate(getCustomizedLegalSchema),
-  customizedLegalController.getCustomizedLegalAgreement
+  customizedLegalController.getCustomizedLegalAgreement,
 );
 
 /**
@@ -51,7 +51,7 @@ router.patch(
   '/:agreementId',
   uploadSingleDocument,
   validate(updateCustomizedLegalSchema),
-  customizedLegalController.updateCustomizedLegalAgreement
+  customizedLegalController.updateCustomizedLegalAgreement,
 );
 
 /**
@@ -61,7 +61,7 @@ router.patch(
 router.post(
   '/:agreementId/complete',
   validate(completeCustomizedLegalSchema),
-  customizedLegalController.completeCustomizedLegalAgreement
+  customizedLegalController.completeCustomizedLegalAgreement,
 );
 
 /**
@@ -71,7 +71,7 @@ router.post(
 router.get(
   '/documents/:documentId/download',
   validate(getDocumentSchema),
-  customizedLegalController.downloadDocument
+  customizedLegalController.downloadDocument,
 );
 
 export default router;

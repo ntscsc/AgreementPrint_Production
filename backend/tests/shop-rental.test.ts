@@ -46,7 +46,7 @@ describe('Shop Rental Agreement Information Collection', () => {
         type: 'access',
       },
       config.jwtSecret,
-      { expiresIn: '7d' }
+      { expiresIn: '7d' },
     );
 
     customer2Token = jwt.sign(
@@ -56,7 +56,7 @@ describe('Shop Rental Agreement Information Collection', () => {
         type: 'access',
       },
       config.jwtSecret,
-      { expiresIn: '7d' }
+      { expiresIn: '7d' },
     );
 
     // Create SHOP_RENTAL agreement type
@@ -102,7 +102,7 @@ describe('Shop Rental Agreement Information Collection', () => {
       expect(response.body.data.agreement.status).toBe('DRAFT');
       expect(response.body.data.agreement.shopRentalDetails).toHaveProperty('shopAddress');
       expect(response.body.data.agreement.shopRentalDetails.shopAddress).toBe(
-        '789 Market St, City'
+        '789 Market St, City',
       );
       expect(response.body.data.agreement.shopRentalDetails.shopArea).toBe('500 sq ft');
 
@@ -207,7 +207,7 @@ describe('Shop Rental Agreement Information Collection', () => {
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
       expect(response.body.data.agreement.shopRentalDetails.landlordName).toBe(
-        'Updated Landlord Name'
+        'Updated Landlord Name',
       );
     });
 
@@ -319,7 +319,7 @@ describe('Shop Rental Agreement Information Collection', () => {
 
     it('should reject completion without authentication', async () => {
       const response = await request(app).post(
-        `/api/v1/agreements/shop-rental/${completeAgreementId}/complete`
+        `/api/v1/agreements/shop-rental/${completeAgreementId}/complete`,
       );
 
       expect(response.status).toBe(401);

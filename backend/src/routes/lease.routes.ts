@@ -45,7 +45,7 @@ router.patch('/:agreementId', validate(updateLeaseSchema), leaseController.updat
 router.post(
   '/:agreementId/complete',
   validate(completeLeaseSchema),
-  leaseController.completeLeaseAgreement
+  leaseController.completeLeaseAgreement,
 );
 
 export default router;

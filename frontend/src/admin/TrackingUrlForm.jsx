@@ -1,136 +1,56 @@
-import React, { useRef, useState } from "react";
+﻿import React, { useState } from "react";
 import { adminRequest } from "./api.js";
-import { Feedback, Modal } from "../shared/Operations.jsx";
-import { isSafeTrackingUrl } from "../shared/tracking-url.js";
+import { Feedback } from "../shared/Operations.jsx";
 import "./tracking-url.css";
+
 export default function TrackingUrlForm({ order }) {
-  const [value, setValue] = useState(order.trackingUrl || ""),
-    [saved, setSaved] = useState(order.trackingUrl || null),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [fieldError, setFieldError] = useState(""),
-    [success, setSuccess] = useState(""),
-    [removing, setRemoving] = useState(false);
-  const lock = useRef(false);
+  const [courierName, setCourierName] = useState(order.courierName || "");
+  const [trackingNumber, setTrackingNumber] = useState(order.trackingNumber || "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   async function update(remove = false) {
-    if (lock.current) return;
-    setError("");
-    setFieldError("");
-    setSuccess("");
-    if (!remove && !isSafeTrackingUrl(value)) {
-      setFieldError("Please enter a valid HTTPS tracking URL.");
+    if (busy) return;
+    if (!remove && (!courierName.trim() || !trackingNumber.trim())) {
+      setError("Enter both courier name and POD ID / tracking number.");
       return;
     }
-    lock.current = true;
     setBusy(true);
+    setError("");
+    setSuccess("");
     try {
-      const result = await adminRequest(
-        `/admin/orders/${order.id}/tracking-url`,
-        {
-          method: "PATCH",
-          body: { trackingUrl: remove ? null : value.trim() },
-        },
+      const { order: saved } = await adminRequest(
+        `/admin/orders/${order.id}/tracking-details`,
+        { method: "PATCH", body: {
+          courierName: remove ? null : courierName.trim(),
+          trackingNumber: remove ? null : trackingNumber.trim(),
+        } },
       );
-      setSaved(result.order.trackingUrl);
-      setValue(result.order.trackingUrl || "");
-      setRemoving(false);
-      setSuccess(
-        remove
-          ? "Tracking URL removed successfully."
-          : "Tracking URL saved successfully.",
-      );
-    } catch (exception) {
-      setError(exception.message);
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
+      setCourierName(saved.courierName || "");
+      setTrackingNumber(saved.trackingNumber || "");
+      setSuccess(remove ? "Tracking details removed." : "Tracking details saved.");
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
   }
   return (
     <section className="ops-card admin-tracking-url">
-      <h2>Courier &amp; Dunzo Tracking URL</h2>
-      <p>
-        Add the courier or Dunzo tracking link so the customer can track their
-        physical agreement delivery.
-      </p>
+      <h2>Courier Tracking Details</h2>
       <Feedback error={error} success={success} />
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          update();
-        }}
-      >
-        <label htmlFor="admin-tracking-url">Tracking URL</label>
-        <input
-          id="admin-tracking-url"
-          type="url"
-          placeholder="Enter courier or Dunzo tracking URL"
-          maxLength={2000}
-          value={value}
-          disabled={busy}
-          aria-invalid={!!fieldError}
-          aria-describedby={fieldError ? "tracking-url-error" : undefined}
-          onChange={(event) => {
-            setValue(event.target.value);
-            setFieldError("");
-            setSuccess("");
-          }}
-        />
-        {fieldError && (
-          <p id="tracking-url-error" className="ops-field-error" role="alert">
-            {fieldError}
-          </p>
-        )}
+      <form onSubmit={(e) => { e.preventDefault(); update(); }}>
+        <label>Courier Name
+          <input required maxLength={100} value={courierName} disabled={busy}
+            onChange={(e) => setCourierName(e.target.value)} />
+        </label>
+        <label>POD ID / Tracking Number
+          <input required type="text" maxLength={100} value={trackingNumber} disabled={busy}
+            onChange={(e) => setTrackingNumber(e.target.value)} />
+        </label>
         <div className="tracking-actions">
-          <button className="ops-primary" disabled={busy}>
-            {busy ? "Saving..." : "Save Tracking URL"}
-          </button>
-          {saved && (
-            <button
-              className="ops-secondary"
-              type="button"
-              disabled={busy}
-              onClick={() => setRemoving(true)}
-            >
-              Remove Tracking URL
-            </button>
-          )}
+          <button disabled={busy} className="ops-primary">Save Tracking Details</button>
+          <button disabled={busy} type="button" className="ops-secondary"
+            onClick={() => update(true)}>Remove Tracking Details</button>
         </div>
       </form>
-      {saved && isSafeTrackingUrl(saved) && (
-        <p className="ops-note">
-          Saved tracking link is available to the customer.{" "}
-          <a href={saved} target="_blank" rel="noopener noreferrer">
-            Open saved link
-          </a>
-        </p>
-      )}
-      {removing && (
-        <Modal
-          title="Remove Tracking URL?"
-          onClose={busy ? () => {} : () => setRemoving(false)}
-          busy={busy}
-        >
-          <p>Remove the delivery tracking link from this order?</p>
-          <div className="tracking-actions">
-            <button
-              className="ops-secondary"
-              disabled={busy}
-              onClick={() => setRemoving(false)}
-            >
-              Cancel
-            </button>
-            <button
-              className="ops-primary"
-              disabled={busy}
-              onClick={() => update(true)}
-            >
-              Remove Tracking URL
-            </button>
-          </div>
-        </Modal>
-      )}
     </section>
   );
 }

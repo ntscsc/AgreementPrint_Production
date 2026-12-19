@@ -37,7 +37,7 @@ describe('RateLimiter', () => {
     expect(limiter.hit('a', 0)).toBe(1);
     expect(limiter.hit('a', 10)).toBe(0);
     expect(() => limiter.hit('a', 20)).toThrow(
-      expect.objectContaining({ statusCode: 429, code: 'RATE_LIMIT_EXCEEDED' })
+      expect.objectContaining({ statusCode: 429, code: 'RATE_LIMIT_EXCEEDED' }),
     );
     // other keys are independent
     expect(limiter.hit('b', 20)).toBe(1);
@@ -49,10 +49,10 @@ describe('RateLimiter', () => {
 describe('Upload validation', () => {
   it('accepts a real PDF and PNG', () => {
     expect(validateUploadedFile(multerFile('a.pdf', 'application/pdf', PDF_BYTES)).mimeType).toBe(
-      'application/pdf'
+      'application/pdf',
     );
     expect(validateUploadedFile(multerFile('a.PNG', 'image/png', PNG_BYTES)).extension).toBe(
-      '.png'
+      '.png',
     );
   });
 
@@ -63,24 +63,24 @@ describe('Upload validation', () => {
 
   it('rejects missing, empty, mismatched, disguised and wrong-extension files', () => {
     expect(() => validateUploadedFile(undefined)).toThrow(
-      expect.objectContaining({ code: 'FILE_REQUIRED' })
+      expect.objectContaining({ code: 'FILE_REQUIRED' }),
     );
     expect(() =>
-      validateUploadedFile(multerFile('a.pdf', 'application/pdf', Buffer.alloc(0)))
+      validateUploadedFile(multerFile('a.pdf', 'application/pdf', Buffer.alloc(0))),
     ).toThrow(expect.objectContaining({ code: 'EMPTY_FILE' }));
     expect(() => validateUploadedFile(multerFile('a.png', 'application/pdf', PDF_BYTES))).toThrow(
-      expect.objectContaining({ code: 'FILE_TYPE_MISMATCH' })
+      expect.objectContaining({ code: 'FILE_TYPE_MISMATCH' }),
     );
     expect(() =>
       validateUploadedFile(
-        multerFile('evil.pdf', 'application/pdf', Buffer.from('MZ\x90\x00 executable'))
-      )
+        multerFile('evil.pdf', 'application/pdf', Buffer.from('MZ\x90\x00 executable')),
+      ),
     ).toThrow(expect.objectContaining({ code: 'INVALID_FILE_CONTENT' }));
     expect(() => validateUploadedFile(multerFile('run.exe', 'application/pdf', PDF_BYTES))).toThrow(
-      expect.objectContaining({ code: 'INVALID_FILE_EXTENSION' })
+      expect.objectContaining({ code: 'INVALID_FILE_EXTENSION' }),
     );
     expect(() => validateUploadedFile(multerFile('a.gif', 'image/gif', PDF_BYTES))).toThrow(
-      expect.objectContaining({ code: 'INVALID_FILE_TYPE' })
+      expect.objectContaining({ code: 'INVALID_FILE_TYPE' }),
     );
   });
 
@@ -90,7 +90,7 @@ describe('Upload validation', () => {
     expect(sanitizeFilename('a"b<c>.pdf')).toBe('a_b_c_.pdf');
     expect(sanitizeFilename('')).toBe('document');
     expect(contentDisposition('résumé "x".pdf')).toMatch(
-      /^attachment; filename="r_sum_ _x_.pdf"; filename\*=UTF-8''/
+      /^attachment; filename="r_sum_ _x_.pdf"; filename\*=UTF-8''/,
     );
   });
 
@@ -119,7 +119,7 @@ describe('PDF generation', () => {
   it('produces a structurally valid PDF with correct xref offsets', () => {
     const body = Array.from(
       { length: 120 },
-      (_, i) => `Line ${i} (with parens) and \\ backslash`
+      (_, i) => `Line ${i} (with parens) and \\ backslash`,
     ).join('\n');
     const pdf = generateTextPdf({ title: 'Agreement', body, footer: 'REF-1' });
     const text = pdf.toString('latin1');
@@ -145,7 +145,7 @@ describe('Template rendering', () => {
       {
         tenantName: 'Ravi',
         monthlyRent: '1000.00',
-      }
+      },
     );
     expect(text).toBe('Tenant: Ravi; Rent: 1000.00; X: __________');
     expect(missing).toEqual(['unknown']);
@@ -175,6 +175,7 @@ describe('Razorpay signatures', () => {
 describe('Agreement completion validation', () => {
   const base = {
     agreementLanguage: null,
+    wordParticulars: null,
     executionPlace: null,
     executionDate: null,
     ownerRelationship: null,
@@ -250,6 +251,7 @@ describe('Agreement completion validation', () => {
   it('validates lease period in years against dates', () => {
     const lease = {
       agreementLanguage: null,
+    wordParticulars: null,
       executionPlace: null,
       executionDate: null,
       ownerRelationship: null,
@@ -303,7 +305,7 @@ describe('Agreement completion validation', () => {
     };
     expect(validateLease(lease)).toEqual([]);
     expect(validateLease({ ...lease, leasePeriodYears: 2 }).map((e) => e.field)).toContain(
-      'leasePeriodYears'
+      'leasePeriodYears',
     );
   });
 });

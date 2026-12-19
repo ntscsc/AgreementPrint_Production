@@ -20,7 +20,7 @@ export class ShopRentalController {
   createShopRentalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       // Get customer ID from authenticated request (from middleware)
@@ -65,7 +65,7 @@ export class ShopRentalController {
   getShopRentalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const customerId = req.customer?.id;
@@ -83,7 +83,7 @@ export class ShopRentalController {
 
       const agreement = await this.shopRentalService.getShopRentalAgreement(
         agreementId,
-        customerId
+        customerId,
       );
 
       res.status(200).json({
@@ -112,7 +112,7 @@ export class ShopRentalController {
   updateShopRentalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const customerId = req.customer?.id;
@@ -132,7 +132,7 @@ export class ShopRentalController {
       const agreement = await this.shopRentalService.updateShopRentalAgreement(
         agreementId,
         customerId,
-        data
+        data,
       );
 
       res.status(200).json({
@@ -161,7 +161,7 @@ export class ShopRentalController {
   completeShopRentalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const customerId = req.customer?.id;
@@ -179,7 +179,7 @@ export class ShopRentalController {
 
       const agreement = await this.shopRentalService.completeShopRentalAgreement(
         agreementId,
-        customerId
+        customerId,
       );
 
       res.status(200).json({

@@ -19,7 +19,7 @@ const action = (fn: Action) => (req: Request, res: Response, next: NextFunction)
 export const listReceiptAgreements = action(async (req, res) =>
   successResponse(res, 'Eligible rental agreements', {
     agreements: await eligibleAgreements(req.customer!.id),
-  })
+  }),
 );
 export const listReceipts = action(async (req, res) => {
   const page = z.coerce.number().int().min(1).max(100000).default(1).parse(req.query.page);

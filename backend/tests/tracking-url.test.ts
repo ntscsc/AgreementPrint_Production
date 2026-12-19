@@ -108,13 +108,13 @@ describe('Private per-order tracking links', () => {
     ] as const)
       expect(after[key]).toEqual(before[key]);
     expect(
-      (await prisma.order.findUniqueOrThrow({ where: { id: secondId } })).trackingUrl
+      (await prisma.order.findUniqueOrThrow({ where: { id: secondId } })).trackingUrl,
     ).toBeNull();
     expect(await prisma.orderStatusHistory.count()).toBe(0);
     const dunzo = 'https://www.dunzo.com/tracking?shipment=ABC123';
     await request(app).patch(endpoint()).set(auth(admin)).send({ trackingUrl: dunzo }).expect(200);
     expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).trackingUrl).toBe(
-      dunzo
+      dunzo,
     );
     await request(app).patch(endpoint()).set(auth(admin)).send({ trackingUrl: saved }).expect(200);
   });
@@ -122,7 +122,7 @@ describe('Private per-order tracking links', () => {
     expect(isSafeTrackingUrl(trackingUrl)).toBe(false);
     await request(app).patch(endpoint()).set(auth(admin)).send({ trackingUrl }).expect(400);
     expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).trackingUrl).toBe(
-      saved
+      saved,
     );
   });
   it('enforces ownership/admin authorization and rejects unrelated field updates', async () => {
@@ -150,7 +150,7 @@ describe('Private per-order tracking links', () => {
     expect(after.senderName).toBe(completeDeliveryPayload.senderName);
     expect(
       (await request(app).get(`/api/v1/orders/${orderId}/tracking`).set(auth(owner)).expect(200))
-        .body.data.tracking.trackingUrl
+        .body.data.tracking.trackingUrl,
     ).toBeNull();
     const audit = await prisma.activityLog.findMany({
       where: { entityId: orderId, action: { startsWith: 'TRACKING_URL_' } },

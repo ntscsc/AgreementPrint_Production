@@ -55,7 +55,7 @@ async function main(): Promise<void> {
   if (email && password) {
     if (!isStrongPassword(password)) {
       throw new Error(
-        'SEED_ADMIN_PASSWORD must be >= 12 chars with upper, lower, digit and symbol'
+        'SEED_ADMIN_PASSWORD must be >= 12 chars with upper, lower, digit and symbol',
       );
     }
     const existing = await prisma.admin.findUnique({ where: { email } });
@@ -73,7 +73,7 @@ async function main(): Promise<void> {
     }
   } else {
     console.log(
-      'Admin bootstrap skipped (set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD to create the first admin)'
+      'Admin bootstrap skipped (set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD to create the first admin)',
     );
   }
   console.log('Seed completed');

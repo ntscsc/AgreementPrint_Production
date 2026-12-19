@@ -83,7 +83,7 @@ export class AdminCustomerService {
           entityId: id,
           ipAddress,
         },
-        tx
+        tx,
       );
     });
     return this.get(id);

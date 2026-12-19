@@ -609,7 +609,7 @@ export function RentalForm({ agreementId }) {
       0,
     ],
     [
-      "2. DEMISED PROPERTY SCHEDULE",
+      "Schedule of Premises",
       values.propertyAddress || "Property address not entered",
       values.propertyType,
       1,

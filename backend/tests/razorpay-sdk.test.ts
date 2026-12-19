@@ -13,7 +13,7 @@ jest.mock('razorpay', () =>
     api: { rq: { defaults: {} } },
     orders: { create, fetch: fetchGatewayOrder, fetchPayments: fetchGatewayPayments },
     payments: { fetch: fetchPayment },
-  }))
+  })),
 );
 
 describe('Official Razorpay SDK Test Mode adapter', () => {
@@ -65,11 +65,11 @@ describe('Official Razorpay SDK Test Mode adapter', () => {
     });
     const gateway = new RazorpayGateway(cfg);
     expect(
-      (await gateway.createOrder({ amountPaise: 35000, currency: 'INR', receipt: 'receipt' })).id
+      (await gateway.createOrder({ amountPaise: 35000, currency: 'INR', receipt: 'receipt' })).id,
     ).toBe('order_unit');
     expect(Razorpay).toHaveBeenCalledWith({ key_id: cfg.keyId, key_secret: cfg.keySecret });
     expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ amount: 35000, currency: 'INR' })
+      expect.objectContaining({ amount: 35000, currency: 'INR' }),
     );
   });
   it('fetches and maps authoritative payment details', async () => {
@@ -96,7 +96,7 @@ describe('Official Razorpay SDK Test Mode adapter', () => {
         code: 'PAYMENT_GATEWAY_NOT_CONFIGURED',
       });
       expect(Razorpay).not.toHaveBeenCalled();
-    }
+    },
   );
   it('sanitizes SDK errors without returning credential-bearing provider objects', async () => {
     create.mockRejectedValueOnce({ request: { auth: cfg }, error: { description: cfg.keySecret } });
@@ -105,7 +105,7 @@ describe('Official Razorpay SDK Test Mode adapter', () => {
         amountPaise: 35000,
         currency: 'INR',
         receipt: 'receipt',
-      })
+      }),
     ).rejects.toMatchObject({
       message: 'Unable to create payment order',
       code: 'PAYMENT_GATEWAY_ERROR',

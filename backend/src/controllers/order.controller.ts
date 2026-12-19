@@ -20,13 +20,13 @@ export const orderController = {
       getAuthCustomerId(req),
       agreementId,
       delivery,
-      reviewToken
+      reviewToken,
     );
     successResponse(
       res,
       created ? 'Order created successfully' : 'Order updated successfully',
       { order },
-      created ? 201 : 200
+      created ? 201 : 200,
     );
   }),
 
@@ -36,7 +36,7 @@ export const orderController = {
       getAuthCustomerId(req),
       skip,
       limit,
-      getQueryString(req.query, 'status') as OrderStatus | undefined
+      getQueryString(req.query, 'status') as OrderStatus | undefined,
     );
     successResponse(res, 'Orders retrieved successfully', {
       orders: items,
@@ -68,7 +68,7 @@ export const paymentController = {
       payment.status === 'COMPLETED'
         ? 'Payment verified successfully'
         : 'Payment is being processed',
-      { payment }
+      { payment },
     );
   }),
 
@@ -82,7 +82,7 @@ export const paymentController = {
     const { items, total } = await paymentService.listForCustomer(
       getAuthCustomerId(req),
       skip,
-      limit
+      limit,
     );
     successResponse(res, 'Payments retrieved successfully', {
       payments: items,
@@ -110,7 +110,7 @@ export const notificationController = {
     const { items, total, unread } = await notificationService.listForCustomer(
       getAuthCustomerId(req),
       skip,
-      limit
+      limit,
     );
     successResponse(res, 'Notifications retrieved successfully', {
       notifications: items,
@@ -122,7 +122,7 @@ export const notificationController = {
   markRead: asyncHandler(async (req, res) => {
     const ok = await notificationService.markRead(
       getAuthCustomerId(req),
-      req.params.notificationId
+      req.params.notificationId,
     );
     if (!ok) throw new NotFoundError('Notification not found');
     successResponse(res, 'Notification marked as read');

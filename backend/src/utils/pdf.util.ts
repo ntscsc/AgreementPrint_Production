@@ -85,10 +85,10 @@ export const generateTextPdf = ({ title, body, footer }: PdfDocumentInput): Buff
   const catalogId = addObject(''); // placeholder, filled below
   const pagesId = addObject('');
   const fontId = addObject(
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
   );
   const boldFontId = addObject(
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
   );
 
   const pageIds: number[] = [];
@@ -111,11 +111,11 @@ export const generateTextPdf = ({ title, body, footer }: PdfDocumentInput): Buff
     ops.push(`BT /F1 8 Tf ${MARGIN} ${MARGIN / 2} Td (${pageLabel}) Tj ET`);
     const stream = ops.join('\n');
     const contentId = addObject(
-      `<< /Length ${Buffer.byteLength(stream, 'latin1')} >>\nstream\n${stream}\nendstream`
+      `<< /Length ${Buffer.byteLength(stream, 'latin1')} >>\nstream\n${stream}\nendstream`,
     );
     const pageId = addObject(
       `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] ` +
-        `/Resources << /Font << /F1 ${fontId} 0 R /F2 ${boldFontId} 0 R >> >> /Contents ${contentId} 0 R >>`
+        `/Resources << /Font << /F1 ${fontId} 0 R /F2 ${boldFontId} 0 R >> >> /Contents ${contentId} 0 R >>`,
     );
     pageIds.push(pageId);
   });

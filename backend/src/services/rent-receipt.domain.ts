@@ -34,7 +34,7 @@ export const decimal = (value: number) =>
 export const money = (value: string) =>
   '₹' +
   new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
-    paise(value) / 100
+    paise(value) / 100,
   );
 export function periods(start: string, end: string) {
   if (!validDate(start) || !validDate(end) || end < start) return [];
@@ -62,7 +62,7 @@ const text = (limit: number) =>
     .refine((v) => Boolean(v.trim()), 'This field is required')
     .refine(
       (v) => !Array.from(v).some((c) => c.charCodeAt(0) < 32 && !['\t', '\n', '\r'].includes(c)),
-      'Unsupported control character'
+      'Unsupported control character',
     );
 const mobile = z
   .string()
@@ -72,7 +72,7 @@ const amount = z
   .string()
   .refine(
     (v) => paise(v) > 0,
-    'Enter an amount from ₹0.01 to ₹9,99,99,999.99 with at most two decimals'
+    'Enter an amount from ₹0.01 to ₹9,99,99,999.99 with at most two decimals',
   );
 const date = z.string().refine(validDate, 'Enter a valid date');
 export const receiptSchema = z
@@ -99,7 +99,7 @@ export const receiptSchema = z
       .default(''),
     language: z.enum(['ENGLISH', 'TAMIL']),
     confirmation: z.literal(true, {
-      errorMap: () => ({
+      error: () => ({
         message: 'Confirm that the selected rent payments have actually been made',
       }),
     }),
@@ -111,7 +111,7 @@ export const receiptSchema = z
           amount: z.string(),
           paymentDate: z.string(),
           mode: z.enum(paymentModes),
-        })
+        }),
       )
       .min(1)
       .max(12),
@@ -123,7 +123,7 @@ export const receiptSchema = z
     if (!months.length)
       issue(
         ['endDate'],
-        'End date must follow start date and the period must cover at most 12 calendar months'
+        'End date must follow start date and the period must cover at most 12 calendar months',
       );
     const seen = new Set<string>(),
       today = todayIndia();

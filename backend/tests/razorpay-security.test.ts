@@ -33,7 +33,7 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
       .set('Content-Type', 'application/json')
       .set(
         'X-Razorpay-Signature',
-        crypto.createHmac('sha256', config.razorpay.webhookSecret).update(raw).digest('hex')
+        crypto.createHmac('sha256', config.razorpay.webhookSecret).update(raw).digest('hex'),
       )
       .send(raw);
   };
@@ -48,7 +48,7 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
     prisma.payment.findUniqueOrThrow({ where: { razorpayOrderId: gatewayOrderId } });
   const assertUnpaid = async () => {
     expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).status).toBe(
-      'PENDING_PAYMENT'
+      'PENDING_PAYMENT',
     );
     expect(await prisma.commission.count({ where: { orderId } })).toBe(0);
   };
@@ -101,7 +101,7 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
           deliveryCity: 'Chennai',
           deliveryState: 'Tamil Nadu',
           deliveryPincode: '600001',
-        })
+        }),
       )
       .expect(201);
     orderId = order.body.data.order.id;
@@ -141,7 +141,7 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
     jest
       .spyOn(gateway, 'createOrder')
       .mockRejectedValueOnce(
-        new AppError('Unable to create payment order', 502, 'PAYMENT_GATEWAY_ERROR')
+        new AppError('Unable to create payment order', 502, 'PAYMENT_GATEWAY_ERROR'),
       );
     await initialize().expect(502);
     expect(await prisma.payment.count({ where: { orderId } })).toBe(0);
@@ -195,7 +195,7 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
     await verify({ razorpayOrderId: gatewayOrderId, ...paid }).expect(200);
     expect((await stored()).status).toBe('COMPLETED');
     expect((await prisma.commission.findUniqueOrThrow({ where: { orderId } })).status).toBe(
-      'PENDING'
+      'PENDING',
     );
   });
   it('verifies signatures even on completed retries', async () => {
@@ -217,7 +217,7 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
     expect((await stored()).status).toBe('PENDING');
     await assertUnpaid();
     expect((await initialize().expect(201)).body.data.checkout.razorpayOrderId).toBe(
-      gatewayOrderId
+      gatewayOrderId,
     );
     expect(await prisma.payment.count({ where: { orderId } })).toBe(1);
   });
@@ -226,7 +226,7 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
     expect((await stored()).status).toBe('FAILED');
     await assertUnpaid();
     expect((await initialize().expect(201)).body.data.checkout.razorpayOrderId).toBe(
-      gatewayOrderId
+      gatewayOrderId,
     );
     await webhook('payment.captured', entity()).expect(200);
     expect((await stored()).status).toBe('COMPLETED');
@@ -242,16 +242,16 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
     responses.forEach((r) => expect(r.status).toBe(200));
     expect(await prisma.commission.count({ where: { orderId } })).toBe(1);
     expect(
-      await prisma.orderStatusHistory.count({ where: { orderId, toStatus: 'PAYMENT_CONFIRMED' } })
+      await prisma.orderStatusHistory.count({ where: { orderId, toStatus: 'PAYMENT_CONFIRMED' } }),
     ).toBe(1);
     const id = (await stored()).id;
     expect(
-      await prisma.activityLog.count({ where: { entityId: id, action: 'PAYMENT_CAPTURED' } })
+      await prisma.activityLog.count({ where: { entityId: id, action: 'PAYMENT_CAPTURED' } }),
     ).toBe(1);
     expect(
       await prisma.activityLog.count({
         where: { entityId: id, action: 'RAZORPAY_WEBHOOK_PROCESSED' },
-      })
+      }),
     ).toBe(1);
   });
   it('late failed and authorized webhooks cannot downgrade a captured payment', async () => {
@@ -277,7 +277,7 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
     expect(
       await prisma.activityLog.count({
         where: { entityId: (await stored()).id, action: 'PAYMENT_FAILED' },
-      })
+      }),
     ).toBe(1);
   });
 });

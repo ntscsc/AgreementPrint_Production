@@ -78,8 +78,9 @@
 }
 .ops-card small,
 .ops-pairs dt {
-  font-size: 11px;
-  color: #6e6d69;
+  font-size: 12px;
+  font-weight: 500;
+  color: #4e453a;
 }
 .ops-card strong {
   font-weight: 500;
@@ -322,7 +323,8 @@
 }
 .ops-form-grid label,
 .ops-card label {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 20px;
   color: #4e453a;
 }

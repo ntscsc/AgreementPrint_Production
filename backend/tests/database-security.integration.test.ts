@@ -32,7 +32,7 @@ describe('Database security hardening (isolated real PostgreSQL)', () => {
   beforeAll(async () => {
     assertTestDatabase(process.env.TEST_DATABASE_URL);
     expect(process.env.DIRECT_URL).toBe(
-      process.env.TEST_FIXTURE_DATABASE_URL || process.env.DATABASE_URL
+      process.env.TEST_FIXTURE_DATABASE_URL || process.env.DATABASE_URL,
     );
     // Local test fixture roles; ordinary PostgreSQL need not have Supabase installed.
     for (const name of apiRoles) {
@@ -67,19 +67,19 @@ describe('Database security hardening (isolated real PostgreSQL)', () => {
       >(
         `SELECT c.relname,has_table_privilege($1,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AS table_access,has_any_column_privilege($1,c.oid,'SELECT,INSERT,UPDATE,REFERENCES') AS column_access FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($2::text[])`,
         role,
-        tables
+        tables,
       );
       expect(rows).toHaveLength(tables.length);
       expect(rows.every((row) => !row.table_access && !row.column_access)).toBe(true);
       const sequences = await prisma.$queryRawUnsafe<Array<{ access: boolean }>>(
         `SELECT has_sequence_privilege($1,c.oid,'USAGE,SELECT,UPDATE') AS access FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='S'`,
-        role
+        role,
       );
       expect(sequences.every((row) => !row.access)).toBe(true);
       if (role !== 'service_role') {
         const permissions = await prisma.$queryRawUnsafe<Array<{ ddl: boolean }>>(
           `SELECT has_schema_privilege($1,'public','CREATE') OR has_database_privilege($1,current_database(),'CREATE,TEMPORARY') AS ddl`,
-          role
+          role,
         );
         expect(permissions[0].ddl).toBe(false);
       }
@@ -89,7 +89,7 @@ describe('Database security hardening (isolated real PostgreSQL)', () => {
       await expect(asRole(role, 'TRUNCATE public.activity_logs')).rejects.toMatchObject({
         meta: { code: '42501' },
       });
-    }
+    },
   );
 
   it.each(['anon', 'authenticated'])(
@@ -97,7 +97,7 @@ describe('Database security hardening (isolated real PostgreSQL)', () => {
     async (role) => {
       await withRollback(async (tx) => {
         await tx.$executeRawUnsafe(
-          'INSERT INTO public.customers(id,"fullName","createdAt","updatedAt") VALUES (\'security-rls-probe\',\'Synthetic RLS probe\',now(),now())'
+          'INSERT INTO public.customers(id,"fullName","createdAt","updatedAt") VALUES (\'security-rls-probe\',\'Synthetic RLS probe\',now(),now())',
         );
         await tx.$executeRawUnsafe(`GRANT SELECT,INSERT ON public.customers TO ${quote(role)}`);
         await tx.$executeRawUnsafe(`SET LOCAL ROLE ${quote(role)}`);
@@ -109,27 +109,27 @@ describe('Database security hardening (isolated real PostgreSQL)', () => {
           await tx.$executeRawUnsafe(`GRANT INSERT ON public.customers TO ${quote(role)}`);
           await tx.$executeRawUnsafe(`SET LOCAL ROLE ${quote(role)}`);
           await tx.$executeRawUnsafe(
-            'INSERT INTO public.customers(id,"createdAt","updatedAt") VALUES (\'denied-rls-probe\',now(),now())'
+            'INSERT INTO public.customers(id,"createdAt","updatedAt") VALUES (\'denied-rls-probe\',now(),now())',
           );
-        })
+        }),
       ).rejects.toMatchObject({ meta: { code: '42501' } });
-    }
+    },
   );
 
   it('gives future migration-owner tables, sequences and functions no implicit API/runtime privileges', async () => {
     await withRollback(async (tx) => {
       await tx.$executeRawUnsafe(
-        'CREATE TABLE public.security_future_probe(id serial PRIMARY KEY)'
+        'CREATE TABLE public.security_future_probe(id serial PRIMARY KEY)',
       );
       await tx.$executeRawUnsafe(
-        "CREATE FUNCTION public.security_future_probe_fn() RETURNS int LANGUAGE sql AS 'SELECT 1'"
+        "CREATE FUNCTION public.security_future_probe_fn() RETURNS int LANGUAGE sql AS 'SELECT 1'",
       );
       for (const role of [...apiRoles, 'agreementprint_runtime']) {
         const rights = await tx.$queryRawUnsafe<
           Array<{ table_access: boolean; sequence_access: boolean; function_access: boolean }>
         >(
           `SELECT has_table_privilege($1,'public.security_future_probe','SELECT,INSERT,UPDATE,DELETE,TRUNCATE') AS table_access,has_sequence_privilege($1,'public.security_future_probe_id_seq','USAGE,SELECT,UPDATE') AS sequence_access,has_function_privilege($1,'public.security_future_probe_fn()','EXECUTE') AS function_access`,
-          role
+          role,
         );
         expect(rights[0]).toEqual({
           table_access: false,
@@ -170,17 +170,17 @@ describe('Database security hardening (isolated real PostgreSQL)', () => {
       '_prisma_migrations',
     ]) {
       await expect(
-        asRole('agreementprint_runtime', `DELETE FROM public.${quote(name)}`)
+        asRole('agreementprint_runtime', `DELETE FROM public.${quote(name)}`),
       ).rejects.toMatchObject({ meta: { code: '42501' } });
     }
     await expect(
-      asRole('agreementprint_runtime', 'UPDATE public._prisma_migrations SET checksum=checksum')
+      asRole('agreementprint_runtime', 'UPDATE public._prisma_migrations SET checksum=checksum'),
     ).rejects.toMatchObject({ meta: { code: '42501' } });
     await expect(
-      asRole('agreementprint_runtime', 'CREATE TABLE public.security_forbidden(id int)')
+      asRole('agreementprint_runtime', 'CREATE TABLE public.security_forbidden(id int)'),
     ).rejects.toMatchObject({ meta: { code: '42501' } });
     await expect(
-      asRole('agreementprint_runtime', 'CREATE TEMP TABLE security_forbidden_temp(id int)')
+      asRole('agreementprint_runtime', 'CREATE TEMP TABLE security_forbidden_temp(id int)'),
     ).rejects.toMatchObject({ meta: { code: '42501' } });
   });
 });

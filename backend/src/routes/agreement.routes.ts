@@ -39,7 +39,7 @@ router.patch(
           contactEmail: z.union([z.string().trim().email().max(254), z.literal('')]).optional(),
         })
         .strict(),
-    })
+    }),
   ),
   asyncHandler(async (req, res) => {
     const id = req.params.agreementId;
@@ -58,7 +58,7 @@ router.patch(
         throw new AppError(
           'Contact details are locked after quotation or payment initiation.',
           409,
-          'CONTACT_LOCKED'
+          'CONTACT_LOCKED',
         );
       await tx.customizedAgreementDetails.update({
         where: { agreementId: id },
@@ -78,7 +78,7 @@ router.patch(
       });
     });
     successResponse(res, 'Contact details saved');
-  })
+  }),
 );
 router.get('/:agreementId', validate(agreementIdParams), c.get);
 router.post('/:agreementId/validate', validate(agreementIdParams), c.validate);
@@ -94,9 +94,9 @@ router.get(
       query: z
         .object({ deliveryRegion: z.enum(['CHENNAI', 'OTHER_DISTRICT']).optional() })
         .strict(),
-    })
+    }),
   ),
-  c.pricing
+  c.pricing,
 );
 router.put('/:agreementId/referral', validate(applyReferralSchema), c.applyReferral);
 router.delete('/:agreementId/referral', validate(agreementIdParams), c.removeReferral);

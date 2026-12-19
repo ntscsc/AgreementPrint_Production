@@ -57,7 +57,7 @@ export class AdminDashboardService {
     }
 
     const commissions = Object.fromEntries(
-      Object.values(CommissionStatus).map((s) => [s, { count: 0, amount: zero.toFixed(2) }])
+      Object.values(CommissionStatus).map((s) => [s, { count: 0, amount: zero.toFixed(2) }]),
     ) as Record<CommissionStatus, { count: number; amount: string }>;
     for (const row of commissionsByStatus) {
       const count = row._count;
@@ -68,7 +68,7 @@ export class AdminDashboardService {
     }
 
     const payments = Object.fromEntries(
-      Object.values(PaymentStatus).map((s) => [s, { count: 0, amount: zero.toFixed(2) }])
+      Object.values(PaymentStatus).map((s) => [s, { count: 0, amount: zero.toFixed(2) }]),
     ) as Record<PaymentStatus, { count: number; amount: string }>;
     for (const row of paymentsByStatus) {
       const count = row._count;

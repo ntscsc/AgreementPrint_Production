@@ -50,8 +50,28 @@
   margin-top: 28px;
 }
 .collection label {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
   display: block;
+}
+.collection .collection-amount-words {
+  font-weight: 500;  display: block;
+  margin-top: 4px;
+  color: #61584c;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.collection-confirmation-error {
+  margin: 4px 0 0;
+  color: #a51d25;
+  font-size: 12px;
+}
+.collection input[aria-invalid="true"] {
+  outline: 1px solid #a51d25;
+  outline-offset: 2px;
+}
+.collection input[aria-invalid="true"]:focus-visible {
+  outline-width: 2px;
 }
 .collection input:not([type="checkbox"]),
 .collection textarea,
@@ -133,4 +153,22 @@
   .collection .collection-actions {
     flex-wrap: wrap;
   }
+}
+
+.collection-rules {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.collection-rules button {
+  justify-self: start;
+  margin-top: 6px;
+}
+.collection-rule-list {
+  padding-inline-start: 22px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.collection-rule-list li + li {
+  margin-top: 8px;
 }

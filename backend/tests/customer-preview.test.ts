@@ -30,7 +30,7 @@ describe('Customer preview isolation', () => {
       const clean = buildClientReplacements(template, details);
       const customer = buildClientReplacements(template, details, true);
       expect(customer.find((r) => r.field === 'witness1')?.value).toBe(
-        '1. ' + details.witness1Name + '\n' + details.witness1Address
+        '1. ' + details.witness1Name + '\n' + details.witness1Address,
       );
       expect(customer.find((r) => r.field === 'witness2')?.value).toBe('2.');
       expect(customer).toEqual(clean);

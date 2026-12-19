@@ -21,7 +21,7 @@ describe('anonymous visitor tracking', () => {
         await request(app)
           .get('/api/v1/admin/dashboard/visitors')
           .set('Authorization', `Bearer ${token}`)
-      ).status
+      ).status,
     ).toBe(403);
   });
   it.each(['/admin', '/admin/login', '/api/v1/health', '/health'])(
@@ -36,13 +36,13 @@ describe('anonymous visitor tracking', () => {
               .set('Origin', 'http://localhost:3000')
               .set('User-Agent', 'Mozilla/5.0')
               .send({ visitorId: randomUUID(), path })
-          ).status
+          ).status,
         ).toBe(204);
         expect(spy).not.toHaveBeenCalled();
       } finally {
         spy.mockRestore();
       }
-    }
+    },
   );
   it('ignores bots and rejects invalid input or missing origin', async () => {
     const spy = jest.spyOn(prisma.dailyVisitor, 'createMany');
@@ -55,7 +55,7 @@ describe('anonymous visitor tracking', () => {
             .set('Origin', 'http://localhost:3000')
             .set('User-Agent', 'Googlebot')
             .send(body)
-        ).status
+        ).status,
       ).toBe(204);
       expect((await request(app).post('/api/v1/analytics/visit').send(body)).status).toBe(400);
       expect(
@@ -64,7 +64,7 @@ describe('anonymous visitor tracking', () => {
             .post('/api/v1/analytics/visit')
             .set('Origin', 'http://localhost:3000')
             .send({ ...body, visitorId: 'bad' })
-        ).status
+        ).status,
       ).toBe(400);
       expect(spy).not.toHaveBeenCalled();
     } finally {
@@ -83,7 +83,7 @@ describe('anonymous visitor tracking', () => {
             .set('Origin', 'http://localhost:3000')
             .set('User-Agent', 'Mozilla/5.0')
             .send({ visitorId: randomUUID(), path: '/' })
-        ).status
+        ).status,
       ).toBe(503);
       expect((await request(app).get('/api/v1/admin/dashboard/visitors')).status).toBe(401);
     } finally {
@@ -99,8 +99,8 @@ describe('anonymous visitor tracking', () => {
             .post('/api/v1/analytics/visit')
             .set('Origin', 'http://localhost:3000')
             .set('User-Agent', 'Mozilla/5.0')
-            .send({ visitorId: randomUUID(), path: '/' })
-        )
+            .send({ visitorId: randomUUID(), path: '/' }),
+        ),
       );
       expect(results.some((r) => r.status === 503)).toBe(true);
       expect(spy.mock.calls.length).toBeLessThanOrEqual(30);
@@ -128,7 +128,16 @@ integration('visitor persistence in explicitly isolated PostgreSQL', () => {
     expect(await dailyVisitorCount(after)).toBe(second + 1);
   });
   it('serves real statistics to an active admin and shows outages without a count', async () => {
-    const admin = { id: randomUUID(), email: 'visitor-admin@example.test', passwordHash: 'unused', fullName: 'Synthetic Admin', isActive: true, lastLoginAt: null, createdAt: new Date(), updatedAt: new Date() };
+    const admin = {
+      id: randomUUID(),
+      email: 'visitor-admin@example.test',
+      passwordHash: 'unused',
+      fullName: 'Synthetic Admin',
+      isActive: true,
+      lastLoginAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
     const lookup = jest.spyOn(prisma.admin, 'findUnique').mockResolvedValue(admin);
     const token = signAccessToken({ role: 'admin', type: 'access', adminId: admin.id });
     const response = await request(app)

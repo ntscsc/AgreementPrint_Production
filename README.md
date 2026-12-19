@@ -1,268 +1,213 @@
-# NetTimeSystems - Agreement Preparation & Delivery Platform
+# AgreementPrint — Net Time Systems
 
-> Current Cloudflare Pages / Render native Node / Supabase rollout: see the [cloud implementation report](docs/production-readiness/CLOUD_IMPLEMENTATION_REPORT.md). Production remains on hold pending renderer, storage and target-host acceptance.
+Agreement preparation, payments and physical delivery for English and Tamil house rental, lease and shop rental agreements. Customers also submit customized requests, generate rent receipts and track orders. Administrators manage quotations, prices, agents, commissions and fulfillment.
 
-Online agreement preparation and physical document delivery platform.
+This is the primary maintenance guide. Local tests do not establish production readiness. Never commit credentials or customer documents.
 
-Responsive UI coverage, device-testing commands and remaining browser checks are documented in the [responsive UI verification report](docs/production-readiness/RESPONSIVE_UI_VERIFICATION_REPORT.md).
+## Architecture and repository
 
-## Start the complete application (PowerShell)
+| Location | Responsibility |
+| --- | --- |
+| frontend/src | React 19, JavaScript, Vite, CSS; customer, admin, auth, commerce and policy screens |
+| backend/src | Express 4, TypeScript, Zod; routes, controllers, services, repositories and middleware |
+| backend/prisma | PostgreSQL schema, reviewed migrations, reference-data seed |
+| backend/src/storage | Private local development storage or Supabase Storage REST |
+| backend/renderer | OOXML population, LibreOffice, Chromium/PDF.js, specimens and font checks |
+| backend/config/client-template-map.json | Approved template hashes and exact replacement spans |
+| Agreements_for_website | Twelve authoritative DOCX sources; preserve unchanged |
+| backend/tests, frontend/tests, scripts/dev.test.cjs | API, database, renderer, security, frontend contract and launcher tests |
+| backend/scripts, render.yaml | Native Render provisioning, restricted database checks and migration wrappers |
+| .verify, .runtime | Ignored local evidence and rendering downloads; not release dependencies |
 
-The configured database is hosted on Supabase. Its project must be running and this machine must be allowed to connect to the host/port in `backend/.env` (currently TCP 5432). Starting a local PostgreSQL service will not restore this hosted database. Keep the existing credentials; do not switch to a test database to work around connectivity errors.
+Cloudflare Pages hosts the frontend; Render native Node hosts the backend; Supabase supplies PostgreSQL and private objects. Cloudflare manages DNS/SSL with a GoDaddy-registered domain. No Docker is required. Prisma is the data layer. JWT access and rotating opaque refresh tokens separate customer/admin sessions. Razorpay checkout is verified by the backend.
 
-First-time dependency setup, or after dependencies change:
+## Workflows
+
+Customer login uses username and password or Google OAuth. Legacy OTP returns 410 OTP_DISABLED by default and in production. Self-service password recovery is not implemented; use support. Sessions use role-specific tab-scoped sessionStorage. Server ownership and role checks remain authoritative.
+
+Customers save partial drafts, resume, review and submit particulars, preview the retained template, select an applicable INR 100/200 denomination, apply an optional agent code, confirm sender/recipient delivery details and authoritative pricing, and pay. Submitted particulars and outstanding gateway snapshots are locked. History shows payment and fulfillment tracking. Rent receipts are a separate owner-scoped immutable snapshot/PDF workflow.
+
+Customized requests require a phone number; email is optional. Validated PDF/JPEG/PNG uploads remain private. Administrators publish versioned quotations before payment is eligible. Revisions require renewed review; outstanding gateway attempts require reconciliation. Respect customer document restrictions; do not promise clean agreement downloads where authorization denies them.
+
+Administrators manage customer activation, agreement types/templates, requests/quotations, pricing, agents/brokers, orders, payments/reconciliation, monthly commissions, visitor metrics and audit history. Brokers have no login. Fulfillment requires a completed payment and timestamp, then processing, printing, dispatch and delivery. FROM/TO labels and validated tracking URLs support dispatch. Refunds and bank settlement are manual authorized business procedures; the application does not initiate Razorpay refunds.
+
+## API reference
+
+Prefix: /api/v1. Current contracts are defined in backend/src/routes and validators; inspect them before constructing requests.
+
+| Group | Routes |
+| --- | --- |
+| Health | GET /health liveness; GET /health/ready read-only database readiness |
+| Authentication | /auth/customer and /auth/admin: login, me, refresh, logout, logout-all; customer registration and Google start/callback |
+| Customer | /customer/profile, account deactivation, notifications |
+| Agreements | /agreements/house-rental, /lease, /shop-rental, /customized-legal: create/read/update/complete; shared history, validation, preview, documents, stamp, referral and pricing |
+| Commerce | /orders; /payments/razorpay/order, /verify, /failure, /webhook; protected documents |
+| Receipts | /rent-receipts: eligibility, snapshots, history and PDF |
+| Admin | /admin: dashboard/visitors, customers, agreements, requests, orders, payments, pricing, brokers, commissions, templates and activity logs |
+| Analytics | POST /analytics/visit writes records; block it in production browser smoke checks |
+
+JSON responses contain success, message and data, or error with code/details. Validation identifies fields. Lists use bounded pagination where supported. GET preview/document routes can generate/cache artifacts: do not assume arbitrary GET requests are production-safe.
+
+## Local installation
+
+Prerequisites: Node.js 22 (minimum 20), npm, PostgreSQL, LibreOffice Writer, Chromium/Chrome and approved fonts. Keep development, test and production resources separate.
 
 ```powershell
-Set-Location 'D:\Madhesh\Freelancing\Project AgreementPrint\Codebase'
-npm --prefix backend install
-npm --prefix frontend install
+npm --prefix backend ci
+npm --prefix frontend ci
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+# Fill in ignored environment files privately.
 npm --prefix backend run prisma:generate
-```
-
-Check the database before starting. If migrations are pending, review their SQL and take a successful backup of the **configured database** before deploying them:
-
-```powershell
-npm --prefix backend run prisma:status
-# Only after a successful database backup and review:
-npm --prefix backend run prisma:deploy
-npm --prefix backend run prisma:generate
-```
-
-For this machine, the existing backup helper is `node .verify/rent-receipts/backup.cjs` from Codebase. It uses the existing backend configuration and PostgreSQL 17 pg_dump. A failed or empty backup is not sufficient to proceed. Never use a database reset or destructive schema synchronization.
-
-Normal startup:
-
-```powershell
-Set-Location 'D:\Madhesh\Freelancing\Project AgreementPrint\Codebase'
 npm run dev
 ```
 
-Stop any independently running frontend/backend terminals with Ctrl+C first. The root command refuses occupied ports, starts the backend with the existing `backend/.env`, waits for database/schema readiness, then starts the frontend at `http://localhost:3000` and the backend at `http://127.0.0.1:5000` (or the existing configured backend PORT). Output is labeled `[backend]` and `[frontend]`. Ctrl+C stops both owned process trees. A backend crash stops the combined application with a nonzero exit code; the launcher never starts or changes a database and never kills unrelated servers. It passes the configured backend address to Vite's proxy.
+Prepare a new development database with reviewed migrations first. Seed only the intended development database: db:seed inserts missing reference data and optionally an administrator, without overwriting existing accounts/settings. Set SEED_ADMIN_EMAIL, a strong SEED_ADMIN_PASSWORD and optional SEED_ADMIN_NAME only for authorized provisioning. Never seed production during testing.
 
-Independent commands remain available in two PowerShell terminals:
+The combined launcher refuses occupied ports, starts the configured backend, waits for database/schema readiness, then starts Vite at http://localhost:3000. Backend defaults to port 5000. Ctrl+C stops owned processes. Independent commands: npm --prefix backend run dev and npm --prefix frontend run dev. Vite proxies /api to http://127.0.0.1:5000; API_PROXY_TARGET overrides it. Never silently replace a configured hosted database to work around connectivity errors.
+
+## Environment reference
+
+Authoritative examples: backend/.env.example and frontend/.env.example; backend validation: src/config/env.ts. All connection values below are placeholders.
+
+| Variables | Purpose |
+| --- | --- |
+| NODE_ENV, PORT, API_VERSION | development locally, production hosted; defaults 5000 and v1 |
+| DATABASE_URL | Restricted runtime PostgreSQL connection: postgresql://USER:PASSWORD@HOST:PORT/DATABASE |
+| DIRECT_URL | Separate privileged direct/session migration connection; never transaction pooler port 6543 |
+| RUNTIME_DATABASE_URL | Explicit candidate for read-only runtime-role verification |
+| TEST_DATABASE_URL, TEST_FIXTURE_DATABASE_URL | Explicit isolated loopback database and optional same-database privileged fixture connection |
+| JWT_SECRET, JWT_REFRESH_SECRET | Different random values, each at least 32 characters |
+| JWT_EXPIRES_IN, JWT_REFRESH_EXPIRES_IN | Defaults 15m and 30d |
+| APP_URL, FRONTEND_URL, ALLOWED_ORIGINS | Exact backend/frontend origins; comma-separated explicit CORS list, no production wildcard |
+| TRUST_PROXY | true behind the configured single proxy hop; review actual topology |
+| OTP_PROVIDER | disabled; console is isolated legacy testing only |
+| GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI | Configure all three or leave all empty; callback /api/v1/auth/customer/google/callback |
+| RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET | Separate Test/Live credentials; server only |
+| RAZORPAY_ALLOW_LIVE | false by default; Live requires true plus production mode |
+| STORAGE_PROVIDER | local for isolated development; supabase required in production |
+| SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_STORAGE_BUCKET | HTTPS project URL, server key, fixed private agreementprint-files bucket |
+| UPLOAD_DIR, MAX_FILE_SIZE | Private local directory; default 5 MiB upload; Supabase configuration capped at 10 MiB |
+| RATE_LIMIT_WINDOW_SECONDS, RATE_LIMIT_AUTH_MAX | Auth rate limits; defaults 900 seconds and 20 |
+| CLIENT_TEMPLATE_DIR, LIBREOFFICE_PATH, CHROMIUM_EXECUTABLE_PATH | Optional explicit renderer locations |
+| VITE_API_BASE_URL | Public frontend build setting, e.g. https://agreementprint-backend.onrender.com/api/v1; default /api/v1 needs a same-origin API proxy |
+
+Never put server credentials in Vite variables. Frontend environment changes require rebuilding; backend environment changes require the appropriate restart. Use hosting secret storage.
+
+## Database, storage and backups
+
+Review SQL and take a verified encrypted backup before production migrations. From backend with privately configured intended connections:
 
 ```powershell
-# Terminal 1
-Set-Location 'D:\Madhesh\Freelancing\Project AgreementPrint\Codebase'
-npm --prefix backend run dev
+npm run prisma:status
+npm run db:check-migrations
+# Only after review, backup and explicit release authorization:
+npm run prisma:deploy
+npm run prisma:generate
 ```
+
+Never reset, db push, run migration development or delete test fixtures against production. Historical records use restrictive foreign keys; financial uniqueness and one-order/one-commission constraints prevent duplicates. Review SQL-only constraints, indexes and RLS alongside Prisma.
+
+Restricted runtime cutover is staged: apply reviewed security migrations with privileged credentials; review scripts/provision-runtime-role.sql; create the dedicated login and set its password privately/interactively. Run npm run db:check-runtime with RUNTIME_DATABASE_URL before switching DATABASE_URL. Candidate must be a non-owner, non-admin, non-BYPASSRLS login. Deny migration metadata and DDL. Startup checks models without requiring metadata privileges. Never grant browser database roles table access to solve backend errors. Tune connection limits to the actual Supabase connection mode and plan.
+
+Create a private agreementprint-files bucket with no anonymous/browser object policies. Keep the server key backend-only. The provider validates UUID-based keys, bounds requests and rejects redirects. Ownership checks precede downloads. Uploads validate MIME, extension, magic bytes and size; filenames are display-only. Mocked storage tests do not verify deployed ACLs. Privately inspect bucket configuration before release.
+
+Use pg_dump with a privately supplied privileged connection, custom format and no ownership before migrations. Verify exit code, size and restore readability. Encrypt and access-control backups; also back up private objects and metadata. Rehearse pg_restore into a new isolated database and bucket, check counts/constraints/document retrieval, then dispose of rehearsal resources securely. Never restore over production during automated testing. Define frequency, retention, RPO/RTO and operator; do not assume free-plan backups meet business requirements.
+
+## Google OAuth and Razorpay
+
+Register the exact public HTTPS backend callback in Google Console and configure the correct frontend origin. Signed state and nonce are bound to an HttpOnly browser cookie. Identity validation checks audience, issuer, expiry and nonce. Automatic linking also requires a previously verified local email; unverified collisions require support-assisted proof of account ownership. Changing a profile email clears its verification. Popup communication validates origin/source/payload. Preserve compatible COOP behavior. Test actual separate-origin login, cancellation and blocked cookies; mocks do not verify the real provider. Token and tokeninfo requests have 10-second deadlines and reject redirects.
+
+Razorpay amounts come from server snapshots in paise. Review tokens and quotation versions reject stale checkout. Callback HMAC plus gateway lookup verifies ownership, amount, currency and capture; authorization alone stays processing. Raw signed webhooks support payment.authorized, payment.captured, payment.failed and order.paid. Conditional updates and durable receipts handle retries. Configure https://agreementprint-backend.onrender.com/api/v1/payments/razorpay/webhook with the correct mode-specific secret. Never reuse Test Mode orders with a new Live merchant; reconcile privately. Do not automate live payments/refunds/webhook probes.
+
+Pricing includes service/stamp charges, explicit Chennai/other-district courier region, customized quotation and optional agent discount. Backend calculations are authoritative. Commissions exclude courier and use saved original amounts where present. Preserve outstanding payment snapshots. Assign a business owner to manual refunds and bank settlement reconciliation.
+
+## Rendering and fonts
+
+Retain backend/renderer/README.txt and backend/tests/fixtures/README.txt. Never change legal sources/hashes to make tests pass. Pipeline: retained DOCX, escaped formatting-preserving OOXML population, LibreOffice Writer PDF, Chromium/PDF.js preview. Customer pages receive watermark/specimens; administrator documents remain clean. INR 200 previews show identical INR 100 specimens on pages 1 and 2, a wholly blank page 3 and complete content from page 4. INR 100 and final clean behavior stay unchanged.
+
+Install Chromium with npm --prefix backend run renderer:install or configure installed Chrome. Windows LIBREOFFICE_PATH points to soffice.com; Linux uses soffice. Windows uses Latha or explicit Nirmala UI substitution. Linux requires fontconfig/Noto Sans Tamil; Times New Roman is preferred with approved Liberation Serif fallback and four regular/bold/italic/bold-italic faces. Missing fonts must fail rather than silently substitute.
+
+Native Linux provisioning uses scripts/provision-renderer.sh, initialize-rootless-office.sh and diagnose-rootless-office.sh. Extracted Debian packages need shipped registry defaults, relocated /etc and /var URLs/symlinks, intact UNO RDB bindings and nonconflicting libraries. Do not invent empty registries. Require version check, real synthetic Writer PDF export, font validation and renderer:check. Windows success does not establish Render/Linux pagination fidelity. Ship renderer/config/templates with compiled code; ignored local runtimes are not deployment dependencies.
+
+Conversions use private temporary directories, disabled macros, removed external relationships, bounded timeouts, serialized work, queue limit eight and short bounded caches. Retain actual export/font gates at startup/build.
+
+## Testing
+
+Use Node 20.19+, 22.13+, or a supported newer LTS version for the backend toolchain
+(the release checks used Node 22.14). Backend lint uses ESLint 10 flat configuration
+in `backend/eslint.config.cjs`; formatting uses the retained Prettier configuration.
+Bcrypt 6 retains existing password-hash verification, and validation uses Zod 4.
+Do not restore the old bcrypt installation/archive dependency chain or force transitive
+major-version overrides to silence development-tool advisories.
 
 ```powershell
-# Terminal 2
-Set-Location 'D:\Madhesh\Freelancing\Project AgreementPrint\Codebase'
-npm --prefix frontend run dev
+npm test
+npm --prefix frontend test
+npm --prefix frontend run build
+npm --prefix backend run typecheck
+npm --prefix backend run lint
+npm --prefix backend run build
+npm --prefix backend run renderer:check
+npm --prefix backend run test:renderer-process
+npm --prefix backend run test:compatibility
+# ONLY after creating and verifying a dedicated local test database and applying migrations:
+$env:TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5432/agreement_local_test'
+npm --prefix backend test
 ```
 
-Readiness checks:
+Database fixtures delete records. Safety guards require an explicit loopback target and a test prefix/suffix. Deploy reviewed migrations to it first. Tests force local storage, isolated JWT secrets, clear Google credentials and disable live Razorpay. A distinct same-database TEST_FIXTURE_DATABASE_URL enables actual restricted-login tests; owner-only passes skip them. Do not count skipped/mocked checks as production verification.
 
-```powershell
-Invoke-RestMethod 'http://127.0.0.1:5000/api/v1/health/ready'
-Invoke-RestMethod 'http://localhost:3000/api/v1/health/ready'
-```
+Frontend browser command: node tests/legal-pages.browser.cjs from frontend, with local Vite on port 3011. LEGAL_TEST_ORIGIN and CHROMIUM_EXECUTABLE override local settings; API traffic is intercepted. Frontend Node tests are contracts/utilities, not complete end-to-end browser coverage. Check Chromium/Firefox/WebKit and physical devices separately where available. npm advisory results need production/build-tool exposure analysis; never use audit fix --force blindly.
 
-If startup reports P1001, check Supabase project availability, network/VPN/firewall access and the existing connection configuration. If startup reports pending/failed/modified migrations, review the named migration and follow the backup/deploy procedure above. A port conflict means another server is already running; stop its own terminal instead of launching duplicates. Client errors distinguish backend unavailability, database unavailability, invalid credentials, validation failures and expired sessions without exposing internal details.
+## Deployment and troubleshooting
 
-## Project Structure
+Render native build/start definitions are in render.yaml. Build installs dependencies, generates Prisma, compiles, installs Chromium and provisions renderer. scripts/start-render.sh verifies runtime before starting. Migrations and storage provisioning are separate privileged operations. Require renderer acceptance on Render. Liveness: /api/v1/health; readiness also checks PostgreSQL. HTTP 502 requires process/build logs and infrastructure inspection; never remove validation to hide failures.
 
-This repository contains:
+Cloudflare Pages builds frontend using npm ci and npm run build and publishes dist. Configure the build-time public API URL, verify SPA index fallback and static assets, attach agreementprint.in and validate DNS/TLS/HTTP redirects. Backend CORS must allow authorized custom/Pages origins. Compare deployed assets separately; local hashes do not prove deployed commit identity.
 
-```
-Codebase/
-├── backend/           # Backend API (Node.js + Express)
-└── frontend/          # React/Vite landing page
-```
+`frontend/public/_headers` supplies HSTS (without forcing subdomains), nosniff,
+strict-origin referrer policy, and a limited CSP restricting base URLs, plugins and
+embedding. It does not constrain payment scripts, gateway frames or OAuth popups.
+Vite does not apply Cloudflare's header file; verify the headers on Pages after an
+approved deployment. A complete script/connect CSP still requires real-provider tests.
 
-## Getting Started
+For a persistent Render 502, open the backend service's Events, Logs and Metrics for
+the exact probe time. Record deployed commit, build/start commands, failed-exit/signal
+and memory/CPU around startup. Check the first failed stage in order: dependency/build,
+Debian renderer provisioning, runtime/font preflight, environment validation, database
+connection/schema readiness, then HTTP listen on Render's `PORT`. Capture sanitized
+error codes and stage labels; never share environment values, tokens or customer data.
+The startup script runs renderer checks before Node opens the port, and Node verifies
+database/schema before listening. An upstream 502 cannot distinguish these causes.
+Do not remove those gates or change infrastructure from a health-probe result alone.
 
-### Backend Setup
+Before release, verify healthy liveness/readiness over multiple cold/warm starts,
+actual frontend API/CORS connectivity, production private storage and restricted DB
+role, all twelve Linux native exports, real authorized Google sign-in/cancel/expiry,
+Razorpay Test Mode capture/webhook redelivery, domain/TLS and a backup restore into
+isolated resources. Live payments/refunds, production writes and hosting changes
+require explicit authorization. Monitor converter failure codes and owned-process
+cleanup; the historical intermittent conversion failure requires target-host evidence
+even when local matrices pass. No timeout was increased for this remediation.
 
-See [backend/README.md](backend/README.md) for detailed backend documentation.
+Deploy only a reviewed release after approval: save the current release identity and
+configuration, keep privileged migration credentials separate, use the committed
+lockfiles with `npm ci`, build and verify runtime/fonts, and run read-only health checks.
+This remediation adds no schema migration or pricing/template change. Roll back to the
+previous reviewed application artifact if health, auth, payments or rendering regress;
+restore its compatible dependencies/configuration. Do not reverse database migrations
+or overwrite production data as an application rollback. Check gateway reconciliation
+and archived document access after either rollout or rollback.
 
-Quick start:
+Render cold starts, CPU/memory limits and ephemeral disk, Supabase connection/storage quotas and render cost require target-host acceptance. Keep storage persistent, pools small and queues bounded. Consult actual provider plan limits; do not infer capacity from a few local requests. No production stress testing.
 
-```bash
-cd backend
-npm install
-npm run dev
-```
+P1001: investigate configured database/network. Missing/modified migrations: review, back up and apply with privileged connection. Port conflicts: stop only the owning process. Font/converter errors: use retained diagnostics and real export checks. Gateway account/mode mismatches: private reconciliation, never fabricate paid state. Changed template hash: review approved source/mapping, never bypass checks.
 
-The backend API will be available at: `http://localhost:5000/api/v1`
+## Business approval and maintenance
 
-### Frontend Setup
+Public routes: /privacy-policy, /terms-and-conditions, /refund-policy, /delivery-policy, /about-us and /contact-us. Keep draft notices until approved. Confirm registered entity/name/address, care phone/monitored email, grievance/privacy owner, escalation and retention/deletion processes, cancellation/refund eligibility/timelines, serviceability/delivery estimates, stamp procurement authority and jurisdiction. Do not invent business facts or equate gateway approval with legal compliance. Obtain current professional legal review before publication.
 
-The landing page is implemented in `frontend/` using React, JavaScript, Vite, and responsive CSS. See [frontend/README.md](frontend/README.md) for setup, scope, and visual verification notes.
+Regularly review dependency advisories, role grants/RLS, bucket ACLs, payment reconciliation, orphan objects, session/audit/visitor retention, storage growth, backups and renderer checks. Never print secret-bearing provider errors. Keep .env, dumps, temporary evidence and customer files out of releases.
 
-## Application Roles
-
-1. **Customer** - Create agreements, make payments, track orders
-2. **Admin** - Manage customers, brokers, orders, and payments
-
-## Key Features
-
-### ✅ Implemented
-
-- Customer & Admin authentication (JWT + OTP)
-- Customer profile management
-- Multiple agreement types:
-  - House Rental Agreement (complete information collection)
-  - Lease Agreement (complete information collection)
-  - Shop Rental Agreement (complete information collection)
-  - Customized Legal Agreement (file upload & document management)
-- Agreement workflow (create, retrieve, update, complete)
-- File upload infrastructure (PDF, JPEG, JPG, PNG - max 5MB)
-- Document storage with UUID-based security
-- IDOR protection across all endpoints
-
-### 🚧 In Progress
-
-- Agreement preview and PDF generation (Objective 11)
-
-### 📋 Planned
-
-- Stamp paper selection
-- Razorpay payment integration
-- Broker/referral system with commissions
-- Order management and tracking
-- Document delivery management
-- Admin dashboard
-
-## Technology Stack
-
-### Backend
-
-- Node.js
-- Express.js
-- PostgreSQL
-- JWT Authentication
-- Razorpay Payment Gateway
-
-### Frontend
-
-- React
-- (Additional frontend details to be documented)
-
-## Development Status
-
-**Current Phase:** Agreement Information Collection APIs (Objectives 7-10) ✅
-
-**Completed Objectives:**
-
-- ✅ **Objective 1:** Backend Foundation & Architecture
-- ✅ **Objective 2:** Database Schema & Models
-- ✅ **Objective 3:** Customer Authentication (JWT, OTP)
-- ✅ **Objective 4:** Admin Authentication & Authorization
-- ✅ **Objective 5:** Agreement Workflow Foundation
-- ✅ **Objective 6:** Customer Profile Management
-- ✅ **Objective 7:** House Rental Agreement Information Collection (19 tests passing)
-- ✅ **Objective 8:** Lease Agreement Information Collection (23 tests passing)
-- ✅ **Objective 9:** Shop Rental Agreement Information Collection (23 tests passing)
-- ✅ **Objective 10:** Customized Legal Agreement Upload & Processing (8/9 tests passing, file upload infrastructure)
-
-**Next Phase:** Agreement Document Preview (Objective 11)
-
-## API Documentation
-
-### Base URL
-
-```
-http://localhost:5000/api/v1
-```
-
-### Current Endpoints
-
-#### Authentication
-
-- `POST /api/v1/auth/customer/request-otp` - Request OTP for customer login
-- `POST /api/v1/auth/customer/verify-otp` - Verify OTP and get JWT token
-- `POST /api/v1/auth/admin/login` - Admin login with password
-- `POST /api/v1/auth/admin/logout` - Admin logout
-
-#### Customer Profile
-
-- `GET /api/v1/customers/profile` - Get authenticated customer profile
-- `PATCH /api/v1/customers/profile` - Update customer profile
-
-#### House Rental Agreements (Objective 7)
-
-- `POST /api/v1/agreements/house-rental` - Create house rental agreement
-- `GET /api/v1/agreements/house-rental/:agreementId` - Get agreement details
-- `PATCH /api/v1/agreements/house-rental/:agreementId` - Update agreement
-- `POST /api/v1/agreements/house-rental/:agreementId/complete` - Complete agreement
-
-#### Lease Agreements (Objective 8)
-
-- `POST /api/v1/agreements/lease` - Create lease agreement
-- `GET /api/v1/agreements/lease/:agreementId` - Get agreement details
-- `PATCH /api/v1/agreements/lease/:agreementId` - Update agreement
-- `POST /api/v1/agreements/lease/:agreementId/complete` - Complete agreement
-
-#### Shop Rental Agreements (Objective 9)
-
-- `POST /api/v1/agreements/shop-rental` - Create shop rental agreement
-- `GET /api/v1/agreements/shop-rental/:agreementId` - Get agreement details
-- `PATCH /api/v1/agreements/shop-rental/:agreementId` - Update agreement
-- `POST /api/v1/agreements/shop-rental/:agreementId/complete` - Complete agreement
-
-#### Customized Legal Agreements (Objective 10)
-
-- `POST /api/v1/agreements/customized-legal` - Upload custom legal document
-- `GET /api/v1/agreements/customized-legal/:agreementId` - Get agreement details
-- `PATCH /api/v1/agreements/customized-legal/:agreementId` - Update/replace document
-- `POST /api/v1/agreements/customized-legal/:agreementId/complete` - Complete agreement
-- `GET /api/v1/agreements/customized-legal/documents/:documentId/download` - Download document
-
-#### System
-
-- `GET /api/v1/health` - Health check endpoint
-
-See [backend/README.md](backend/README.md) and [OBJECTIVE_10_IMPLEMENTATION_REPORT.md](OBJECTIVE_10_IMPLEMENTATION_REPORT.md) for detailed API documentation.
-
-## Environment Setup
-
-Both backend and frontend require environment configuration:
-
-1. Copy `.env.example` to `.env` in respective directories
-2. Configure the required environment variables
-3. Never commit `.env` files to version control
-
-## Contributing
-
-1. Follow the established code structure
-2. Keep business logic in service layers
-3. Use consistent error handling
-4. Follow security best practices
-5. Document all API endpoints
-
-## License
-
-[To be specified]
-
----
-
-**Version:** 1.0.0  
-**Last Updated:** December 2024
-
-## Frontend authentication screens
-
-The frontend implements the three remaining authentication frames from the AgreementPrint Figma file:
-
-| Figma frame                                                  | Node ID    | Route              | Role and flow                                                                                 |
-| ------------------------------------------------------------ | ---------- | ------------------ | --------------------------------------------------------------------------------------------- |
-| AgreementPrint — Customer Login                              | `322:3466` | `/customer/login`  | Customer mobile OTP login, customer/admin portal navigation, and Google OAuth when configured |
-| AgreementPrint — Customer Signup (Mobile OTP & Google OAuth) | `322:4984` | `/customer/signup` | Customer name + mobile OTP signup, or Google OAuth when configured                            |
-| AgreementPrint — Admin Login                                 | `322:3599` | `/admin/login`     | Separate email/password administrator login; success goes to `/admin/dashboard`               |
-
-Customer Login and Signup link to each other, and the customer/admin portal switch links between the two login routes. Each auth page links back to the public website. A protected-route redirect retains a safe same-role `next` destination; successful customer verification returns there (or to `/customer/dashboard`), while admin login always goes to `/admin/dashboard`.
-
-Customer and admin tokens are kept in tab-scoped `sessionStorage`, matching the frontend's existing customer session strategy. OTPs and passwords are held only while the relevant form is active. Protected customer routes validate the customer session with `/auth/customer/me`; admin routes validate separately with `/auth/admin/me`. A rotating refresh token is used after an expired access token, and logout clears the local role session before requesting server-side revocation. Backend authorization remains responsible for rejecting cross-role requests.
-
-The UI uses the existing backend contracts:
-
-- `POST /auth/customer/request-otp`, `POST /auth/customer/verify-otp`
-- `GET /auth/customer/google`, `GET /auth/customer/google/callback`
-- `GET /auth/customer/me`, `POST /auth/customer/refresh`, `POST /auth/customer/logout`
-- `POST /auth/admin/login`, `GET /auth/admin/me`, `POST /auth/admin/refresh`, `POST /auth/admin/logout`
-
-The backend creates a customer on OTP request when needed; signup sends its `name` there, and verification immediately returns the authenticated customer and token pair. The backend has no username or password customer login, so customer login uses mobile OTP. Google returns to the configured backend callback on port 5000; browser navigations receive a CSP-restricted `postMessage` bridge to the configured frontend origin, while API fetches continue to receive JSON. Password reset and separate admin SSO are not implemented by the backend, so the UI directs users to support instead of simulating them.
-
-Auth browser scenarios in `.verify/verify-auth.cjs` use isolated mocked API responses and cover form requests, OTP cooldown/expiry/errors, refresh, logout, role separation, protected routes, and the Google callback bridge. They verify frontend behavior and request contracts, not persisted accounts or real provider sign-in.
+The final local audit report is Git-ignored pending review. Preserve existing user-modified implementation.txt and docs/AGENT_CODE_DISCOUNT_HANDOFF.md. Renderer/fixture documentation, licences, policy content, migrations, fixtures and automated tests are required assets.

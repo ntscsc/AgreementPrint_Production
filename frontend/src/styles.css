@@ -415,6 +415,7 @@ h1 {
   margin-bottom: 12px;
 }
 .section-description {
+  font-weight: 500;
   font-size: 18px;
   line-height: 29.25px;
   letter-spacing: -0.18px;
@@ -452,7 +453,8 @@ h1 {
   margin-bottom: 7px;
 }
 .step > p:last-child {
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 21.13px;
   color: var(--muted);
 }
@@ -646,7 +648,7 @@ h1 {
   letter-spacing: -0.2px;
 }
 .service-card .bullet-list {
-  border-top: 1px solid var(--line);
+  font-weight: 500;  border-top: 1px solid var(--line);
   padding-top: 16px;
   margin-top: 16px;
   color: var(--muted);
@@ -1032,7 +1034,7 @@ dialog p {
     line-height: 24px;
   }
   .service-card .bullet-list li {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 19px;
   }
   .footer {

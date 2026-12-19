@@ -46,7 +46,7 @@ describe('Broker monthly commissions and atomic reviewed settlements', () => {
       paid?: boolean;
       direct?: boolean;
       draft?: boolean;
-    } = {}
+    } = {},
   ) {
     const agreement = await prisma.agreement.create({
       data: {
@@ -239,13 +239,13 @@ describe('Broker monthly commissions and atomic reviewed settlements', () => {
         .expect(200)
     ).body.data;
     expect(
-      full.records.filter((r: { broker: { name: string } }) => r.broker.name === 'Same Broker')
+      full.records.filter((r: { broker: { name: string } }) => r.broker.name === 'Same Broker'),
     ).toHaveLength(2);
     expect(
-      full.records.find((r: { brokerId: string }) => r.brokerId === inactive).broker.isActive
+      full.records.find((r: { brokerId: string }) => r.brokerId === inactive).broker.isActive,
     ).toBe(false);
     expect(full.records.find((r: { brokerId: string }) => r.brokerId === zero).payoutStatus).toBe(
-      'NO_COMMISSION'
+      'NO_COMMISSION',
     );
     const filter = (
       await request(app)
@@ -278,10 +278,10 @@ describe('Broker monthly commissions and atomic reviewed settlements', () => {
     const a = await detail(brokerA);
     expect(a.totalCommission).toBe('10.00');
     expect(a.records.every((r: { commissionRate: string }) => Number(r.commissionRate) === 2)).toBe(
-      true
+      true,
     );
     expect(a.records.find((r: { id: string }) => r.id === oldPaidId).paidAt).toBe(
-      oldPaidAt.toISOString()
+      oldPaidAt.toISOString(),
     );
   });
   it('settles only the reviewed outstanding records atomically; concurrent/repeated confirms never overwrite historical payouts or order/payment state', async () => {
@@ -313,7 +313,7 @@ describe('Broker monthly commissions and atomic reviewed settlements', () => {
     expect(after.settlements[0].metadata.commissionIds).toHaveLength(2);
     expect(after.settlements[0].actorId).toBeTruthy();
     expect(
-      (await prisma.commission.findUniqueOrThrow({ where: { id: oldPaidId } })).paidAt
+      (await prisma.commission.findUniqueOrThrow({ where: { id: oldPaidId } })).paidAt,
     ).toEqual(oldPaidAt);
     expect(
       await prisma.order.findMany({
@@ -325,7 +325,7 @@ describe('Broker monthly commissions and atomic reviewed settlements', () => {
           payments: { select: { id: true, status: true, paidAt: true } },
         },
         orderBy: { id: 'asc' },
-      })
+      }),
     ).toEqual(before);
     expect((await detail(brokerB)).pendingCommission).toBe('1.11');
   });
@@ -348,12 +348,12 @@ describe('Broker monthly commissions and atomic reviewed settlements', () => {
   it('keeps late referrals payable and previous settlements/timestamps intact; replay never includes new records', async () => {
     const before = await detail(brokerA);
     const dates = new Map(
-      before.records.map((r: { id: string; paidAt: string }) => [r.id, r.paidAt])
+      before.records.map((r: { id: string; paidAt: string }) => [r.id, r.paidAt]),
     );
     const late = await record(brokerA, '3.00');
     await settle(brokerA, reviewA).expect(200);
     expect((await prisma.commission.findUniqueOrThrow({ where: { id: late.id } })).status).toBe(
-      'PENDING'
+      'PENDING',
     );
     const d = await detail(brokerA);
     expect(d.totalCommission).toBe('13.00');

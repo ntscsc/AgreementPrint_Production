@@ -24,7 +24,10 @@ export class HealthService {
     // until the actual query settles, even after returning an unavailable result.
     const query = Promise.resolve()
       .then(() => prisma.$queryRaw`SELECT 1`)
-      .then(() => true, () => false);
+      .then(
+        () => true,
+        () => false,
+      );
     const bounded = new Promise<boolean>((resolve) => {
       const timer = setTimeout(() => resolve(false), this.timeoutMs);
       void query.then((connected) => {

@@ -567,9 +567,9 @@ function BrokerForm({ onClose, onSaved }) {
                 minLength={
                   key === "mobile"
                     ? 10
-                    : key === "name" || key === "agentCode"
+                    : key === "name"
                       ? 2
-                      : undefined
+                      : key === "agentCode" ? 1 : undefined
                 }
                 maxLength={max}
                 min={type === "number" ? 0 : undefined}
@@ -705,7 +705,7 @@ export function AdminOrder({ orderId }) {
     [error, setError] = useState(""),
     [statusNotice, setStatusNotice] = useState("");
   const o = state.data?.order;
-  async function download(doc) {
+  async function download(doc, word = false) {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -713,11 +713,12 @@ export function AdminOrder({ orderId }) {
       const record =
         doc ||
         (
-          await adminRequest(`/admin/orders/${orderId}/agreement-pdf`, {
+          await adminRequest(`/admin/orders/${orderId}/agreement-${word ? "word" : "pdf"}`, {
             method: "POST",
           })
         ).document;
       await saveBlob(await adminDocument(record.id), record.originalFilename);
+      if (word) state.reload();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -841,6 +842,15 @@ export function AdminOrder({ orderId }) {
                 </section>
                 <section className="ops-card">
                   <h2>Order Documents</h2>
+                  {o.agreementWordEligible && (
+                    <>
+                      <button type="button" className="ops-primary" disabled={busy}
+                        onClick={() => download(null, true)}>Download Word Document (.docx)</button>
+                      {o.agreementWordFailedAt && (
+                        <p role="status">The last Word generation attempt failed. Use the download button to retry.</p>
+                      )}
+                    </>
+                  )}
                   {o.documents.length ? (
                     o.documents.map((d) => (
                       <div className="ops-card-head" key={d.id}>

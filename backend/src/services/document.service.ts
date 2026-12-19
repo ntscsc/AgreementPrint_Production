@@ -14,6 +14,7 @@ import { getStorage } from '../storage';
 import { AppError, ForbiddenError, NotFoundError } from '../utils/AppError';
 import { contentDisposition, generateStorageKey } from '../utils/file-upload.util';
 import logger from '../utils/logger';
+import { paidOrderWhere } from './paid-order';
 
 export interface PublicDocument {
   id: string;
@@ -51,7 +52,7 @@ export class DocumentService {
    */
   async storeThenPersist<T>(
     file: StoredFileInput,
-    persist: (storageKey: string) => Promise<T>
+    persist: (storageKey: string) => Promise<T>,
   ): Promise<T> {
     const storageKey = generateStorageKey(file.extension);
     const storage = getStorage();
@@ -95,7 +96,7 @@ export class DocumentService {
     if (!ownerId || ownerId !== customerId) {
       throw new ForbiddenError('You do not have permission to access this document');
     }
-    if (doc.documentType === 'GENERATED_AGREEMENT' || doc.documentType === 'CUSTOMIZED_SOURCE') {
+    if (doc.documentType === 'GENERATED_AGREEMENT' || doc.documentType === 'GENERATED_AGREEMENT_WORD' || doc.documentType === 'CUSTOMIZED_SOURCE') {
       throw new ForbiddenError('Agreement documents are available through the view-only preview.');
     }
     return doc;
@@ -107,12 +108,16 @@ export class DocumentService {
     if (!doc || doc.status === 'DELETED') {
       throw new NotFoundError('Document not found');
     }
+    if (doc.documentType === 'GENERATED_AGREEMENT_WORD' && (!doc.orderId || !(await prisma.order.count({
+      where: { id: doc.orderId, agreementId: doc.agreementId ?? undefined, ...paidOrderWhere, status: { not: 'CANCELLED' } },
+    })))) throw new NotFoundError('Paid agreement document not found');
     return doc;
   }
 
   async listForAgreement(agreementId: string, includeArchived = false): Promise<PublicDocument[]> {
     const where: Prisma.DocumentWhereInput = {
       agreementId,
+      documentType: { not: 'GENERATED_AGREEMENT_WORD' },
       status: includeArchived ? { in: ['ACTIVE', 'ARCHIVED'] } : 'ACTIVE',
     };
     const docs = await prisma.document.findMany({ where, orderBy: { createdAt: 'desc' } });

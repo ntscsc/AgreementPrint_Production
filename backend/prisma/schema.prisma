@@ -349,6 +349,7 @@ model HouseRentalAgreementDetails {
 
   // Additional structured data (JSON for flexible fields)
   additionalTerms Json?
+  wordParticulars Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -421,6 +422,7 @@ model LeaseAgreementDetails {
 
   // Additional structured data
   additionalTerms Json?
+  wordParticulars Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -493,6 +495,7 @@ model ShopRentalAgreementDetails {
 
   // Additional structured data
   additionalTerms Json?
+  wordParticulars Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -600,6 +603,8 @@ model Order {
   pricingVersion Int?
   quotationVersion Int?
   pricingSnapshot Json?
+  agreementWordPlan Json?
+  agreementWordFailedAt DateTime?
 
   // Delivery information
   senderName String?
@@ -882,6 +887,7 @@ enum CommissionStatus {
 enum DocumentType {
   CUSTOMIZED_SOURCE // Customer uploaded source document
   GENERATED_AGREEMENT // System generated agreement PDF
+  GENERATED_AGREEMENT_WORD // Clean paid-order Word document
   SUPPORTING_DOCUMENT // Other supporting documents
 }
 

@@ -28,7 +28,7 @@ router.use(requireAdminAccess);
 router.get(
   '/agreement-types/:agreementTypeId/templates',
   validate(getTemplatesByAgreementTypeSchema),
-  adminTemplateController.getTemplatesByAgreementType
+  adminTemplateController.getTemplatesByAgreementType,
 );
 
 /**
@@ -38,7 +38,7 @@ router.get(
 router.post(
   '/agreement-types/:agreementTypeId/templates',
   validate(createAgreementTemplateSchema),
-  adminTemplateController.createTemplate
+  adminTemplateController.createTemplate,
 );
 
 /**
@@ -54,7 +54,7 @@ router.get('/templates/:id', validate(getTemplateSchema), adminTemplateControlle
 router.patch(
   '/templates/:id',
   validate(updateAgreementTemplateSchema),
-  adminTemplateController.updateTemplate
+  adminTemplateController.updateTemplate,
 );
 
 /**
@@ -64,7 +64,7 @@ router.patch(
 router.delete(
   '/templates/:id',
   validate(deleteTemplateSchema),
-  adminTemplateController.deleteTemplate
+  adminTemplateController.deleteTemplate,
 );
 
 export default router;

@@ -27,15 +27,16 @@ npm run build
 
 The new migration is `20261217000000_agent_code_discount`. It backfills absent agentCodeDiscountPaise JSON keys and preserves existing keys, including zero. It does not alter historical order/payment snapshots. All migrations and a twice-repeated backfill were verified on a separate local database; zero and a custom value survived the rerun. Run migrations through the existing migration owner connection, not the restricted runtime role. Release backend and frontend together after migration; reload Admin > Pricing Management and confirm the saved discount.
 
-No production database was changed. Nothing was committed, pushed or deployed. No live payment credentials were used. The unrelated existing edit to implementation.txt was left untouched.
+No production database was changed. Nothing was committed, pushed or deployed. No live payment credentials were used. implementation.txt was left untouched.
 
 ## Verification
 
 - Backend typecheck and build passed.
 - Root tests: 5 passed. Frontend tests: 75 passed; frontend production build passed.
-- All 126 tests across the seven focused backend suites passed (the checkout suite was rerun after updating its discounted-price expectations).
+- All 127 tests across the seven focused backend suites passed in the latest verification run against isolated local PostgreSQL.
+- Payment creation also checks the current broker identity and referral code against the unpaid order snapshot. Replacing a valid code with another code at the same price requires refreshing the snapshot, preventing payment from retaining the previous agent's attribution. An HTTP regression test covers this case.
 - Focused backend tests cover pricing defaults/validation, real PostgreSQL admin authorization and save/reload, no-code pricing, repeated/replaced/removed/invalid codes, checkout price changes, integer-paise gateway amounts, frozen payment resumption, payment signatures/webhooks and referral commissions. External gateway calls use FakeRazorpayGateway; tests clear all configured Razorpay credentials.
-- Repository lint was run and fails on existing repository-wide Prettier formatting rules (thousands of errors). ESLint with only the Prettier rule disabled passed for the changed services and tests. Unrelated files were not reformatted.
+- Repository lint was run and reports 10,708 Prettier formatting errors across the repository. ESLint with only the Prettier rule disabled passed for the changed payment service and integration test. Unrelated files were not reformatted.
 - The initial full backend run was stopped after unconfigured-test-database failures; the relevant suites were rerun against isolated local PostgreSQL. This is not a claim that every backend test passes.
 - Browser interaction and an actual Razorpay test-account transaction have not been manually verified. The checkout/payment flow was exercised through HTTP tests and the fake provider.
 

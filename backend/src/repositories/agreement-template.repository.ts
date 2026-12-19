@@ -91,7 +91,7 @@ export class AgreementTemplateRepository {
   async versionExists(
     agreementTypeId: string,
     version: string,
-    excludeId?: string
+    excludeId?: string,
   ): Promise<boolean> {
     const where: Prisma.AgreementTemplateWhereInput = {
       agreementTypeId,

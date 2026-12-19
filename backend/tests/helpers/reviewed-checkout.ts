@@ -4,7 +4,7 @@ import app from '../../src/app';
 /** Exercise the real pricing API before checkout, as the customer UI does. */
 export async function reviewedCheckout<T extends { agreementId: string }>(
   token: string,
-  body: T
+  body: T,
 ): Promise<T & { reviewToken: string }> {
   const query = new URLSearchParams();
   for (const field of ['deliveryRegion']) {

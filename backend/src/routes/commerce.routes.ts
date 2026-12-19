@@ -26,7 +26,7 @@ export const stampPaperRoutes = Router();
 stampPaperRoutes.get(
   '/',
   validate(stampPaperOptionsQuerySchema),
-  agreementController.stampPaperOptions
+  agreementController.stampPaperOptions,
 );
 
 /** /api/v1/orders */
@@ -53,7 +53,7 @@ documentRoutes.use(requireCustomerAuth);
 documentRoutes.get(
   '/:documentId/download',
   validate(documentIdParams),
-  documentController.download
+  documentController.download,
 );
 
 /** /api/v1/customer/notifications */
@@ -63,5 +63,5 @@ notificationRoutes.get('/', validate(listQuerySchema), notificationController.li
 notificationRoutes.patch(
   '/:notificationId/read',
   validate(notificationIdParams),
-  notificationController.markRead
+  notificationController.markRead,
 );

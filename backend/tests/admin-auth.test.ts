@@ -55,7 +55,7 @@ describe('Admin Authentication', () => {
         await prisma.adminRefreshToken.deleteMany({ where: { adminId } });
         await prisma.admin.delete({ where: { id: adminId } });
       }
-    } catch (error) {
+    } catch {
       // Skip cleanup errors
     }
     await prisma.$disconnect();
@@ -249,7 +249,7 @@ describe('Admin Authentication', () => {
           role: 'customer', // Different role
         },
         config.jwtSecret,
-        { expiresIn: '15m' }
+        { expiresIn: '15m' },
       );
 
       const response = await request(app)

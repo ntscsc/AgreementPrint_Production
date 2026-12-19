@@ -18,6 +18,6 @@ export interface StorageProvider {
 
 /** Storage keys: UUID + whitelisted extension only. Prevents path traversal by construction. */
 export const STORAGE_KEY_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(pdf|png|jpg|jpeg)$/;
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(pdf|png|jpg|jpeg|docx)$/;
 
 export const isValidStorageKey = (key: string): boolean => STORAGE_KEY_PATTERN.test(key);

@@ -13,7 +13,7 @@ async function main(): Promise<void> {
   const remote = new SupabaseStorageProvider(
     config.storage.url,
     config.storage.secret,
-    config.storage.bucket
+    config.storage.bucket,
   );
   const hash = (buffer: Buffer) => createHash('sha256').update(buffer).digest('hex');
   let cursor: string | undefined;
@@ -44,13 +44,13 @@ async function main(): Promise<void> {
       documentsVerified: verified,
       localFilesDeleted: false,
       databaseModified: false,
-    })
+    }),
   );
 }
 main()
   .catch(() => {
     console.error(
-      'Storage migration stopped. Check credentials, local documents, metadata and bucket limits. No source files were removed.'
+      'Storage migration stopped. Check credentials, local documents, metadata and bucket limits. No source files were removed.',
     );
     process.exitCode = 1;
   })

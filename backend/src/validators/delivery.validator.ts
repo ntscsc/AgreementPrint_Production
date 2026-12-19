@@ -26,7 +26,7 @@ export const checkoutDeliverySchema = z.object({
   deliveryState: city,
   deliveryPincode: pincode,
   deliveryRegion: z.enum(['CHENNAI', 'OTHER_DISTRICT'], {
-    errorMap: () => ({ message: 'Select Chennai or Other District for the delivery address' }),
+    error: () => ({ message: 'Select Chennai or Other District for the delivery address' }),
   }),
 });
 export const senderDetailsSchema = z.object({
@@ -47,7 +47,7 @@ export const deliveryDetailsSchema = checkoutDeliverySchema.extend({
   deliveryAddressSource: z.enum(['OWNER', 'TENANT', 'PROPERTY', 'OTHER']).optional(),
   deliveryConfirmed: z
     .literal(true, {
-      errorMap: () => ({ message: 'Review and confirm the delivery details' }),
+      error: () => ({ message: 'Review and confirm the delivery details' }),
     })
     .optional(),
 });

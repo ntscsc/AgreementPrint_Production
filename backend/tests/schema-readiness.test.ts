@@ -31,7 +31,7 @@ describe('Schema readiness', () => {
   });
   it('rejects modified migration SQL', async () => {
     const { client } = mockClient(
-      history.map((row, i) => (i ? row : { ...row, checksum: 'wrong' }))
+      history.map((row, i) => (i ? row : { ...row, checksum: 'wrong' })),
     );
     await expect(assertSchemaReady(client)).rejects.toThrow('modified');
   });
@@ -53,8 +53,8 @@ describe('Schema readiness', () => {
     expect(query.mock.calls.slice(2).every(([sql]) => /^SELECT .+ LIMIT 0$/.test(sql))).toBe(true);
     expect(
       query.mock.calls.some(
-        ([sql]) => sql.includes('"senderName"') && sql.includes('"trackingUrl"')
-      )
+        ([sql]) => sql.includes('"senderName"') && sql.includes('"trackingUrl"'),
+      ),
     ).toBe(true);
   });
 });

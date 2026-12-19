@@ -26,7 +26,7 @@ declare const document: {
         x: number,
         y: number,
         width: number,
-        height: number
+        height: number,
       ): { data: Uint8ClampedArray };
     } | null;
   };
@@ -49,11 +49,11 @@ describe('Native document preparation', () => {
     const zip = new JSZip();
     zip.file(
       'word/document.xml',
-      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:rPr><w:rFonts w:ascii="Times New Roman"/><w:b/><w:i/><w:sz w:val="26"/><w:color w:val="FF0000" w:themeColor="accent1"/></w:rPr><w:t>SAMP</w:t></w:r><w:r><w:t>LE</w:t></w:r></w:p></w:body></w:document>'
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:rPr><w:rFonts w:ascii="Times New Roman"/><w:b/><w:i/><w:sz w:val="26"/><w:color w:val="FF0000" w:themeColor="accent1"/></w:rPr><w:t>SAMP</w:t></w:r><w:r><w:t>LE</w:t></w:r></w:p></w:body></w:document>',
     );
     zip.file(
       'word/settings.xml',
-      '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:compat/></w:settings>'
+      '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:compat/></w:settings>',
     );
     return zip;
   };
@@ -73,7 +73,7 @@ describe('Native document preparation', () => {
     expect(xml).toContain('A &amp; B &lt;Long&gt;');
     expect(xml).toContain('Second line');
     expect(await output.file('word/settings.xml')!.async('string')).toContain(
-      'doNotExpandShiftReturn'
+      'doNotExpandShiftReturn',
     );
     expect(xml).toContain('<w:br');
     expect(xml).toContain('Times New Roman');
@@ -87,16 +87,16 @@ describe('Native document preparation', () => {
     const zip = await template();
     zip.file(
       'word/_rels/document.xml.rels',
-      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="https://example.com/private" TargetMode="External" Type="hyperlink"/></Relationships>'
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="https://example.com/private" TargetMode="External" Type="hyperlink"/></Relationships>',
     );
     const result = await populateDocx(page, await zip.generateAsync({ type: 'nodebuffer' }), []);
     const output = await JSZip.loadAsync(result.docx);
     expect(await output.file('word/_rels/document.xml.rels')!.async('string')).not.toContain(
-      'https://'
+      'https://',
     );
     zip.file('word/vbaProject.bin', 'active');
     await expect(
-      populateDocx(page, await zip.generateAsync({ type: 'nodebuffer' }), [])
+      populateDocx(page, await zip.generateAsync({ type: 'nodebuffer' }), []),
     ).rejects.toThrow('Active document');
   });
   it('keeps repeated embedded footer fonts visible on every raster page', async () => {
@@ -127,11 +127,11 @@ describe('Native document preparation', () => {
       const { bytes } = await resolveClientTemplate(
         template.agreementType,
         template.language,
-        template.stampValue
+        template.stampValue,
       );
       const zip = await JSZip.loadAsync(bytes);
       for (const entry of Object.values(zip.files).filter(
-        (entry) => /^word\/.*\.xml$/.test(entry.name) && !entry.name.startsWith('word/theme/')
+        (entry) => /^word\/.*\.xml$/.test(entry.name) && !entry.name.startsWith('word/theme/'),
       )) {
         const xml = await entry.async('string');
         for (const tag of xml.match(/<w:color\b[^>]*>/g) || []) {
@@ -149,7 +149,7 @@ describe('Native document preparation', () => {
   });
   it('composes only the 200 customer preview and retains an entirely white third page', async () => {
     await page.setContent(
-      '<!doctype html><body style="margin:0"><p style="padding-top:400px">Synthetic agreement beginning</p><p style="break-before:page">Synthetic agreement ending</p></body>'
+      '<!doctype html><body style="margin:0"><p style="padding-top:400px">Synthetic agreement beginning</p><p style="break-before:page">Synthetic agreement ending</p></body>',
     );
     const pdf = await page.pdf({ format: 'A4', printBackground: true });
     const clean = await rasterizePdf(pdf);
@@ -163,7 +163,7 @@ describe('Native document preparation', () => {
     expect(paired[0].image).not.toBe(paired[2].image);
     expect(paired.slice(3)).toEqual(protectedLegal);
     expect(paired.every((p) => p.width === clean[0].width && p.height === clean[0].height)).toBe(
-      true
+      true,
     );
     const blank = await page.evaluate(async (image) => {
       const img = new Image();

@@ -9,6 +9,7 @@ import {
   createCustomer,
   seedReferenceData,
   completeHouseRentalPayload,
+  completeCollectionParticulars,
   PDF_BYTES,
 } from './helpers/factories';
 import { FakeRazorpayGateway } from './helpers/fakes';
@@ -70,6 +71,8 @@ describe('Checkout contact snapshots and courier labels across all agreement typ
             ? completeHouseRentalPayload
             : type === 'lease'
               ? {
+                  ...completeCollectionParticulars,
+                  durationMonths: 12,
                   propertyAddress: '12 Test Street',
                   propertyType: 'apartment',
                   lessorName: 'Test Owner',
@@ -83,6 +86,11 @@ describe('Checkout contact snapshots and courier labels across all agreement typ
                   endDate: '2025-12-31T00:00:00.000Z',
                 }
               : {
+                  ...completeCollectionParticulars,
+                  durationMonths: 11,
+                  rentDueDay: 5,
+                  shopName: 'Test Shop',
+                  permittedUse: 'Retail',
                   shopAddress: '12 Test Shop Street',
                   shopArea: '500 sq ft',
                   landlordName: 'Test Owner',
@@ -162,15 +170,17 @@ describe('Checkout contact snapshots and courier labels across all agreement typ
           request(app)
             .post('/api/v1/payments/razorpay/order')
             .set(auth(token))
-            .send({ orderId: order.id })
-        )
+            .send({ orderId: order.id }),
+        ),
       );
       for (const result of attempts) expect([200, 201]).toContain(result.status);
       const checkout = attempts[0].body.data.checkout;
       expect(attempts[1].body.data.checkout.razorpayOrderId).toBe(checkout.razorpayOrderId);
       expect(gateway.createOrderCalls).toBe(before + 1);
       expect(checkout.currency).toBe('INR');
-      expect(checkout.amount).toBe((type === 'customized-legal' ? 30000 : 35000) - (referred ? 3000 : 0));
+      expect(checkout.amount).toBe(
+        (type === 'customized-legal' ? 30000 : 35000) - (referred ? 3000 : 0),
+      );
       await request(app)
         .post('/api/v1/payments/razorpay/failure')
         .set(auth(token))
@@ -201,7 +211,7 @@ describe('Checkout contact snapshots and courier labels across all agreement typ
       expect(visible.body.data.order.status).toBe('PAYMENT_CONFIRMED');
       expect(await prisma.order.count({ where: { agreementId: id } })).toBe(1);
       expect(await prisma.commission.count({ where: { orderId: order.id } })).toBe(
-        referred ? 1 : 0
+        referred ? 1 : 0,
       );
       // Every supported agreement uses the same order-based PDF pipeline.
       const pdf = await request(app)
@@ -209,9 +219,9 @@ describe('Checkout contact snapshots and courier labels across all agreement typ
         .set(auth(admin))
         .expect(200);
       expect(pdf.headers['content-disposition']).toContain(
-        `Courier_Label_${order.orderNumber}.pdf`
+        `Courier_Label_${order.orderNumber}.pdf`,
       );
       expect(pdf.body.subarray(0, 5).toString()).toBe('%PDF-');
-    }
+    },
   );
 });

@@ -45,13 +45,13 @@ export function classifyDelivery(
     deliveryPincode?: string;
     deliveryCity?: string;
     deliveryState?: string;
-  }
+  },
 ) {
   if (delivery.deliveryRegion !== 'CHENNAI' && delivery.deliveryRegion !== 'OTHER_DISTRICT')
     throw new AppError(
       'Select Chennai or Other District for the intended delivery location.',
       400,
-      'DELIVERY_REGION_REQUIRED'
+      'DELIVERY_REGION_REQUIRED',
     );
   return {
     region: delivery.deliveryRegion,
@@ -65,7 +65,7 @@ export function classifyDelivery(
 export async function savePricing(
   admin: { id: string; fullName: string },
   expectedVersion: number,
-  configuration: z.input<typeof configurationSchema>
+  configuration: z.input<typeof configurationSchema>,
 ) {
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(73482021)`;
@@ -74,7 +74,7 @@ export async function savePricing(
       throw new AppError(
         'Pricing was changed by another administrator. Reload and review before saving.',
         409,
-        'PRICING_VERSION_CONFLICT'
+        'PRICING_VERSION_CONFLICT',
       );
     const revision = await tx.pricingRevision.create({
       data: {

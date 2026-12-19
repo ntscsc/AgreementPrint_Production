@@ -27,7 +27,7 @@ router.use(requireCustomerAuth);
 router.post(
   '/',
   validate(createHouseRentalSchema),
-  houseRentalController.createHouseRentalAgreement
+  houseRentalController.createHouseRentalAgreement,
 );
 
 /**
@@ -37,7 +37,7 @@ router.post(
 router.get(
   '/:agreementId',
   validate(getHouseRentalSchema),
-  houseRentalController.getHouseRentalAgreement
+  houseRentalController.getHouseRentalAgreement,
 );
 
 /**
@@ -47,7 +47,7 @@ router.get(
 router.patch(
   '/:agreementId',
   validate(updateHouseRentalSchema),
-  houseRentalController.updateHouseRentalAgreement
+  houseRentalController.updateHouseRentalAgreement,
 );
 
 /**
@@ -57,7 +57,7 @@ router.patch(
 router.post(
   '/:agreementId/complete',
   validate(completeHouseRentalSchema),
-  houseRentalController.completeHouseRentalAgreement
+  houseRentalController.completeHouseRentalAgreement,
 );
 
 export default router;

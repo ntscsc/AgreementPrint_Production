@@ -46,7 +46,7 @@ describe('Lease Agreement Information Collection', () => {
         type: 'access',
       },
       config.jwtSecret,
-      { expiresIn: '7d' }
+      { expiresIn: '7d' },
     );
 
     customer2Token = jwt.sign(
@@ -56,7 +56,7 @@ describe('Lease Agreement Information Collection', () => {
         type: 'access',
       },
       config.jwtSecret,
-      { expiresIn: '7d' }
+      { expiresIn: '7d' },
     );
 
     // Create LEASE agreement type
@@ -102,7 +102,7 @@ describe('Lease Agreement Information Collection', () => {
       expect(response.body.data.agreement.status).toBe('DRAFT');
       expect(response.body.data.agreement.leaseDetails).toHaveProperty('propertyAddress');
       expect(response.body.data.agreement.leaseDetails.propertyAddress).toBe(
-        '456 Commercial St, City'
+        '456 Commercial St, City',
       );
       expect(response.body.data.agreement.leaseDetails.leasePeriodYears).toBe(5);
 
@@ -317,7 +317,7 @@ describe('Lease Agreement Information Collection', () => {
 
     it('should reject completion without authentication', async () => {
       const response = await request(app).post(
-        `/api/v1/agreements/lease/${completeAgreementId}/complete`
+        `/api/v1/agreements/lease/${completeAgreementId}/complete`,
       );
 
       expect(response.status).toBe(401);

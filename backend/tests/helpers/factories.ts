@@ -24,7 +24,7 @@ export const createCustomer = async (overrides: { isActive?: boolean; email?: st
   const token = jwt.sign(
     { customerId: customer.id, mobile: customer.mobile, type: 'access', role: 'customer' },
     config.jwtSecret,
-    { expiresIn: '1h' }
+    { expiresIn: '1h' },
   );
   return { customer, token };
 };
@@ -40,7 +40,7 @@ export const createAdmin = async () => {
   const token = jwt.sign(
     { adminId: admin.id, email: admin.email, type: 'access', role: 'admin' },
     config.jwtSecret,
-    { expiresIn: '1h' }
+    { expiresIn: '1h' },
   );
   return { admin, token };
 };
@@ -83,7 +83,27 @@ export const seedReferenceData = async (options: { serviceFee?: number } = {}) =
   });
 };
 
+export const completeCollectionParticulars = {
+  agreementLanguage: 'ENGLISH',
+  premisesUsage: 'Residential',
+  doorNumber: '12',
+  street: 'Gandhi Road',
+  locality: 'Test Locality',
+  city: 'Chennai',
+  district: 'Chennai',
+  state: 'Tamil Nadu',
+  pincode: '600001',
+  ownerAddress: '12 Owner Road',
+  tenantAddress: '14 Tenant Road',
+  electricityResponsibility: 'TENANT',
+  noticePeriodMonths: 2,
+  wordParticulars: { ownerTitle: 'Mr', tenantTitle: 'Mrs', paintingDeduction: 2000 },
+  reviewConfirmed: true,
+};
 export const completeHouseRentalPayload = {
+  ...completeCollectionParticulars,
+  durationMonths: 11,
+  rentDueDay: 5,
   propertyAddress: '12 Gandhi Road, Chennai',
   propertyType: 'apartment',
   landlordName: 'Landlord Person',

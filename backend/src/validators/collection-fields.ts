@@ -1,5 +1,24 @@
 import { z } from 'zod';
+import { agreementMoneySchema } from './common.validator';
+
+export const isValidAgreementText = (value: string): boolean =>
+  !Array.from(value).some((char) => {
+    const code = char.codePointAt(0)!;
+    return (code < 32 && ![9, 10, 13].includes(code)) ||
+      (code >= 0xd800 && code <= 0xdfff) || code === 0xfffe || code === 0xffff;
+  });
+
+export const wordParticularsSchema = z.object({
+  ownerTitle: z.enum(['Mr', 'Mrs']).nullable().optional(),
+  tenantTitle: z.enum(['Mr', 'Mrs']).nullable().optional(),
+  paintingDeduction: agreementMoneySchema.nullable().optional(),
+  customRules: z.array(
+    z.string().trim().max(3000).refine(isValidAgreementText, 'Use valid text in custom rules'),
+  ).max(12).transform((rules) => rules.filter(Boolean)).optional(),
+}).strict();
+
 export const collectionFields = {
+  wordParticulars: wordParticularsSchema.optional(),
   executionPlace: z.string().trim().max(200).nullable().optional(),
   executionDate: z
     .string()
@@ -26,18 +45,18 @@ export const collectionFields = {
     .or(z.literal(''))
     .nullable()
     .optional(),
-  ownerParentName: z.string().max(500).nullable().optional(),
+  ownerParentName: z.string().trim().max(500).nullable().optional(),
   ownerAddress: z.string().max(500).nullable().optional(),
   ownerEmail: z.string().email().or(z.literal('')).nullable().optional(),
-  tenantParentName: z.string().max(500).nullable().optional(),
+  tenantParentName: z.string().trim().max(500).nullable().optional(),
   tenantAddress: z.string().max(500).nullable().optional(),
   tenantEmail: z.string().email().or(z.literal('')).nullable().optional(),
   rentDueDay: z.number().int().min(1).max(31).nullable().optional(),
-  durationMonths: z.number().int().positive().nullable().optional(),
+  durationMonths: z.number().int().positive().max(2147483647).nullable().optional(),
   electricityResponsibility: z.enum(['OWNER', 'TENANT']).nullable().optional(),
   electricityDepositResponsibility: z.enum(['OWNER', 'TENANT']).nullable().optional(),
   propertyTaxResponsibility: z.enum(['OWNER', 'TENANT']).nullable().optional(),
-  noticePeriodMonths: z.number().int().positive().nullable().optional(),
+  noticePeriodMonths: z.number().int().positive().max(2147483647).nullable().optional(),
   renewal: z.string().max(500).nullable().optional(),
   permittedUse: z.string().max(500).nullable().optional(),
   witness1Name: z.string().max(500).nullable().optional(),

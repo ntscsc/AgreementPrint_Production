@@ -6,10 +6,10 @@ test.before(async () => {
   steps = await import("../src/customer/collection-steps.js");
 });
 test("old numbered links map semantically to the revised step order", () => {
-  const expected = [0, 3, 1, 2, 4, 5, 6];
+  const expected = [0, 3, 1, 2, 4, 5, 7];
   for (let old = 1; old <= 7; old++)
     assert.equal(steps.collectionStep("?step=" + old), expected[old - 1]);
-  for (let i = 0; i < 7; i++)
+  for (let i = 0; i < 8; i++)
     assert.equal(
       steps.collectionStep("?section=" + steps.collectionSections[i]),
       i,

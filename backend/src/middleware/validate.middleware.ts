@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
-import { AnyZodObject, ZodError } from 'zod';
+import { ZodObject, ZodError } from 'zod';
 import { AppError } from '../utils/AppError';
 
 const toValidationError = (error: ZodError): AppError => {
-  const details = error.errors.map((err) => ({
+  const details = error.issues.map((err) => ({
     field: err.path.join('.'),
     message: err.message,
   }));
@@ -12,7 +12,7 @@ const toValidationError = (error: ZodError): AppError => {
     `Validation failed: ${messages.join(', ')}`,
     400,
     'VALIDATION_ERROR',
-    details
+    details,
   );
 };
 
@@ -21,7 +21,7 @@ const toValidationError = (error: ZodError): AppError => {
  * Validates request body, query and params against a Zod schema and replaces them with the
  * parsed (whitelisted / transformed) values so handlers never see unvalidated input.
  */
-export const validate = (schema: AnyZodObject) => {
+export const validate = (schema: ZodObject) => {
   return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     try {
       const parsed: { body?: unknown; query?: unknown; params?: unknown } = await schema.parseAsync(
@@ -29,7 +29,7 @@ export const validate = (schema: AnyZodObject) => {
           body: req.body,
           query: req.query,
           params: req.params,
-        }
+        },
       );
       if (parsed.body !== undefined) {
         req.body = parsed.body;

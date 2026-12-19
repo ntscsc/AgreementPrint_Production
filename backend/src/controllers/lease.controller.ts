@@ -142,7 +142,7 @@ export class LeaseController {
   completeLeaseAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const customerId = req.customer?.id;

@@ -117,8 +117,11 @@ export class AdminOrderService {
       },
       orderBy: { createdAt: 'desc' },
     });
+    const { agreementWordPlan, ...publicOrder } = order;
     return {
-      ...order,
+      ...publicOrder,
+      agreementWordEligible: !!agreementWordPlan && !!order.paidAt && order.status !== 'CANCELLED' &&
+        order.payments.some((payment) => payment.status === 'COMPLETED'),
       commission: order.commission
         ? { ...order.commission, statusLabel: COMMISSION_STATUS_LABELS[order.commission.status] }
         : null,

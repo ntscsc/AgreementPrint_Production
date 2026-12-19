@@ -50,7 +50,7 @@ describe('Customer password authentication', () => {
       .mockResolvedValue({ accessToken: 'access', refreshToken: 'refresh' });
     expect((await service.signupWithPassword(input)).tokens.accessToken).toBe('access');
     expect(
-      await verifyPassword(input.password, create.mock.calls[0][0].passwordHash as string)
+      await verifyPassword(input.password, create.mock.calls[0][0].passwordHash as string),
     ).toBe(true);
     expect(create.mock.calls[0][0]).not.toHaveProperty('password');
     create.mockRejectedValue({ code: 'P2002' });
@@ -70,7 +70,7 @@ describe('Customer password authentication', () => {
       .spyOn(service, 'generateTokenPair')
       .mockResolvedValue({ accessToken: 'access', refreshToken: 'refresh' });
     expect((await service.loginWithPassword(' NEW.USER ', input.password)).tokens.accessToken).toBe(
-      'access'
+      'access',
     );
     expect(find).toHaveBeenCalledWith({ where: { username: 'new.user' } });
     await expect(service.loginWithPassword('new.user', 'incorrect')).rejects.toMatchObject({

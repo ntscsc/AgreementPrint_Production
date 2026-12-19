@@ -8,7 +8,7 @@ export const REQUEST_REVIEW_STAGES = ['AWAITING_REVIEW', 'UNDER_REVIEW', 'QUOTAT
 /** Explicit, audited provenance only. Never exclude real customers by names/reference prefixes. */
 export async function customizedRequestWhere(
   status?: string,
-  scope: 'requests' | 'history' = 'requests'
+  scope: 'requests' | 'history' = 'requests',
 ): Promise<Prisma.AgreementWhereInput> {
   const confirmed = await prisma.activityLog.findMany({
     where: {
@@ -31,7 +31,7 @@ export async function customizedRequestWhere(
     filter.push(
       { NOT: paid },
       { NOT: activeAttempt },
-      { customizedDetails: { is: { reviewStatus: status } } }
+      { customizedDetails: { is: { reviewStatus: status } } },
     );
   const workflow: Prisma.AgreementWhereInput = {
     submittedAt: { not: null },

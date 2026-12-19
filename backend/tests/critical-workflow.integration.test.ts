@@ -166,7 +166,7 @@ const enabled = !!process.env.TEST_DATABASE_URL;
           .expect(200);
         expect(file.headers['content-disposition']).toContain(name);
         expect(crypto.createHash('sha256').update(file.body).digest('hex')).toBe(
-          crypto.createHash('sha256').update(bytes).digest('hex')
+          crypto.createHash('sha256').update(bytes).digest('hex'),
         );
       }
       await request(app)
@@ -207,7 +207,7 @@ const enabled = !!process.env.TEST_DATABASE_URL;
           .expect(200);
         expect(view.body.data.request.customizedDetails.sourceDocument).toBeNull();
         expect(view.body.data.request.customizedDetails.sourceDocumentError).toContain(
-          'association'
+          'association',
         );
         await prisma.customizedAgreementDetails.update({
           where: { agreementId: a },
@@ -284,7 +284,7 @@ const enabled = !!process.env.TEST_DATABASE_URL;
           baseAmount: 200,
           totalAmount: 200,
           ...Object.fromEntries(
-            Object.entries(dest).filter(([key]) => key !== 'deliveryConfirmed')
+            Object.entries(dest).filter(([key]) => key !== 'deliveryConfirmed'),
           ),
         },
       });
@@ -324,8 +324,8 @@ const enabled = !!process.env.TEST_DATABASE_URL;
             .post('/api/v1/payments/razorpay/order')
             .set(auth())
             .send({ orderId })
-            .expect(201)
-        )
+            .expect(201),
+        ),
       );
       expect(gateway.createOrderCalls - baseline).toBe(1);
       gatewayId = attempts[0].body.data.checkout.razorpayOrderId;
@@ -335,7 +335,7 @@ const enabled = !!process.env.TEST_DATABASE_URL;
         .set(auth(admin))
         .expect(200);
       expect(
-        awaiting.body.data.requests.find((row: { id: string }) => row.id === a)?.displayStatus
+        awaiting.body.data.requests.find((row: { id: string }) => row.id === a)?.displayStatus,
       ).toBe('AWAITING_PAYMENT');
 
       const current = await prisma.customizedAgreementDetails.findUniqueOrThrow({
@@ -410,5 +410,5 @@ const enabled = !!process.env.TEST_DATABASE_URL;
         .expect(200);
       expect(snapshot.body.data.pricing.totalAmount).toBe('1550.00');
     });
-  }
+  },
 );

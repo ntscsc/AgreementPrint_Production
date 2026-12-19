@@ -89,7 +89,7 @@ describe('Agreement Type Management', () => {
 
       expect(response.status).toBe(200);
       const inactiveType = response.body.data.agreementTypes.find(
-        (type: { code: string }) => type.code === 'INACTIVE'
+        (type: { code: string }) => type.code === 'INACTIVE',
       );
       expect(inactiveType).toBeUndefined();
     });
@@ -191,7 +191,7 @@ describe('Agreement Type Management', () => {
 
       // Should include inactive types
       const hasInactive = response.body.data.agreementTypes.some(
-        (type: { isActive: boolean }) => !type.isActive
+        (type: { isActive: boolean }) => !type.isActive,
       );
       expect(hasInactive).toBe(true);
     });

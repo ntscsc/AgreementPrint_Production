@@ -60,9 +60,10 @@ export interface LeaseInput {
   leaseAmount?: number | Prisma.Decimal;
   securityDeposit?: number | Prisma.Decimal;
   leasePeriodYears?: number;
-  startDate?: Date | string;
-  endDate?: Date | string;
+  startDate?: Date | string | null;
+  endDate?: Date | string | null;
   additionalTerms?: JsonInput;
+  wordParticulars?: JsonInput;
 }
 
 export interface AgreementWithDetails extends Agreement {
@@ -117,19 +118,20 @@ const toDetailsData = (data: LeaseInput) => ({
   startDate: toDate(data.startDate),
   endDate: toDate(data.endDate),
   additionalTerms: toJson(data.additionalTerms),
+  wordParticulars: toJson(data.wordParticulars),
 });
 
 export class LeaseService {
   async createLeaseAgreement(
     customerId: string,
-    data: LeaseInput = {}
+    data: LeaseInput = {},
   ): Promise<AgreementWithDetails> {
     const { agreement, details } = await createDraftAgreement(
       customerId,
       'LEASE',
       'LS',
       (tx, agreementId) =>
-        tx.leaseAgreementDetails.create({ data: { agreementId, ...toDetailsData(data) } })
+        tx.leaseAgreementDetails.create({ data: { agreementId, ...toDetailsData(data), wordParticulars: toJson(data.wordParticulars ?? {}) } }),
     );
     return { ...agreement, leaseDetails: details };
   }
@@ -141,7 +143,7 @@ export class LeaseService {
   async updateLeaseAgreement(
     agreementId: string,
     customerId: string,
-    data: LeaseInput
+    data: LeaseInput,
   ): Promise<AgreementWithDetails> {
     const agreement = await agreementLifecycle.loadOwned(agreementId, customerId, 'LEASE');
     agreementLifecycle.assertEditable(agreement);
@@ -165,7 +167,7 @@ export class LeaseService {
 
   async completeLeaseAgreement(
     agreementId: string,
-    customerId: string
+    customerId: string,
   ): Promise<AgreementWithDetails> {
     return agreementLifecycle.submit(agreementId, customerId, 'LEASE');
   }

@@ -9,7 +9,7 @@ import { AppError } from '../utils/app-error';
 export const requireCustomerAuth = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   res.setHeader('Cache-Control', 'private, no-store');
   try {
@@ -40,7 +40,7 @@ export const requireCustomerAuth = async (
 export const optionalCustomerAuth = async (
   req: Request,
   _res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;

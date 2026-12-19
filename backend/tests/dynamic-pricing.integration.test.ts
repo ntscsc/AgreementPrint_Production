@@ -130,7 +130,7 @@ const dedicated = !!process.env.TEST_DATABASE_URL;
       expect(await prisma.order.count({ where: { agreementId } })).toBe(0);
       expect(
         (await prisma.customizedAgreementDetails.findUniqueOrThrow({ where: { agreementId } }))
-          .contactMobile
+          .contactMobile,
       ).toBe('+919876543210');
     });
     it('enforces request ownership, admin quotation authorization and unpublished-payment guard', async () => {
@@ -187,16 +187,16 @@ const dedicated = !!process.env.TEST_DATABASE_URL;
           request(app)
             .post('/api/v1/orders')
             .set(auth())
-            .send({ agreementId, ...dest, reviewToken: q.body.data.pricing.reviewToken })
-        )
+            .send({ agreementId, ...dest, reviewToken: q.body.data.pricing.reviewToken }),
+        ),
       );
       for (const r of responses) expect([200, 201]).toContain(r.status);
       orderId = responses[0].body.data.order.id;
       expect(responses[1].body.data.order.id).toBe(orderId);
       const payments = await Promise.all(
         [1, 2].map(() =>
-          request(app).post('/api/v1/payments/razorpay/order').set(auth()).send({ orderId })
-        )
+          request(app).post('/api/v1/payments/razorpay/order').set(auth()).send({ orderId }),
+        ),
       );
       expect(payments.map((r) => r.status)).toEqual([201, 201]);
       expect(gateway.createOrderCalls).toBe(1);
@@ -235,8 +235,8 @@ const dedicated = !!process.env.TEST_DATABASE_URL;
         .expect(400);
       await Promise.all(
         [1, 2].map(() =>
-          request(app).post('/api/v1/payments/razorpay/verify').set(auth()).send(body).expect(200)
-        )
+          request(app).post('/api/v1/payments/razorpay/verify').set(auth()).send(body).expect(200),
+        ),
       );
       const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } });
       expect(order.status).toBe('PAYMENT_CONFIRMED');
@@ -249,7 +249,7 @@ const dedicated = !!process.env.TEST_DATABASE_URL;
         data: { configuration: { ...current.configuration, withinCourierPaise: 9000 } },
       });
       expect(
-        (await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).totalAmount.toFixed(2)
+        (await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).totalAmount.toFixed(2),
       ).toBe('670.00');
     });
     it('deduplicates signed webhook deliveries after the checkout callback', async () => {
@@ -312,5 +312,5 @@ const dedicated = !!process.env.TEST_DATABASE_URL;
         .set(auth(adminToken))
         .expect(200);
     });
-  }
+  },
 );

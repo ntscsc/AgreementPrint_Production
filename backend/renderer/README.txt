@@ -43,6 +43,14 @@ Conversion is local. No customer data is submitted to an external service. Each 
 has a private temporary directory. Converter operations are serialized with a private
 process-owned profile, bounded timeouts, disabled macros and external relationships
 removed from the working DOCX. Temporary document files are removed after rendering.
+The 120-second conversion deadline terminates only the invocation's process tree
+(taskkill by owned PID on Windows, an isolated process group on Linux). Converter
+output is drained with a 1 MiB bound and never retained in errors/logs. Successful
+jobs reuse the initialized private profile; failed jobs discard it before the next
+conversion. This avoids repeated font/registry initialization and stale-lock reuse.
+The population browser closes before Writer starts, reducing overlapping memory use.
+Safe failure codes/signals are logged internally; private paths and document text
+are not included. Run npm run test:renderer-process to verify teardown/recovery.
 The render queue is bounded to eight requests. Generated previews are limited to 30 pages.
 
 Customer and admin views share the same clean PDF in a bounded, short-lived in-memory

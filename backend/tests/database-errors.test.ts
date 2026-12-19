@@ -12,7 +12,7 @@ describe('Database availability diagnostics', () => {
     const error = new Prisma.PrismaClientInitializationError(
       'postgresql://private-user:private-password@private-host/db',
       '5.22.0',
-      'P1001'
+      'P1001',
     );
     expect(databaseErrorCode(error)).toBe('P1001');
     expect(databaseStartupHint(error)).toContain('Supabase');
@@ -22,14 +22,14 @@ describe('Database availability diagnostics', () => {
       error,
       { headers: {}, complete: true, path: '/api/v1/auth/admin/login' } as Request,
       { status, json } as unknown as Response,
-      jest.fn()
+      jest.fn(),
     );
     expect(status).toHaveBeenCalledWith(503);
     expect(json).toHaveBeenCalledWith(
-      expect.objectContaining({ error: { code: 'DATABASE_UNAVAILABLE' } })
+      expect.objectContaining({ error: { code: 'DATABASE_UNAVAILABLE' } }),
     );
     expect(JSON.stringify(json.mock.calls)).not.toMatch(
-      /private-user|private-password|private-host/
+      /private-user|private-password|private-host/,
     );
   });
   it.each(['P2021', 'P2022'])('distinguishes schema incompatibility (%s)', (code) => {
@@ -38,7 +38,7 @@ describe('Database availability diagnostics', () => {
       clientVersion: '5.22.0',
     });
     expect(databasePublicError(error)).toEqual(
-      expect.objectContaining({ code: 'DATABASE_SCHEMA_NOT_READY', status: 503 })
+      expect.objectContaining({ code: 'DATABASE_SCHEMA_NOT_READY', status: 503 }),
     );
   });
   it('leaves invalid credentials, validation and unrelated application failures to their existing handlers', () => {

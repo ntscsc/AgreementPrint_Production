@@ -33,7 +33,7 @@ export const verifyPassword = async (password: string, hash: string): Promise<bo
  * @returns Object with isValid flag and error messages
  */
 export const validatePasswordStrength = (
-  password: string
+  password: string,
 ): {
   isValid: boolean;
   errors: string[];

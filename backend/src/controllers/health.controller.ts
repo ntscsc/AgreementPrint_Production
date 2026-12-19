@@ -9,7 +9,7 @@ import healthService from '../services/health.service';
 export const healthCheck = async (
   _req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     const healthData = healthService.getLivenessStatus();
@@ -27,7 +27,7 @@ export const healthCheck = async (
 export const readinessCheck = async (
   _req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     const healthData = await healthService.getHealthStatus();

@@ -13,12 +13,12 @@ export const generateReferenceNumber = (prefix: string): string =>
 
 /** undefined -> leave unchanged, otherwise convert to Decimal. */
 export const toDecimal = (
-  value: number | Prisma.Decimal | undefined
+  value: number | Prisma.Decimal | undefined,
 ): Prisma.Decimal | undefined =>
   value === undefined || value === null ? undefined : new Prisma.Decimal(value.toString());
 
-export const toDate = (value: Date | string | undefined): Date | undefined =>
-  value === undefined || value === null ? undefined : new Date(value);
+export const toDate = (value: Date | string | null | undefined): Date | null | undefined =>
+  value == null ? value : new Date(value);
 
 export const toJson = (value: JsonInput | undefined): Prisma.InputJsonValue | undefined =>
   value === undefined ? undefined : (value as Prisma.InputJsonValue);
@@ -39,7 +39,7 @@ export const createDraftAgreement = async <D>(
   customerId: string,
   code: AgreementTypeCode,
   prefix: string,
-  createDetails: (tx: Prisma.TransactionClient, agreementId: string) => Promise<D>
+  createDetails: (tx: Prisma.TransactionClient, agreementId: string) => Promise<D>,
 ) => {
   const agreementTypeId = await getActiveAgreementTypeId(code);
   return prisma.$transaction(async (tx) => {
@@ -61,7 +61,7 @@ export const createDraftAgreement = async <D>(
         entityId: agreement.id,
         metadata: { type: code },
       },
-      tx
+      tx,
     );
     return { agreement, details };
   });

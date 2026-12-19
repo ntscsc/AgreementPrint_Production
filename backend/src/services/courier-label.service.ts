@@ -1,3 +1,4 @@
+import { hasFixedSender } from '../config/fixed-sender';
 import prisma from '../config/database';
 import { AppError, NotFoundError } from '../utils/AppError';
 import { launchBrowser, tamilFontPolicy } from '../../renderer/render-docx.cjs';
@@ -15,7 +16,7 @@ export async function courierLabel(orderId: string) {
   const order = await prisma.order.findUnique({ where: { id: orderId } });
   if (!order) throw new NotFoundError('Order not found');
   const required = [
-    ...senderKeys,
+    ...(hasFixedSender(order) ? ['senderName', 'senderAddress'] as const : senderKeys),
     'recipientName',
     'recipientMobile',
     'deliveryAddress',
@@ -29,7 +30,7 @@ export async function courierLabel(orderId: string) {
       'Complete the missing courier address fields: ' + missing.join(', '),
       409,
       'INCOMPLETE_COURIER_ADDRESS',
-      { errors: missing.map((field) => ({ field, message: 'Required for courier label' })) }
+      { errors: missing.map((field) => ({ field, message: 'Required for courier label' })) },
     );
   const text = required.map((key) => order[key]).join('');
   // Verify a local Tamil font before printing instead of silently producing missing glyphs.
@@ -64,7 +65,7 @@ export async function courierLabel(orderId: string) {
       [
         'from',
         order.senderName,
-        [
+        hasFixedSender(order) ? order.senderAddress : [
           order.senderAddress,
           `${order.senderCity}, ${order.senderState} - ${order.senderPincode}`,
           `Mobile: ${order.senderMobile}`,

@@ -70,8 +70,10 @@ const parseEnv = () => {
     return envSchema.parse(process.env);
   } catch (error) {
     if (error instanceof z.ZodError) {
-      const missingVars = error.errors.map((err) => `${err.path.join('.')}: ${err.message}`);
-      throw new Error(`Environment validation failed:\n${missingVars.join('\n')}`);
+      const missingVars = error.issues.map((err) => `${err.path.join('.')}: ${err.message}`);
+      throw Object.assign(new Error(`Environment validation failed:\n${missingVars.join('\n')}`), {
+        cause: error,
+      });
     }
     throw error;
   }

@@ -67,7 +67,7 @@ export class AgreementTypeService {
       throw new AppError(
         'Agreement type code must be uppercase letters and underscores only',
         400,
-        'INVALID_CODE'
+        'INVALID_CODE',
       );
     }
 
@@ -99,7 +99,7 @@ export class AgreementTypeService {
       displayOrder?: number;
       isActive?: boolean;
       serviceFee?: number;
-    }
+    },
   ): Promise<AgreementType> {
     // Verify agreement type exists
     await this.getAgreementTypeById(id);

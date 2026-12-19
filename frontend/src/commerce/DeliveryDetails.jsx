@@ -17,6 +17,7 @@ const sections = [
   ],
 ];
 export default function DeliveryDetails({
+  agreement,
   delivery,
   fields,
   disabled,
@@ -60,6 +61,18 @@ export default function DeliveryDetails({
               </p>
             )}
           </div>
+          {!agreement?.customizedDetails && (
+            <label>
+              Select Delivery Address *
+              <select required value={delivery.deliveryAddressSource || ""} onChange={(e) => onChange("deliveryAddressSource", e.target.value)}>
+                <option value="">Select delivery address</option>
+                <option value="OWNER">Owner Address</option>
+                <option value="TENANT">Tenant Address</option>
+                <option value="PROPERTY">Property Address</option>
+                <option value="OTHER">Custom Address</option>
+              </select>
+            </label>
+          )}
           <div className="ops-form-grid">
             {inputs.map(([name, label, maxLength]) => {
               const address = name.endsWith("Address");

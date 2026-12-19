@@ -22,14 +22,14 @@ router.post(
   '/admin/login',
   adminLoginRateLimiter.middleware(),
   validate(adminLoginSchema),
-  adminAuthController.login
+  adminAuthController.login,
 );
 
 router.post(
   '/admin/refresh',
   authGeneralRateLimiter.middleware(),
   validate(adminRefreshTokenSchema),
-  adminAuthController.refreshToken
+  adminAuthController.refreshToken,
 );
 
 router.post('/admin/logout', validate(adminLogoutSchema), adminAuthController.logout);

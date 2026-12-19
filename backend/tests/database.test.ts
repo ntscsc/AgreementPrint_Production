@@ -21,7 +21,7 @@ describe('Database Connection', () => {
     if (!dbAvailable) {
       console.warn(
         'Skipping database test: PostgreSQL not available. ' +
-          'Configure DATABASE_URL in .env to run database tests.'
+          'Configure DATABASE_URL in .env to run database tests.',
       );
       return;
     }

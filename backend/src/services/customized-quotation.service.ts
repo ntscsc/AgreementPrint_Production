@@ -63,7 +63,7 @@ export async function getCustomizedRequest(id: string) {
     paymentLocked:
       !!a.order?.paidAt ||
       !!a.order?.payments.some(
-        (payment) => payment.razorpayOrderId || ['COMPLETED', 'REFUNDED'].includes(payment.status)
+        (payment) => payment.razorpayOrderId || ['COMPLETED', 'REFUNDED'].includes(payment.status),
       ),
   };
 }
@@ -71,7 +71,7 @@ export async function getCustomizedRequest(id: string) {
 export async function publishQuotation(
   id: string,
   adminId: string,
-  input: { expectedVersion: number; amountPaise: number; notes?: string; contacted: true }
+  input: { expectedVersion: number; amountPaise: number; notes?: string; contacted: true },
 ) {
   if (
     !Number.isSafeInteger(input.amountPaise) ||
@@ -82,7 +82,7 @@ export async function publishQuotation(
     throw new AppError(
       'Confirm customer contact and enter a positive price with at most two decimal places.',
       400,
-      'INVALID_QUOTATION'
+      'INVALID_QUOTATION',
     );
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM agreements WHERE id = ${id} FOR UPDATE`;
@@ -100,38 +100,38 @@ export async function publishQuotation(
       a.order &&
       (a.order.paidAt ||
         a.order.payments.some(
-          (p) => p.razorpayOrderId || ['COMPLETED', 'REFUNDED'].includes(p.status)
+          (p) => p.razorpayOrderId || ['COMPLETED', 'REFUNDED'].includes(p.status),
         ))
     )
       throw new AppError(
         'This request has a recorded payment or an existing Razorpay order. Use Check Payment Status below; resume its saved checkout if the gateway order is still payable. A failed or dismissed attempt does not cancel that order.',
         409,
-        'QUOTATION_LOCKED'
+        'QUOTATION_LOCKED',
       );
     if (a.status !== 'SUBMITTED')
       throw new AppError(
         'This historical agreement is not a submitted quotation request. Review its lifecycle history before reopening; no payment or quotation was altered.',
         409,
-        'LEGACY_REQUEST_REVIEW_REQUIRED'
+        'LEGACY_REQUEST_REVIEW_REQUIRED',
       );
     if (a.order && a.order.status !== 'PENDING_PAYMENT')
       throw new AppError(
         'This legacy local order is not awaiting payment. Review its order/status history before reopening; no payment or quotation has been altered.',
         409,
-        'LEGACY_ORDER_REVIEW_REQUIRED'
+        'LEGACY_ORDER_REVIEW_REQUIRED',
       );
     const d = a.customizedDetails;
     if (!d?.contactMobile)
       throw new AppError(
         'The customer must provide request contact details before a quotation can be published.',
         409,
-        'CONTACT_REQUIRED'
+        'CONTACT_REQUIRED',
       );
     if (d.quotationVersion !== input.expectedVersion)
       throw new AppError(
         'Quotation changed. Reload before publishing.',
         409,
-        'QUOTATION_VERSION_CONFLICT'
+        'QUOTATION_VERSION_CONFLICT',
       );
     const amount = fromPaise(input.amountPaise);
     const updated = await tx.customizedAgreementDetails.update({
@@ -185,7 +185,7 @@ function validSourceAssociation(
     orderId: string | null;
     documentType: string;
     status: string;
-  }
+  },
 ): boolean {
   return (
     document.agreementId === agreementId &&
@@ -210,13 +210,13 @@ export async function getCustomizedRequestSource(id: string) {
     throw new AppError(
       'The original submitted document is missing. Contact support; no replacement document is available.',
       404,
-      'SOURCE_DOCUMENT_MISSING'
+      'SOURCE_DOCUMENT_MISSING',
     );
   if (!validSourceAssociation(id, a.order?.id, doc))
     throw new AppError(
       'The source document is not associated with this request. Contact support.',
       409,
-      'SOURCE_DOCUMENT_ASSOCIATION_INVALID'
+      'SOURCE_DOCUMENT_ASSOCIATION_INVALID',
     );
   return documentService.getForAdmin(doc.id);
 }

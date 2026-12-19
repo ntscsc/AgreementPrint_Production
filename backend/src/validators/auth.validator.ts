@@ -70,7 +70,7 @@ const password = z
   .min(8, 'Password must be at least 8 characters')
   .refine(
     (value) => Buffer.byteLength(value, 'utf8') <= 72,
-    'Password must not exceed 72 UTF-8 bytes'
+    'Password must not exceed 72 UTF-8 bytes',
   );
 export const customerLoginSchema = z.object({ body: z.object({ username, password }) });
 export const customerSignupSchema = z.object({

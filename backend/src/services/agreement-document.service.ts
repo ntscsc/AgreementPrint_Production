@@ -3,7 +3,7 @@
 import { Prisma } from '@prisma/client';
 import prisma from '../config/database';
 import { AppError } from '../utils/AppError';
-import { agreementDetails, renderClientAgreement } from './client-template.service';
+import { agreementDetails, agreementTextPreview, renderClientAgreement } from './client-template.service';
 import { AgreementFull, AgreementTypeCode } from './agreement-lifecycle.service';
 import { documentService, toPublicDocument, PublicDocument } from './document.service';
 import { activityLog } from './activity-log.service';
@@ -136,7 +136,7 @@ const PLACEHOLDER = /\{\{\s*([a-zA-Z][a-zA-Z0-9_.]*)\s*\}\}/g;
 /** Substitute placeholders; unknown/missing values render as a blank line to fill by hand. */
 export const renderTemplate = (
   content: string,
-  values: Record<string, Value>
+  values: Record<string, Value>,
 ): { text: string; missing: string[] } => {
   const missing = new Set<string>();
   const text = content.replace(PLACEHOLDER, (_m, key: string) => {
@@ -153,6 +153,7 @@ export const renderTemplate = (
 export class AgreementDocumentService {
   async preview(agreement: AgreementFull, customerPreview = false) {
     const code = agreement.agreementType.code as AgreementTypeCode;
+    if (customerPreview && code !== 'CUSTOMIZED_LEGAL') return agreementTextPreview(agreement);
     const documents = await documentService.listForAgreement(agreement.id);
     const base = {
       agreementId: agreement.id,
@@ -197,7 +198,7 @@ export class AgreementDocumentService {
    */
   async generatePdf(
     agreement: AgreementFull,
-    actor: { type: 'CUSTOMER' | 'ADMIN'; id: string }
+    actor: { type: 'CUSTOMER' | 'ADMIN'; id: string },
   ): Promise<{ document: PublicDocument; generated: boolean }> {
     const code = agreement.agreementType.code as AgreementTypeCode;
 
@@ -213,34 +214,31 @@ export class AgreementDocumentService {
       throw new AppError(
         'Complete the agreement before generating its PDF',
         400,
-        'AGREEMENT_NOT_COMPLETED'
+        'AGREEMENT_NOT_COMPLETED',
       );
     }
 
-    const output = await renderClientAgreement(agreement);
-    const filename = `${agreement.referenceNumber}-${output.fingerprint.slice(0, 16)}.pdf`;
-    const existing = await prisma.document.findFirst({
+    const activePdf = {
       where: {
         agreementId: agreement.id,
         documentType: 'GENERATED_AGREEMENT',
         status: 'ACTIVE',
-        originalFilename: filename,
       },
-    });
+      orderBy: { createdAt: 'desc' },
+    } satisfies Prisma.DocumentFindFirstArgs;
+    const existing = await prisma.document.findFirst(activePdf);
     if (existing) return { document: toPublicDocument(existing), generated: false };
+    const output = await renderClientAgreement(agreement);
+    const filename = `${agreement.referenceNumber}-${output.fingerprint.slice(0, 16)}.pdf`;
     const pdf = output.pdf;
-    const doc = await documentService.storeThenPersist(
+    const result = await documentService.storeThenPersist(
       { buffer: pdf, extension: '.pdf' },
       (storageKey) =>
         prisma.$transaction(async (tx) => {
-          await tx.document.updateMany({
-            where: {
-              agreementId: agreement.id,
-              documentType: 'GENERATED_AGREEMENT',
-              status: 'ACTIVE',
-            },
-            data: { status: 'ARCHIVED' },
-          });
+          // The first finalized file stays authoritative across template changes.
+          await tx.$queryRaw`SELECT id FROM agreements WHERE id = ${agreement.id} FOR UPDATE`;
+          const finalized = await tx.document.findFirst(activePdf);
+          if (finalized) return { doc: finalized, unusedStorageKey: storageKey };
           const created = await tx.document.create({
             data: {
               documentType: 'GENERATED_AGREEMENT',
@@ -266,12 +264,13 @@ export class AgreementDocumentService {
                 templateVersion: output.template.sha256,
               },
             },
-            tx
+            tx,
           );
-          return created;
-        })
+          return { doc: created, unusedStorageKey: null };
+        }),
     );
-    return { document: toPublicDocument(doc), generated: true };
+    if (result.unusedStorageKey) await documentService.removeStoredFile(result.unusedStorageKey);
+    return { document: toPublicDocument(result.doc), generated: !result.unusedStorageKey };
   }
 }
 

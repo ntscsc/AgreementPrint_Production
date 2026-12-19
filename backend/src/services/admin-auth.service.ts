@@ -50,7 +50,7 @@ export class AdminAuthService {
     email: string,
     password: string,
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
   ): Promise<{ admin: Admin; tokens: AdminTokenPair }> {
     // Normalize and validate email
     const normalizedEmail = normalizeEmail(email);
@@ -94,7 +94,7 @@ export class AdminAuthService {
   async generateTokenPair(
     admin: Admin,
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
   ): Promise<AdminTokenPair> {
     const accessToken = signAccessToken({
       adminId: admin.id,
@@ -124,7 +124,7 @@ export class AdminAuthService {
   async refreshAccessToken(
     refreshToken: string,
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
   ): Promise<AdminTokenPair> {
     // Hash the provided refresh token
     const tokenHash = hashOpaqueToken(refreshToken);

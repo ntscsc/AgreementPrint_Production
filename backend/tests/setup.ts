@@ -33,7 +33,7 @@ if (explicitTestDatabase) {
 if (explicitFixtureDatabase) {
   process.env.TEST_FIXTURE_DATABASE_URL = assertSameTestDatabase(
     explicitTestDatabase,
-    explicitFixtureDatabase
+    explicitFixtureDatabase,
   );
   process.env.DIRECT_URL = explicitFixtureDatabase;
 } else {

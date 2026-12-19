@@ -81,7 +81,7 @@ describe('Customer Profile & Account Management', () => {
           type: 'access',
         },
         config.jwtSecret,
-        { expiresIn: '1h' }
+        { expiresIn: '1h' },
       );
     } catch (error) {
       console.log('Database setup skipped:', (error as Error).message);
@@ -101,7 +101,7 @@ describe('Customer Profile & Account Management', () => {
         await prisma.otpChallenge.deleteMany({ where: { customerId: customer2Id } });
         await prisma.customer.delete({ where: { id: customer2Id } });
       }
-    } catch (error) {
+    } catch {
       // Skip cleanup errors
     }
     await prisma.$disconnect();
@@ -390,7 +390,7 @@ describe('Customer Profile & Account Management', () => {
           type: 'access',
         },
         config.jwtSecret,
-        { expiresIn: '1h' }
+        { expiresIn: '1h' },
       );
 
       // Create a refresh token to verify revocation
@@ -459,7 +459,7 @@ describe('Customer Profile & Account Management', () => {
           type: 'access',
         },
         config.jwtSecret,
-        { expiresIn: '1h' }
+        { expiresIn: '1h' },
       );
 
       const response = await request(app)
@@ -509,7 +509,7 @@ describe('Customer Profile & Account Management', () => {
           type: 'access',
         },
         config.jwtSecret,
-        { expiresIn: '1h' }
+        { expiresIn: '1h' },
       );
 
       await request(app)

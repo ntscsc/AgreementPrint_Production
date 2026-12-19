@@ -1,3 +1,4 @@
+import { generatePaidWord } from '../services/agreement-word.service';
 import { courierLabel, senderKeys } from '../services/courier-label.service';
 /**
  * Admin operational APIs: dashboard, orders, documents, customers, brokers, commissions,
@@ -79,14 +80,14 @@ export const adminOperationsController = {
       req.body.month,
       req.body.reviewToken,
       getAuthAdmin(req).id,
-      { paymentReference: req.body.paymentReference, ipAddress: req.ip }
+      { paymentReference: req.body.paymentReference, ipAddress: req.ip },
     );
     successResponse(
       res,
       result.alreadyRecorded
         ? 'Settlement already recorded'
         : 'Monthly commission settlement recorded',
-      result
+      result,
     );
   }),
   updateTrackingUrl: asyncHandler(async (req, res) => {
@@ -94,9 +95,13 @@ export const adminOperationsController = {
       req.params.orderId,
       req.body.trackingUrl,
       getAuthAdmin(req).id,
-      req.ip
+      req.ip,
     );
     successResponse(res, 'Tracking URL updated', { order });
+  }),
+  updateTrackingDetails: asyncHandler(async (req, res) => {
+    const order = await trackingUrlService.updateDetails(req.params.orderId, req.body, getAuthAdmin(req).id);
+    successResponse(res, 'Tracking details updated', { order });
   }),
   // Orders ----------------------------------------------------------------------------------
   listOrders: asyncHandler(async (req, res) => {
@@ -132,7 +137,7 @@ export const adminOperationsController = {
       req.params.orderId,
       status,
       { type: 'ADMIN', adminId: admin.id },
-      { note, courierName, trackingNumber, ipAddress: req.ip }
+      { note, courierName, trackingNumber, ipAddress: req.ip },
     );
     successResponse(res, changed ? 'Order status updated' : 'Order already in requested status', {
       order,
@@ -147,13 +152,19 @@ export const adminOperationsController = {
     });
   }),
 
+  orderAgreementWord: asyncHandler(async (req, res) => {
+    const document = await generatePaidWord(req.params.orderId);
+    res.setHeader('Cache-Control', 'private, no-store');
+    successResponse(res, 'Agreement Word document is ready', { document });
+  }),
+
   orderAgreementPdf: asyncHandler(async (req, res) => {
     const result = await adminOrderService.agreementPdf(req.params.orderId, getAuthAdmin(req).id);
     successResponse(
       res,
       result.generated ? 'Agreement PDF generated' : 'Agreement document retrieved',
       result,
-      result.generated ? 201 : 200
+      result.generated ? 201 : 200,
     );
   }),
 
@@ -196,7 +207,7 @@ export const adminOperationsController = {
       req.params.id,
       req.body.isActive,
       getAuthAdmin(req).id,
-      req.ip
+      req.ip,
     );
     successResponse(res, req.body.isActive ? 'Customer activated' : 'Customer deactivated', {
       customer,
@@ -238,7 +249,7 @@ export const adminOperationsController = {
     const broker = await brokerService.update(
       req.params.id,
       { isActive: req.body.isActive },
-      getAuthAdmin(req).id
+      getAuthAdmin(req).id,
     );
     successResponse(res, req.body.isActive ? 'Broker activated' : 'Broker deactivated', { broker });
   }),
@@ -283,7 +294,7 @@ export const adminOperationsController = {
         paymentReference: req.body.paymentReference,
         notes: req.body.notes,
         ipAddress: req.ip,
-      }
+      },
     );
     successResponse(res, 'Commission status updated', { commission });
   }),

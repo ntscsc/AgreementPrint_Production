@@ -20,7 +20,7 @@ export class HouseRentalController {
   createHouseRentalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       // Get customer ID from authenticated request (from middleware)
@@ -65,7 +65,7 @@ export class HouseRentalController {
   getHouseRentalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const customerId = req.customer?.id;
@@ -83,7 +83,7 @@ export class HouseRentalController {
 
       const agreement = await this.houseRentalService.getHouseRentalAgreement(
         agreementId,
-        customerId
+        customerId,
       );
 
       res.status(200).json({
@@ -112,7 +112,7 @@ export class HouseRentalController {
   updateHouseRentalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const customerId = req.customer?.id;
@@ -132,7 +132,7 @@ export class HouseRentalController {
       const agreement = await this.houseRentalService.updateHouseRentalAgreement(
         agreementId,
         customerId,
-        data
+        data,
       );
 
       res.status(200).json({
@@ -161,7 +161,7 @@ export class HouseRentalController {
   completeHouseRentalAgreement = async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const customerId = req.customer?.id;
@@ -179,7 +179,7 @@ export class HouseRentalController {
 
       const agreement = await this.houseRentalService.completeHouseRentalAgreement(
         agreementId,
-        customerId
+        customerId,
       );
 
       res.status(200).json({

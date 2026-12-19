@@ -19,7 +19,7 @@ describe('Disabled legacy OTP', () => {
       expect(response.status).toBe(410);
       expect(response.body.error.code).toBe('OTP_DISABLED');
       expect(response.body.data).toBeUndefined();
-    }
+    },
   );
   it('blocks direct service calls, including existing challenge verification', async () => {
     const service = new AuthService();

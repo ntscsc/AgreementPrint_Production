@@ -40,7 +40,7 @@ describe('Source agreement particulars contracts', () => {
   });
   it('accepts shop name without imposing an area requirement on drafts', () => {
     expect(createShopRentalSchema.parse({ body: { shopName: 'Source Store' } }).body.shopName).toBe(
-      'Source Store'
+      'Source Store',
     );
   });
   it.each([

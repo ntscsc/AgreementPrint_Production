@@ -17,8 +17,8 @@ export const upload = multer({
         new AppError(
           'Invalid file type. Only PDF, JPEG, JPG and PNG files are allowed',
           400,
-          'INVALID_FILE_TYPE'
-        )
+          'INVALID_FILE_TYPE',
+        ),
       );
     }
   },

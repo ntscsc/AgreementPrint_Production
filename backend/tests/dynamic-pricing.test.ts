@@ -50,7 +50,7 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
           createdAt: new Date(),
           adminId: null,
           adminName: null,
-        }) as unknown as ReturnType<typeof prisma.pricingRevision.findFirst>
+        }) as unknown as ReturnType<typeof prisma.pricingRevision.findFirst>,
     );
     jest.spyOn(prisma.agreementType, 'findUnique').mockImplementation(
       (args: Prisma.AgreementTypeFindUniqueArgs) =>
@@ -58,7 +58,7 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
           id: args.where.id,
           code: args.where.id,
           serviceFee: new Prisma.Decimal(999),
-        }) as unknown as ReturnType<typeof prisma.agreementType.findUnique>
+        }) as unknown as ReturnType<typeof prisma.agreementType.findUnique>,
     );
     jest.spyOn(prisma.stampPaperOption, 'findUnique').mockImplementation(
       (args: Prisma.StampPaperOptionFindUniqueArgs) =>
@@ -69,7 +69,7 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
           price: new Prisma.Decimal(999),
           isActive: true,
           applicableAgreementTypes: [],
-        }) as unknown as ReturnType<typeof prisma.stampPaperOption.findUnique>
+        }) as unknown as ReturnType<typeof prisma.stampPaperOption.findUnique>,
     );
   });
   afterEach(() => jest.restoreAllMocks());
@@ -81,9 +81,9 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
           stamp,
           remote,
           expected: stamp + 200 + (remote ? 100 : 50),
-        }))
-      )
-    )
+        })),
+      ),
+    ),
   )('$type / $stamp / outside=$remote = $expected', async ({ type, stamp, remote, expected }) => {
     const q = await pricingService.quote(type, String(stamp), 'test', remote ? outside : within);
     expect(q.totalAmount).toBe(expected.toFixed(2));
@@ -95,7 +95,7 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
     const legacy = { ...defaults(), agentCodeDiscountPaise: undefined };
     expect(configurationSchema.parse(legacy).agentCodeDiscountPaise).toBe(3000);
     expect(
-      configurationSchema.parse({ ...legacy, agentCodeDiscountPaise: 0 }).agentCodeDiscountPaise
+      configurationSchema.parse({ ...legacy, agentCodeDiscountPaise: 0 }).agentCodeDiscountPaise,
     ).toBe(0);
   });
   it.each([-1, '', '3000', null, 1.5, 1000000000])('rejects unsupported discount %s', (value) => {
@@ -103,7 +103,7 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
       configurationSchema.safeParse({
         ...defaults(),
         agentCodeDiscountPaise: value,
-      }).success
+      }).success,
     ).toBe(false);
   });
   it('applies a single flat discount and recalculates without a referral', async () => {
@@ -115,7 +115,7 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
     expect((await quote()).agentCodeDiscount).toBe('30.00');
     expect(toPaise((await quote()).raw.total)).toBe(32000);
     expect((await pricingService.quote('HOUSE_RENTAL', '100', 'test', within)).totalAmount).toBe(
-      '350.00'
+      '350.00',
     );
     config.agentCodeDiscountPaise = 0;
     expect((await quote()).totalAmount).toBe('350.00');
@@ -127,14 +127,14 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
     await expect(
       pricingService.quote('HOUSE_RENTAL', '100', 'test', within, prisma, {
         isActive: false,
-      })
+      }),
     ).rejects.toMatchObject({ code: 'INACTIVE_AGENT_CODE' });
   });
   it('uses independent dynamic prices and zero delivery with exact paise', async () => {
     config.standard.HOUSE_RENTAL['100'] = 35001;
     config.withinCourierPaise = 0;
     expect((await pricingService.quote('HOUSE_RENTAL', '100', 'test', within)).totalAmount).toBe(
-      '350.01'
+      '350.01',
     );
     expect((await pricingService.quote('LEASE', '100', 'test', within)).totalAmount).toBe('300.00');
     expect(fromPaise(1).toFixed(2)).toBe('0.01');
@@ -158,30 +158,30 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
     (pin) => {
       expect(classifyDelivery(config, { ...within, deliveryPincode: pin }).courierPaise).toBe(5000);
       expect(classifyDelivery(config, { ...outside, deliveryPincode: pin }).courierPaise).toBe(
-        10000
+        10000,
       );
-    }
+    },
   );
   it('requires an explicit region and never infers it from city or PIN', () => {
     for (const deliveryRegion of [undefined, '', 'WITHIN_CHENNAI', 'unknown'])
       expect(() => classifyDelivery(config, { ...within, deliveryRegion })).toThrow(
-        'Select Chennai or Other District'
+        'Select Chennai or Other District',
       );
     expect(
       classifyDelivery(config, {
         ...outside,
         deliveryCity: 'Chennai',
         deliveryPincode: '600001',
-      }).region
+      }).region,
     ).toBe('OTHER_DISTRICT');
   });
   it.each([-1, 1.5, Number.NaN, Infinity, 1000000000])(
     'rejects unsupported courier paise %s',
     (n) => {
       expect(configurationSchema.safeParse({ ...config, withinCourierPaise: n }).success).toBe(
-        false
+        false,
       );
-    }
+    },
   );
   it('rejects under-denomination prices while deprecated PIN configuration cannot block checkout', () => {
     config.standard.LEASE['100'] = 9999;
@@ -196,7 +196,7 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
   it('requires a published custom quotation and never uses the old fixed fee', async () => {
     jest.spyOn(prisma.customizedAgreementDetails, 'findUnique').mockResolvedValue(null);
     await expect(
-      pricingService.quote('CUSTOMIZED_LEGAL', null, 'test', within)
+      pricingService.quote('CUSTOMIZED_LEGAL', null, 'test', within),
     ).rejects.toMatchObject({ code: 'QUOTATION_REQUIRED' });
   });
   it.each([
@@ -222,10 +222,10 @@ describe('Versioned pricing and explicit customer-selected delivery regions (uni
     jest
       .spyOn(prisma, '$transaction')
       .mockImplementation(async (fn: unknown) =>
-        (fn as (client: typeof tx) => Promise<unknown>)(tx)
+        (fn as (client: typeof tx) => Promise<unknown>)(tx),
       );
     await expect(savePricing({ id: 'admin', fullName: 'Admin' }, 99, config)).rejects.toMatchObject(
-      { code: 'PRICING_VERSION_CONFLICT' }
+      { code: 'PRICING_VERSION_CONFLICT' },
     );
   });
 });
@@ -242,22 +242,22 @@ describe('Customized request input contracts', () => {
     expect(
       createCustomizedLegalSchema.safeParse({
         body: { contactMobile: mobile },
-      }).success
-    ).toBe(false)
+      }).success,
+    ).toBe(false),
   );
   it('validates email only when present', () => {
     expect(createCustomizedLegalSchema.safeParse({ body: { contactEmail: '' } }).success).toBe(
-      true
+      true,
     );
     expect(
       createCustomizedLegalSchema.safeParse({
         body: { contactEmail: 'person@example.com' },
-      }).success
+      }).success,
     ).toBe(true);
     expect(
       createCustomizedLegalSchema.safeParse({
         body: { contactEmail: 'invalid' },
-      }).success
+      }).success,
     ).toBe(false);
   });
   it('requires a reviewed pricing token on the public order contract and rejects supplied prices', () => {
@@ -267,7 +267,7 @@ describe('Customized request input contracts', () => {
           agreementId: 'b91e2c9e-3f72-4c54-9b59-d7ba0ae9af13',
           totalAmount: 1,
         },
-      }).success
+      }).success,
     ).toBe(false);
   });
 });
@@ -280,7 +280,7 @@ describe('Quotation lifecycle financial locks (transaction mocked)', () => {
       status: string;
       payments: { razorpayOrderId?: string; status: string }[];
     } | null = null,
-    version = 1
+    version = 1,
   ) => ({
     agreementType: { code: 'CUSTOMIZED_LEGAL' },
     status: 'SUBMITTED',
@@ -305,7 +305,7 @@ describe('Quotation lifecycle financial locks (transaction mocked)', () => {
     jest
       .spyOn(prisma, '$transaction')
       .mockImplementation(async (fn: unknown) =>
-        (fn as (client: typeof tx) => Promise<unknown>)(tx)
+        (fn as (client: typeof tx) => Promise<unknown>)(tx),
       );
     return tx;
   }
@@ -339,7 +339,7 @@ describe('Quotation lifecycle financial locks (transaction mocked)', () => {
     const tx = transaction(request());
     await publishQuotation('id', 'admin', input);
     expect(
-      tx.customizedAgreementDetails.update.mock.calls[0][0].data.quotationAmount.toFixed(2)
+      tx.customizedAgreementDetails.update.mock.calls[0][0].data.quotationAmount.toFixed(2),
     ).toBe('650.00');
     expect(tx.activityLog.create.mock.calls[0][0].data.metadata).toMatchObject({
       previousAmount: '600.00',

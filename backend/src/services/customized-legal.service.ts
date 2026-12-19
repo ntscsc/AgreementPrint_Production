@@ -34,7 +34,7 @@ export class CustomizedLegalService {
   async createCustomizedLegalAgreement(
     customerId: string,
     file: Express.Multer.File | undefined,
-    data?: CustomizedLegalInput
+    data?: CustomizedLegalInput,
   ): Promise<AgreementWithDetails> {
     const upload = await this.validateAndScan(file);
     const agreementTypeId = await getActiveAgreementTypeId('CUSTOMIZED_LEGAL');
@@ -78,10 +78,10 @@ export class CustomizedLegalService {
             entityId: agreement.id,
             metadata: { type: 'CUSTOMIZED_LEGAL', documentId: document.id },
           },
-          tx
+          tx,
         );
         return agreement.id;
-      })
+      }),
     );
 
     return agreementLifecycle.loadOwned(agreementId, customerId);
@@ -89,7 +89,7 @@ export class CustomizedLegalService {
 
   async getCustomizedLegalAgreement(
     agreementId: string,
-    customerId: string
+    customerId: string,
   ): Promise<AgreementWithDetails> {
     return agreementLifecycle.loadOwned(agreementId, customerId, 'CUSTOMIZED_LEGAL');
   }
@@ -103,12 +103,12 @@ export class CustomizedLegalService {
     agreementId: string,
     customerId: string,
     file?: Express.Multer.File,
-    data?: CustomizedLegalInput
+    data?: CustomizedLegalInput,
   ): Promise<AgreementWithDetails> {
     const agreement = await agreementLifecycle.loadOwned(
       agreementId,
       customerId,
-      'CUSTOMIZED_LEGAL'
+      'CUSTOMIZED_LEGAL',
     );
     agreementLifecycle.assertEditable(agreement);
     const details = agreement.customizedDetails;
@@ -124,7 +124,7 @@ export class CustomizedLegalService {
       throw new AppError(
         'Provide a document and/or a description to update',
         400,
-        'NOTHING_TO_UPDATE'
+        'NOTHING_TO_UPDATE',
       );
     }
 
@@ -186,10 +186,10 @@ export class CustomizedLegalService {
               entityId: agreementId,
               metadata: { newDocumentId: doc.id, replacedDocumentId: oldDocument?.id ?? null },
             },
-            tx
+            tx,
           );
           return oldDocument?.storagePath;
-        })
+        }),
       );
 
       if (previousStorageKey) {
@@ -216,7 +216,7 @@ export class CustomizedLegalService {
 
   async completeCustomizedLegalAgreement(
     agreementId: string,
-    customerId: string
+    customerId: string,
   ): Promise<AgreementWithDetails> {
     return agreementLifecycle.submit(agreementId, customerId, 'CUSTOMIZED_LEGAL');
   }
