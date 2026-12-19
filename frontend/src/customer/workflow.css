@@ -769,8 +769,21 @@
 
 .agreement-text {
   min-width: 0;
-  line-height: 1.7;
+  align-self: start;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #e5e1d8;
+  border-radius: 4px;
+  line-height: 1.8;
   overflow-wrap: anywhere;
+}
+.agreement-text > :is(h2, h3, p, ol) {
+  margin-block: 0 1rem;
+}
+.agreement-text > :last-child {
+  margin-block-end: 0;
+}
+.agreement-text > ol {
+  padding-inline-start: 1.5em;
 }
 .agreement-text :is(p, li) {
   white-space: pre-wrap;

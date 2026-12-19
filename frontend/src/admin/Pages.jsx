@@ -705,6 +705,17 @@ export function AdminOrder({ orderId }) {
     [error, setError] = useState(""),
     [statusNotice, setStatusNotice] = useState("");
   const o = state.data?.order;
+  const word = o?.agreementWordEligible && o.documents.find((doc) =>
+    doc.documentType === "GENERATED_AGREEMENT_WORD" && doc.orderId === orderId && doc.status === "ACTIVE",
+  );
+  const legacyPdf = o?.documents.find((doc) =>
+    doc.documentType === "GENERATED_AGREEMENT" && doc.status === "ACTIVE",
+  );
+  const customSource = o?.documents.find((doc) =>
+    doc.documentType === "CUSTOMIZED_SOURCE" && doc.status === "ACTIVE",
+  );
+  const primaryDocument = word || legacyPdf || customSource;
+  const downloadWord = !!word || (!!o?.agreementWordEligible && !legacyPdf);
   async function download(doc, word = false) {
     if (busy) return;
     setBusy(true);
@@ -713,12 +724,15 @@ export function AdminOrder({ orderId }) {
       const record =
         doc ||
         (
-          await adminRequest(`/admin/orders/${orderId}/agreement-${word ? "word" : "pdf"}`, {
+          await adminRequest(`/admin/orders/${orderId}/agreement-word`, {
             method: "POST",
           })
         ).document;
       await saveBlob(await adminDocument(record.id), record.originalFilename);
-      if (word) state.reload();
+      if (word) {
+        if (!doc) state.reload();
+        preview.reload();
+      }
     } catch (e) {
       setError(e.message);
     } finally {
@@ -816,13 +830,14 @@ export function AdminOrder({ orderId }) {
                     <button className="ops-link" aria-label="Fit to width" onClick={() => setZoom(100)}>
                       Fit
                     </button>
-                    <button
+                    {(downloadWord || primaryDocument) && <button
                       className="ops-primary"
                       disabled={busy}
-                      onClick={() => download()}
+                      onClick={() => download(downloadWord ? word : primaryDocument, downloadWord)}
                     >
-                      Download
-                    </button>
+                      {downloadWord ? "Download Agreement (.docx)"
+                        : legacyPdf ? "Download Legacy Agreement (.pdf)" : "Download Original Document"}
+                    </button>}
                   </div>
                   <Remote state={preview}>
                     {o.agreement.agreementType.code === "CUSTOMIZED_LEGAL" ? (
@@ -831,6 +846,8 @@ export function AdminOrder({ orderId }) {
                         retrieve it securely.{" "}
                         {o.agreement.customizedDetails?.description}
                       </p>
+                    ) : preview.data?.preview.mode === "WORD_PENDING" ? (
+                      <p>The Word document is awaiting generation. Use Download Agreement (.docx) to generate it and load the preview.</p>
                     ) : (
                       <DocumentView
                         preview={preview.data?.preview}
@@ -842,14 +859,8 @@ export function AdminOrder({ orderId }) {
                 </section>
                 <section className="ops-card">
                   <h2>Order Documents</h2>
-                  {o.agreementWordEligible && (
-                    <>
-                      <button type="button" className="ops-primary" disabled={busy}
-                        onClick={() => download(null, true)}>Download Word Document (.docx)</button>
-                      {o.agreementWordFailedAt && (
-                        <p role="status">The last Word generation attempt failed. Use the download button to retry.</p>
-                      )}
-                    </>
+                  {downloadWord && !word && o.agreementWordFailedAt && (
+                    <p role="status">The last Word generation attempt failed. Use the download button to retry.</p>
                   )}
                   {o.documents.length ? (
                     o.documents.map((d) => (
@@ -862,7 +873,7 @@ export function AdminOrder({ orderId }) {
                           disabled={busy}
                           onClick={() => download(d)}
                         >
-                          Download
+                          {d.documentType === "GENERATED_AGREEMENT" ? "Download Legacy PDF" : "Download"}
                         </button>
                       </div>
                     ))

@@ -95,12 +95,14 @@
 .delivery-region {
   margin: 20px 0;
 }
-.delivery-region label {
+.delivery-region label,
+.delivery-source {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.delivery-region select {
+.delivery-region select,
+.delivery-source select {
   width: 100%;
   max-width: 360px;
   min-height: 44px;
@@ -110,6 +112,24 @@
   background: #fff;
   color: inherit;
   font: inherit;
+}
+.delivery-source select {
+  max-width: none;
+}
+.delivery-address-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem 1rem;
+  padding: 0.875rem;
+  margin-block: 12px;
+  border: 1px solid #e5e1d8;
+  border-radius: 4px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.delivery-address-preview > p {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 .delivery-region small {
   display: block;

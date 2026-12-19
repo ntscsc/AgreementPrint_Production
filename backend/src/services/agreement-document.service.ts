@@ -181,7 +181,7 @@ export class AgreementDocumentService {
         mode: 'STAMP_SELECTION_REQUIRED' as const,
         language: details.agreementLanguage,
       };
-    const output = await renderClientAgreement(agreement, customerPreview);
+    const output = await renderClientAgreement(agreement, customerPreview, true);
     return {
       ...base,
       mode: 'CLIENT_TEMPLATE' as const,

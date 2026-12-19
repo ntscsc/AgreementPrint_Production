@@ -1114,6 +1114,7 @@ export function AgreementPreview({ type, agreementId }) {
     [metadata, setMetadata] = useState(null),
     [options, setOptions] = useState([]),
     [pricing, setPricing] = useState(null),
+    [pendingOption, setPendingOption] = useState(null),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
@@ -1121,6 +1122,7 @@ export function AgreementPreview({ type, agreementId }) {
     [zoom, setZoom] = useState(100),
     [retry, setRetry] = useState(0);
   const lock = useRef(false),
+    nextStamp = useRef(null),
     viewer = useRef(null);
   useEffect(() => {
     if (!agreementId) {
@@ -1162,30 +1164,52 @@ export function AgreementPreview({ type, agreementId }) {
     return () => c.abort();
   }, [agreementId, cfg.code, custom, retry]);
   async function select(option) {
+    nextStamp.current = option;
+    setPendingOption(option);
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
     setError("");
     setSuccess("");
     try {
-      const result = await request(`/agreements/${agreementId}/stamp-paper`, {
-        method: "PUT",
-        body: { optionCode: option.code },
-      });
-      setPricing(result.pricing);
-      if (custom) {
-        const generated = await request(`/agreements/${agreementId}/preview`);
-        setPreview(generated.preview);
+      // Persist one selection at a time and coalesce clicks while it is saving.
+      while (nextStamp.current) {
+        const selected = nextStamp.current;
+        nextStamp.current = null;
+        try {
+          const result = await request(`/agreements/${agreementId}/stamp-paper`, {
+            method: "PUT",
+            body: { optionCode: selected.code },
+          });
+          setPricing(result.pricing);
+          if (!nextStamp.current) setSuccess("Stamp paper selection saved.");
+        } catch (e) {
+          if (nextStamp.current) continue;
+          // A failed response may arrive after the server committed the write.
+          const current = await request(`/agreements/${agreementId}/pricing`).catch(() => null);
+          setPricing(current?.pricing ?? null);
+          if (!nextStamp.current)
+            setError([e.message, ...Object.values(e.fields || {})].join(" "));
+        }
       }
-      setSuccess("Stamp paper selection saved.");
-    } catch (e) {
-      if (custom) setPreview({ mode: "PREVIEW_ERROR" });
-      setError([e.message, ...Object.values(e.fields || {})].join(" "));
     } finally {
       lock.current = false;
+      setPendingOption(null);
       setBusy(false);
     }
   }
+  const agreementPrice = Number(pendingOption?.agreementPrice);
+  const stampCost = pendingOption?.stampValue;
+  const discount = Math.min(
+    Number(pricing?.agentCodeDiscountLimit ?? 0),
+    Math.max(0, agreementPrice - 1),
+  );
+  const displayedPricing = pendingOption ? {
+    stampPaper: pendingOption,
+    stampPaperCost: stampCost,
+    serviceFee: agreementPrice - stampCost,
+    totalAmount: agreementPrice - discount,
+  } : pricing;
   const order = metadata?.order;
   const checkoutLocked = order && order.status !== "PENDING_PAYMENT";
   const a = custom ? loaded.agreement : metadata,
@@ -1276,8 +1300,8 @@ export function AgreementPreview({ type, agreementId }) {
                 <button
                   key={o.code}
                   type="button"
-                  disabled={busy || checkoutLocked}
-                  aria-pressed={pricing?.stampPaper?.code === o.code}
+                  disabled={checkoutLocked || pricing?.frozen}
+                  aria-pressed={displayedPricing?.stampPaper?.code === o.code}
                   onClick={() => select(o)}
                 >
                   <span className="flow-radio" />
@@ -1368,22 +1392,22 @@ export function AgreementPreview({ type, agreementId }) {
                   <div>
                     <span>Stamp Paper Value</span>
                     <strong>
-                      {pricing?.stampPaper
-                        ? money(pricing.stampPaper.stampValue)
+                      {displayedPricing?.stampPaper
+                        ? money(displayedPricing.stampPaper.stampValue)
                         : "Select stamp paper"}
                     </strong>
                   </div>
                   <div>
                     <span>Stamp Paper Cost</span>
-                    <strong>{money(pricing?.stampPaperCost)}</strong>
+                    <strong>{money(displayedPricing?.stampPaperCost)}</strong>
                   </div>
                   <div>
                     <span>Service Fee</span>
-                    <strong>{money(pricing?.serviceFee)}</strong>
+                    <strong>{money(displayedPricing?.serviceFee)}</strong>
                   </div>
                   <div className="flow-total">
                     <span>Total Payable</span>
-                    <strong>{money(pricing?.totalAmount)}</strong>
+                    <strong>{money(displayedPricing?.totalAmount)}</strong>
                   </div>
                 </div>
                 {a.status === "DRAFT" && (
@@ -1400,13 +1424,14 @@ export function AgreementPreview({ type, agreementId }) {
                     (!custom && preview.mode !== "AGREEMENT_TEXT") ||
                     (!checkoutLocked && !pricing?.stampPaper)
                   }
-                  onClick={() =>
+                  onClick={() => {
+                    if (lock.current) return;
                     go(
                       checkoutLocked
                         ? `/customer/orders/${order.id}`
                         : `/customer/agreements/${agreementId}/payment`,
-                    )
-                  }
+                    );
+                  }}
                 >
                   {checkoutLocked ? "Track Order" : "Proceed to Payment \u2192"}
                 </button>
@@ -1426,7 +1451,7 @@ export function AgreementPreview({ type, agreementId }) {
   );
 }
 
-function AgreementText({ preview }) {
+const AgreementText = React.memo(function AgreementText({ preview }) {
   if (preview.mode !== "AGREEMENT_TEXT") return (
     <p role="alert">Complete the agreement details to view the full preview.</p>
   );
@@ -1452,4 +1477,4 @@ function AgreementText({ preview }) {
       })}
     </article>
   );
-}
+});

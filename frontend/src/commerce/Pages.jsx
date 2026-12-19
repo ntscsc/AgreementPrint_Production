@@ -1,4 +1,3 @@
-import { recipientFromAgreement } from "./delivery.js";
 import { checkoutFailure } from "./checkout.js";
 import { PolicyReferences } from "../legal/Pages.jsx";
 import React, { useEffect, useRef, useState } from "react";
@@ -29,6 +28,8 @@ import {
   deliveryFields,
   emptyDelivery,
   deliveryErrors,
+  recipientFields,
+  recipientFromAgreement,
   storedDeliveryRegion,
 } from "./delivery.js";
 import "../shared/operations.css";
@@ -296,9 +297,15 @@ export function Checkout({ agreementId }) {
       } catch {
         /* Optional convenience only. */
       }
-    setDelivery((current) => ({ ...current, ...(key === "deliveryAddressSource" ? recipientFromAgreement(a, value) : {}), [key]: value }));
+    const sourceChanged = key === "deliveryAddressSource";
+    setDelivery((current) => ({
+      ...current,
+      ...(sourceChanged ? recipientFromAgreement(a, value) : {}),
+      [key]: value,
+    }));
     setFields((current) => ({
       ...current,
+      ...(sourceChanged ? Object.fromEntries(recipientFields.map((field) => [field, undefined])) : {}),
       [key]: undefined,
       deliveryConfirmed: undefined,
     }));
@@ -353,6 +360,8 @@ export function Checkout({ agreementId }) {
       return;
     }
     const found = deliveryErrors(delivery, undefined, false);
+    if (!p?.frozen && !delivery.deliveryAddressSource)
+      found.deliveryAddressSource = "Select a delivery address.";
     if (p?.frozen) delete found.deliveryRegion;
     setFields(found);
     if (!consent) {
@@ -388,6 +397,9 @@ export function Checkout({ agreementId }) {
               body: {
                 agreementId,
                 reviewToken: p.reviewToken,
+                ...(delivery.deliveryAddressSource
+                  ? { deliveryAddressSource: delivery.deliveryAddressSource }
+                  : {}),
                 ...Object.fromEntries(
                   [...senderFields, ...deliveryFields].map((key) => [
                     key,
@@ -488,6 +500,7 @@ export function Checkout({ agreementId }) {
                     agreement={a}
                     delivery={delivery}
                     fields={fields}
+                    frozen={locked || p?.frozen}
                     disabled={busy || locked || p?.frozen || restoringDelivery}
                     onChange={changeDelivery}
                   />

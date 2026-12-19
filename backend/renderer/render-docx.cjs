@@ -355,6 +355,14 @@ async function render(source, replacements, customerPreview, options) {
       await fs.rm(work, { recursive: true, force: true });
   }
 }
+async function previewDocx(docx) {
+  const work = await fs.mkdtemp(path.join(os.tmpdir(), 'agreement-render-'));
+  try {
+    return await rasterizePdf(await nativePdf(docx, work));
+  } finally {
+    await fs.rm(work, { recursive: true, force: true });
+  }
+}
 let fontPolicy;
 async function tamilFontPolicy() {
   if (fontPolicy) return fontPolicy;
@@ -486,6 +494,7 @@ async function protectPdf(pdf, customerPreview) {
 module.exports = {
   render,
   renderNative: render,
+  previewDocx,
   nativePdf,
   converterBinary,
   tamilFontPolicy,

@@ -9,6 +9,7 @@ export interface PriceQuote {
   currency: 'INR';
   originalAmount: string;
   agentCodeDiscount: string;
+  agentCodeDiscountLimit: string;
   agreementAmount?: string;
   courierCharge?: string | null;
   deliveryRegion?: string | null;
@@ -161,6 +162,7 @@ export class PricingService {
       currency: 'INR',
       originalAmount: original.toFixed(2),
       agentCodeDiscount: discount.toFixed(2),
+      agentCodeDiscountLimit: broker ? fromPaise(revision.configuration.agentCodeDiscountPaise).toFixed(2) : '0.00',
       agreementAmount: agreementAmount.toFixed(2),
       courierCharge: region ? courierCharge.toFixed(2) : null,
       deliveryRegion: region?.region ?? null,

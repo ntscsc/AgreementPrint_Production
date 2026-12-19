@@ -105,6 +105,7 @@ export async function generatePaidWord(orderId: string) {
     const { docx } = await populateAgreement(bytes, plan.replacements, {
       customRules: plan.customRules,
       splitClauseAfter: plan.splitClauseAfter,
+      finalWordLayout: true,
     });
     const reference = order.agreement.referenceNumber.replace(/[^a-z0-9_-]/gi, '-');
     stage = 'storage';

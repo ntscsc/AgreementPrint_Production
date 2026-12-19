@@ -6,9 +6,10 @@ import { paidOrderWhere } from './paid-order';
 import { OrderStatus, Prisma } from '@prisma/client';
 import prisma from '../config/database';
 import { NotFoundError } from '../utils/AppError';
+import { previewDocx, rasterizePdf } from '../../renderer/render-docx.cjs';
 import { agreementLifecycle } from './agreement-lifecycle.service';
 import { agreementDocumentService } from './agreement-document.service';
-import { toPublicDocument } from './document.service';
+import { documentService, toPublicDocument } from './document.service';
 import { publicPaymentSelect } from './payment.service';
 import { COMMISSION_STATUS_LABELS } from './commission.service';
 import { adminCustomerSelect } from './admin-customer.service';
@@ -139,6 +140,23 @@ export class AdminOrderService {
   }
 
   async agreementPreview(orderId: string) {
+    const order = await this.get(orderId);
+    const word = order.documents.find((doc) =>
+      doc.documentType === 'GENERATED_AGREEMENT_WORD' && doc.orderId === orderId && doc.status === 'ACTIVE',
+    );
+    const pdf = order.documents.find((doc) =>
+      doc.documentType === 'GENERATED_AGREEMENT' && doc.status === 'ACTIVE',
+    );
+    const source = word && order.agreementWordEligible ? word : pdf;
+    if (source) {
+      const document = await documentService.getForAdmin(source.id);
+      const bytes = await documentService.readPreviewSource(document);
+      return {
+        mode: 'CLIENT_TEMPLATE' as const,
+        pages: source === word ? await previewDocx(bytes) : await rasterizePdf(bytes),
+      };
+    }
+    if (order.agreementWordEligible) return { mode: 'WORD_PENDING' as const };
     return agreementDocumentService.preview(await this.agreementForOrder(orderId));
   }
 

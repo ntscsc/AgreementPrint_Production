@@ -1,40 +1,116 @@
-## Phase 7 — Minimal Typography & Readability Enhancement
+Implement the following three client-requested corrections in the existing AgreementPrint.in codebase. These issues were identified during manual testing of the deployed website.
 
-Implement a small, carefully controlled UI/UX improvement across the AgreementPrint.in website.
+### 1. Delivery Address Collection
 
-### Requirements
+Correct the Delivery Details page behaviour.
 
-The client feels that some smaller supporting texts, descriptions and labels appear too dim, dull and difficult to read.
+- Initially, hide all delivery address input fields until an address option is selected.
+- Retain the four dropdown options: Owner Address, Tenant Address, Property Address and Custom Address.
+- When Owner, Tenant or Property Address is selected, directly reuse the corresponding address collected during agreement creation.
+- Display the selected address as a compact, clean, read-only text preview inside a subtle bordered container.
+- Do not display the selected address in editable textboxes.
+- Automatically reuse available recipient name and mobile number.
+- Collect only genuinely missing mandatory recipient or courier details separately.
+- Only when Custom Address is selected should the complete manual delivery address form appear.
+- Ensure switching between options correctly updates the delivery payload without retaining stale values.
+- Make the Select Delivery Address dropdown full-width and consistent with other form fields.
+- Fix the misplaced required asterisk in the Delivery Region label.
+- Ensure the confirmed delivery address is correctly reflected in the admin order details and FROM & TO PDF.
 
-- Slightly increase the font size of existing small text wherever genuinely necessary (approximately 1px).
-- Slightly increase the font weight of lightweight supporting text, preferably from 400 to 500 where appropriate.
-- Improve the readability of excessively dim text using existing color palette values only.
-- Pay particular attention to the landing page descriptions, How It Works section, additional services, form labels, helper texts, customer dashboard and admin dashboard.
-- Maintain the existing visual hierarchy. Supporting text must not compete with headings or primary content.
+Preserve existing delivery region pricing, fixed sender address, payment flow and backend validation. Do not guess missing address information.
 
-### Strict Restrictions
+### 2. Customer Agreement Draft Preview
 
-- Preserve the existing color scheme, typography family, design identity and layout.
-- Do not make every text bold or increase every font size.
-- Do not change headings, buttons, icons, branding, spacing, borders, backgrounds or component structures unnecessarily.
-- Do not introduce horizontal overflow, awkward text wrapping, alignment issues or responsive layout regressions.
-- Do not modify agreement previews, Word documents, PDF templates or document formatting.
-- Do not modify backend, database, API, business logic or existing functionality.
-- Preserve all previously implemented changes from Phases 1–6.
-- Prefer minimal changes to existing shared CSS styles. Avoid unnecessary refactoring, new dependencies and blanket global overrides.
+The existing text-based preview is acceptable, but improve its readability and stamp selection performance.
 
-### Verification and Token Budget
+**Preview appearance:**
+- Add a subtle border around the entire agreement preview container using the existing website colour palette.
+- Add appropriate internal padding.
+- Introduce consistent spacing between paragraphs, introductory sections, numbered clauses, schedule of premises and witness sections.
+- Improve line height slightly for comfortable reading.
+- Apply these improvements to both English and Tamil previews across House Rental, Lease and Shop Rental Agreements.
+- Preserve the original agreement wording, clause numbering, formatting hierarchy and DRAFT — PREVIEW ONLY indicator.
+- Keep the Live Contract Ledger and surrounding layout unchanged.
+- Ensure responsive behaviour on mobile, tablet and desktop.
 
-Only 4% of the current usage limit remains. Complete this task with the minimum possible token consumption.
+**Stamp selection performance:**
+- The draft agreement preview must be completely independent of the ₹100 or ₹200 stamp paper selection.
+- Generate the denomination-independent text preview once for the current agreement content.
+- Switching between ₹100 and ₹200 must not regenerate, reload, refetch, remount or temporarily hide the agreement preview.
+- Eliminate the current 3–5 second visible delay when switching stamp denominations.
+- Update the selected stamp option and displayed pricing immediately, while safely persisting the selection.
+- Prevent stale responses or race conditions during rapid stamp switching.
+- Regenerate the preview only when actual agreement content changes.
+- Ensure the final checkout and generated agreement use the correct confirmed stamp denomination and server-validated pricing.
 
-Inspect only relevant frontend styles, make precise CSS adjustments, run the frontend production build and Git whitespace checks, and perform a lightweight responsive sanity check.
+Do not reintroduce PDF rendering, LibreOffice, Chromium or PDF.js into the customer text preview workflow.
 
-Do not run the full regression suite or generate a lengthy implementation report.
+### 3. Admin Order Details — Agreement Preview and DOCX Download
 
-Return only:
-- Changes completed.
-- Modified files.
-- Verification results.
-- Any remaining issues.
+**First-page spacing:**
+- The agreement preview in Admin → Order Details currently contains excessive blank space at the top of the first page.
+- Reduce the first-page top clearance to 80px equivalent (60pt in Word, approximately 2.12cm).
+- Ensure the total top clearance is not increased by additional blank paragraphs, oversized headers, stamp placeholders or duplicated spacing.
+- Preserve the required stamping space without retaining the current excessive blank area.
+- Apply the correction consistently to the admin preview and newly generated final Word documents.
+- Preserve appropriate margins on subsequent pages.
 
-Do not stage, commit, push or deploy anything.
+**Editable Word download:**
+- The primary agreement download action currently downloads a PDF. The client requires an editable Microsoft Word document instead.
+- Replace the primary agreement download button with Download Agreement (.docx).
+- Download the actual generated editable DOCX file, not a PDF renamed with a .docx extension or a document containing rasterized page images.
+- Inspect and reuse the previously implemented agreement-word service, generation workflow, private storage and admin-only download mechanism instead of creating duplicate infrastructure.
+- Ensure the document contains the final verified agreement data, correct language, selected stamp denomination, custom rules and all applicable clauses.
+- The final document must not contain a DRAFT watermark.
+- Use the actual generated Word document as the source for the admin preview wherever applicable to maintain content consistency.
+
+**DOCX formatting quality:**
+- Maintain proper A4 page layout.
+- Ensure consistent paragraph spacing, line spacing, indentation and clause numbering.
+- Preserve correct English and Tamil fonts and Unicode text.
+- Maintain proper alignment of agreement titles, owner and tenant details, schedule of premises, signatures and witnesses.
+- Prevent overlapping text, clipping, unnecessary blank pages and excessive whitespace.
+- Ensure long agreement content flows naturally across pages.
+- Ensure the downloaded DOCX opens correctly in Microsoft Word and remains fully editable.
+- Apply these requirements to all 12 existing agreement combinations covering three agreement types, two languages and two stamp denominations.
+
+Preserve historical paid agreements and their existing documents. Do not overwrite or regenerate historical legal documents silently. Where a historical order only has a PDF, retain a clearly labelled legacy PDF download rather than presenting it as DOCX.
+
+The admin FROM & TO courier label and customer Rent Receipt must continue downloading as PDF. Only the final agreement document download is being changed to DOCX.
+
+### Implementation Constraints
+
+- Inspect the existing implementation and identify the actual root causes before modifying anything.
+- Reuse existing components, services, APIs and document generation infrastructure.
+- Preserve all previously implemented client corrections.
+- Do not modify agreement legal wording.
+- Do not implement the pending Shop Lease Agreement.
+- Do not introduce unnecessary dependencies, refactoring or database migrations.
+- Preserve authentication, authorization, private document storage, payment verification, broker discounts, courier tracking and dynamic pricing.
+- Do not expose final editable agreement documents to customers.
+- Do not modify production database records or perform real payment transactions.
+
+### Focused Verification
+
+Conserve Codex usage by performing only targeted verification:
+
+- Frontend and backend production builds.
+- Backend TypeScript checks.
+- Delivery address selection and switching behaviour.
+- Confirm that stamp switching does not trigger preview regeneration or refetching.
+- Verify English and Tamil preview readability.
+- Verify actual DOCX download, editability, first-page top clearance and document alignment using representative English and Tamil agreements.
+- Check shared template compatibility across all 12 existing combinations.
+- Confirm historical PDF compatibility and unchanged courier label PDF downloads.
+- Git whitespace checks.
+
+Do not run the complete regression suite at this stage.
+
+Do not stage, commit, push or deploy any changes.
+
+Return only a concise implementation summary containing:
+1. Root causes identified.
+2. Corrections implemented.
+3. Files modified.
+4. Verification results.
+5. Remaining issues or unverified functionality.

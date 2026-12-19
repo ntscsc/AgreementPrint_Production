@@ -76,9 +76,9 @@ export function deliveryErrors(delivery, confirmed, includeSender = false) {
 }
 export function recipientFromAgreement(agreement, source) {
   const details =
-    agreement.houseRentalDetails ||
-    agreement.leaseDetails ||
-    agreement.shopRentalDetails ||
+    agreement?.houseRentalDetails ||
+    agreement?.leaseDetails ||
+    agreement?.shopRentalDetails ||
     {};
   const result = Object.fromEntries(recipientFields.map((key) => [key, ""]));
   if (source === "OWNER" || source === "TENANT") {

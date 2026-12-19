@@ -6,7 +6,7 @@
   occurrences: number;
 };
 type Paragraph = { text: string; number: number | null; heading: boolean };
-type Options = { customRules?: string[]; splitClauseAfter?: string };
+type Options = { customRules?: string[]; splitClauseAfter?: string; finalWordLayout?: boolean };
 export function populateAgreement(
   bytes: Buffer, replacements: Replacement[], options: Options & { textOnly: true },
 ): Promise<{ paragraphs: Paragraph[] }>;

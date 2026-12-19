@@ -305,6 +305,17 @@ export function buildClientReplacements(
   return replacements;
 }
 
+const textPreviews = new Map<string, ReturnType<typeof populateTextPreview>>();
+const populateTextPreview = (
+  selected: Awaited<ReturnType<typeof resolveClientTemplate>>,
+  replacements: Replacement[],
+  customRules: string[],
+) => populateAgreement(selected.bytes, replacements, {
+  textOnly: true,
+  customRules,
+  splitClauseAfter: selected.template.splitClauseAfter,
+});
+
 export async function agreementTextPreview(agreement: AgreementFull) {
   const details = agreementDetails(agreement);
   if (agreement.status !== 'DRAFT' && !details.agreementLanguage)
@@ -315,11 +326,24 @@ export async function agreementTextPreview(agreement: AgreementFull) {
   // The customer view always uses the same approved source regardless of stamp selection.
   const selected = await resolveClientTemplate(agreement.agreementType.code, details.agreementLanguage as string, 100);
   const replacements = buildClientReplacements(selected.template, details);
-  const { paragraphs } = await populateAgreement(selected.bytes, replacements, {
-    textOnly: true,
-    customRules: agreementWordParticulars(details).customRules,
-    splitClauseAfter: selected.template.splitClauseAfter,
-  });
+  const customRules = agreementWordParticulars(details).customRules ?? [];
+  const key = crypto.createHash('sha256').update(JSON.stringify([
+    agreement.id, selected.template.sha256, selected.template.splitClauseAfter, replacements, customRules,
+  ])).digest('hex');
+  let output = textPreviews.get(key);
+  if (!output) {
+    const oldest = textPreviews.keys().next().value;
+    if (textPreviews.size >= 32 && oldest) textPreviews.delete(oldest);
+    output = populateTextPreview(selected, replacements, customRules);
+    textPreviews.set(key, output);
+  }
+  let paragraphs;
+  try {
+    ({ paragraphs } = await output);
+  } catch (error) {
+    if (textPreviews.get(key) === output) textPreviews.delete(key);
+    throw error;
+  }
   return { mode: 'AGREEMENT_TEXT' as const, language: selected.template.language, paragraphs };
 }
 
@@ -331,6 +355,7 @@ const renderedCache = new Map<string, { expiresAt: number; output: Promise<Rende
 export async function renderClientAgreement(
   agreement: AgreementFull,
   customerPreview = false,
+  finalWordLayout = false,
 ): Promise<RenderedAgreement & { template: ClientTemplate; fingerprint: string }> {
   const details = agreementDetails(agreement);
   const stampValue = agreement.stampPaperValue ?? agreement.stampPaperOption?.stampValue ?? null;
@@ -357,6 +382,7 @@ export async function renderClientAgreement(
       .update(selected.template.sha256)
       .update(JSON.stringify(replacements))
       .update(JSON.stringify(customRules))
+      .update(finalWordLayout ? 'compact-word-layout' : '')
       .update(await rendererFingerprint())
       .digest('hex');
     const fingerprint = crypto
@@ -382,7 +408,7 @@ export async function renderClientAgreement(
           legal = {
             expiresAt: Date.now() + 120000,
             output: render(selected!.source, replacements, undefined, {
-              customRules, splitClauseAfter: selected!.template.splitClauseAfter,
+              customRules, splitClauseAfter: selected!.template.splitClauseAfter, finalWordLayout,
             }),
           };
           legalCache.set(legalFingerprint, legal);

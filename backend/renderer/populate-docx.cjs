@@ -2,7 +2,7 @@
 const JSZip = require('jszip');
 const { DOMParser, XMLSerializer } = require('@xmldom/xmldom');
 
-async function populateAgreement(bytes, replacements, { customRules = [], splitClauseAfter, textOnly = false } = {}) {
+async function populateAgreement(bytes, replacements, { customRules = [], splitClauseAfter, textOnly = false, finalWordLayout = false } = {}) {
   for (const value of [...replacements.map((rule) => rule.value), ...customRules]) {
     if (/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u.test(value))
       throw new Error('Invalid characters in agreement text');
@@ -194,6 +194,29 @@ async function populateAgreement(bytes, replacements, { customRules = [], splitC
   }
   for (const text of footerLabels) preview.push({ text, number: null, heading: false });
   if (textOnly) return { paragraphs: preview };
+  if (finalWordLayout) {
+    const body = xml.getElementsByTagNameNS(ns, 'body')[0];
+    const bodyParagraphs = Array.from(body.childNodes).filter((node) => node.namespaceURI === ns && node.localName === 'p');
+    const isBlank = (p) => !textOf(p).trim() &&
+      !['drawing', 'pict', 'object', 'fldSimple', 'instrText'].some((tag) => p.getElementsByTagNameNS(ns, tag).length);
+    // The source templates use leading blank lines and fixed section breaks for the stamp layout.
+    // Use one A4 section with the existing continuation-page footer and side/bottom margins.
+    for (const p of bodyParagraphs) {
+      const section = p.getElementsByTagNameNS(ns, 'sectPr')[0];
+      if (section) {
+        remove(section);
+        if (isBlank(p)) remove(p);
+      }
+    }
+    const content = bodyParagraphs.filter((p) => p.parentNode);
+    while (content.length && isBlank(content[0])) remove(content.shift());
+    while (content.length && isBlank(content.at(-1))) remove(content.pop());
+    const titleSpacing = content[0]?.getElementsByTagNameNS(ns, 'spacing')[0];
+    titleSpacing?.setAttributeNS(ns, 'w:before', '0');
+    const margin = body.getElementsByTagNameNS(ns, 'pgMar')[0];
+    if (!margin) throw new Error('Agreement page margins are unavailable');
+    margin.setAttributeNS(ns, 'w:top', '1200'); // 60 pt, equivalent to 80 CSS px
+  }
   // Newlines in user input are real Word line breaks, not literal XML whitespace.
   for (const t of Array.from(xml.getElementsByTagNameNS(ns, 't')))
     if (/\r\n|\n|\r/.test(t.textContent)) {

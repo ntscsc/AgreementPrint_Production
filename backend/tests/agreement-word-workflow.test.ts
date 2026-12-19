@@ -17,10 +17,11 @@ import {
   resolveClientTemplate,
 } from '../src/services/client-template.service';
 import { populateAgreement } from '../renderer/populate-docx.cjs';
-import { render as nativeRender } from '../renderer/render-docx.cjs';
+import { previewDocx, render as nativeRender } from '../renderer/render-docx.cjs';
 
 jest.mock('../renderer/render-docx.cjs', () => ({
   ...jest.requireActual('../renderer/render-docx.cjs'),
+  previewDocx: jest.fn().mockResolvedValue([]),
   render: jest.fn(),
 }));
 
@@ -98,13 +99,16 @@ describe('Word template and reading preview parity', () => {
           ...options,
           textOnly: true,
         });
-        const word = await populateAgreement(bytes, replacements, options);
+        const word = await populateAgreement(bytes, replacements, { ...options, finalWordLayout: true });
         expect(word.paragraphs).toEqual(preview.paragraphs);
         const zip = await JSZip.loadAsync(word.docx);
         const xml = await zip.file('word/document.xml')!.async('string');
         expect(xml).toContain('&lt;condition&gt; &amp;');
         expect(xml).toContain('w:numPr');
-        expect(xml).toContain('w:pgMar');
+        expect(xml).toMatch(/<w:pgMar[^>]*w:top="1200"/);
+        expect(xml).toMatch(/<w:pgSz[^>]*w:w="11906"[^>]*w:h="16838"/);
+        expect(xml.match(/<w:sectPr\b/g)).toHaveLength(1);
+        expect(xml).not.toMatch(/<w:drawing\b|<w:pict\b/);
         expect(xml).not.toMatch(/\bDRAFT\b|Demised|Shenbagaperumal|Ramasami/iu);
         const texts = preview.paragraphs.map(({ text }) => text);
         const text = texts.join('\n');
@@ -327,6 +331,9 @@ describe('Phase 3 workflow against an isolated database', () => {
     );
     const downloaded = await JSZip.loadAsync(file.body);
     expect(await downloaded.file('word/document.xml')!.async('string')).toContain('Test Owner');
+    await request(app).get(`/api/v1/admin/orders/${orderId}/agreement-preview`)
+      .set(customerAuth(admin)).expect(200);
+    expect(previewDocx).toHaveBeenCalledWith(file.body);
     const customerOrder = await request(app)
       .get(`/api/v1/orders/${orderId}`)
       .set(customerAuth(owner))
