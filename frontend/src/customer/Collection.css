@@ -61,13 +61,14 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-.collection-confirmation-error {
+.collection .collection-confirmation-error {
   margin: 4px 0 0;
-  color: #a51d25;
+  color: #DC2626;
+  font-weight: 700;
   font-size: 12px;
 }
 .collection input[aria-invalid="true"] {
-  outline: 1px solid #a51d25;
+  outline: 1px solid #DC2626;
   outline-offset: 2px;
 }
 .collection input[aria-invalid="true"]:focus-visible {

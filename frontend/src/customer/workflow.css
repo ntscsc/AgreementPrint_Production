@@ -797,3 +797,13 @@
   font-size: 0.85rem;
   margin-block-end: 0.5rem;
 }
+
+
+.customer-app .agreement-text,
+.customer-app .agreement-text :where(*) {
+  color: #000000;
+  opacity: 1;
+}
+.customer-app .agreement-text .agreement-text-draft {
+  color: #962c37;
+}

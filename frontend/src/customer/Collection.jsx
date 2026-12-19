@@ -5,7 +5,7 @@ import { move as navigate } from "../auth/Gates.jsx";
 import "./Collection.css";
 import { useShopLeaseAvailability } from "./shop-lease.js";
 import { collectionSections, collectionLabels, collectionStep, reviewStep } from "./collection-steps.js";
-import { amountMaximum, durationMaximum, financialWords, inclusiveEndDate } from "./collection-values.js";
+import { amountMaximum, durationMaximum, liveAmountWords, inclusiveEndDate } from "./collection-values.js";
 const moneyFields = ["monthlyRent", "securityDeposit", "leaseAmount", "paintingDeduction"];
 const titles = [
   "Agreement Classification & Language",
@@ -557,13 +557,7 @@ export default function Collection({ type, agreementId }) {
                         )}
                         {moneyFields.includes(f.key) && (
                           <small className="collection-amount-words" id={`${f.key}-words`}>
-                            {shopLease && f.key === "leaseAmount"
-                              ? data[f.key] && (
-                                data.leaseAmountWords || Number(data[f.key]).toLocaleString("en-IN", {
-                                  style: "currency", currency: "INR",
-                                })
-                              )
-                              : financialWords(data[f.key])}
+                            {liveAmountWords(data[f.key])}
                           </small>
                         )}
                       </label>

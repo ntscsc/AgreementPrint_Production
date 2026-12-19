@@ -43,3 +43,18 @@ export function financialWords(value) {
   if (!whole) return fraction;
   return integerWords(whole) + (whole === 1 ? " Rupee and " : " Rupees and ") + fraction;
 }
+
+
+export function liveAmountWords(value) {
+  const words = financialWords(value);
+  if (!words) return "";
+  const english = (text) => text
+    .replace(/Hundred (?=(?:One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|Thirteen|Fourteen|Fifteen|Sixteen|Seventeen|Eighteen|Nineteen|Twenty|Thirty|Forty|Fifty|Sixty|Seventy|Eighty|Ninety)\b)/g, "Hundred and ")
+    .replace(/(Twenty|Thirty|Forty|Fifty|Sixty|Seventy|Eighty|Ninety) (One|Two|Three|Four|Five|Six|Seven|Eight|Nine)\b/g, "$1-$2");
+  const [wholeText, decimals = ""] = String(value).split(".");
+  const whole = Number(wholeText);
+  const paise = Number(decimals.padEnd(2, "0"));
+  const rupees = english(financialWords(String(whole)));
+  const fraction = paise ? " and " + english(financialWords(String(paise))) + (paise === 1 ? " Paisa" : " Paise") : "";
+  return "Rupees " + rupees + fraction + " Only";
+}
