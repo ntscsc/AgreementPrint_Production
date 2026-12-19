@@ -1,3 +1,5 @@
+import { AppError, NotFoundError } from '../utils/AppError';
+import { cleanupDeletedAgreementFiles } from './agreement-cleanup.service';
 import { customerOrderStateSelect, resolveAgreementOrder } from './paid-order';
 /**
  * Type-independent customer agreement operations: history, progress, validation.
@@ -76,6 +78,7 @@ export class AgreementService {
           updatedAt: true,
           agreementType: { select: { code: true, name: true } },
           order: { select: customerOrderStateSelect },
+          documents: { select: { documentType: true, orderId: true } },
           customizedDetails: {
             select: { reviewStatus: true, quotationAmount: true, quotationVersion: true },
           },
@@ -83,7 +86,35 @@ export class AgreementService {
       }),
       prisma.agreement.count({ where }),
     ]);
-    return { items: items.map(resolveAgreementOrder), total };
+    return { items: items.map(({ documents, ...item }) => ({ ...resolveAgreementOrder(item), canDelete: !item.order && documents.every((doc) => doc.documentType === 'CUSTOMIZED_SOURCE' && !doc.orderId) })), total };
+  }
+
+  async delete(agreementId: string, customerId: string) {
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM agreements WHERE id = ${agreementId} AND "customerId" = ${customerId} FOR UPDATE`;
+      const agreement = await tx.agreement.findFirst({
+        where: { id: agreementId, customerId },
+        include: { order: true, documents: { include: { customizedAgreementSource: true } } },
+      });
+      if (!agreement) throw new NotFoundError('Agreement not found');
+      if (agreement.order)
+        throw new AppError('This agreement has an order or payment record and cannot safely be deleted.', 409, 'AGREEMENT_DELETE_PROTECTED');
+      if (agreement.documents.some((doc) => doc.orderId || doc.documentType !== 'CUSTOMIZED_SOURCE' ||
+          (doc.customizedAgreementSource && doc.customizedAgreementSource.agreementId !== agreementId)))
+        throw new AppError('This agreement has protected or shared documents and cannot safely be deleted.', 409, 'AGREEMENT_DELETE_PROTECTED');
+      for (const doc of agreement.documents) {
+        if (await tx.document.count({ where: { storagePath: doc.storagePath, id: { not: doc.id } } }))
+          throw new AppError('This agreement has a shared document and cannot safely be deleted.', 409, 'AGREEMENT_DELETE_PROTECTED');
+      }
+      // Detached DELETED records are a durable storage cleanup queue.
+      await tx.document.updateMany({ where: { agreementId }, data: { agreementId: null, status: 'DELETED' } });
+      await tx.agreement.delete({ where: { id: agreementId } });
+      await tx.activityLog.create({ data: {
+        actorType: 'CUSTOMER', actorId: customerId, action: 'AGREEMENT_DELETED',
+        entityType: 'AGREEMENT', entityId: agreementId,
+      } });
+    });
+    await cleanupDeletedAgreementFiles();
   }
 
   async get(agreementId: string, customerId: string) {

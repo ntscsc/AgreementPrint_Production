@@ -80,6 +80,7 @@ router.patch(
     successResponse(res, 'Contact details saved');
   }),
 );
+router.delete('/:agreementId', validate(agreementIdParams), c.delete);
 router.get('/:agreementId', validate(agreementIdParams), c.get);
 router.post('/:agreementId/validate', validate(agreementIdParams), c.validate);
 router.get('/:agreementId/preview', validate(agreementIdParams), c.preview);

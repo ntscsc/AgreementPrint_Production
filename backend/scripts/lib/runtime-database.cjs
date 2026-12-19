@@ -10,6 +10,7 @@ const appendOnly = new Set([
   'rent_receipt_batches',
 ]);
 const deletable = new Set([
+  'agreements',
   'agreement_types',
   'agreement_templates',
   'refresh_tokens',

@@ -1,3 +1,6 @@
+import { Modal } from "../shared/Operations.jsx";
+import "../shared/operations.css";
+import "./agreement-delete.css";
 import { move } from "../auth/Gates.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { request, rentalPath, customerLogout } from "./api.js";
@@ -173,6 +176,34 @@ export function Dashboard() {
     if (window.location.hash === "#recent")
       document.getElementById("recent")?.scrollIntoView();
   }, []);
+  const [deleting, setDeleting] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleteSuccess, setDeleteSuccess] = useState("");
+  const deleteLock = useRef(false);
+  async function deleteAgreement() {
+    if (deleteLock.current || !deleting) return;
+    deleteLock.current = true;
+    setDeleteBusy(true);
+    setDeleteError("");
+    try {
+      await request(`/agreements/${deleting.id}`, { method: "DELETE" });
+      setData((current) => ({
+        ...current,
+        agreements: current.agreements.filter((agreement) => agreement.id !== deleting.id),
+        pagination: { ...current.pagination, total: Math.max(0, current.pagination.total - 1) },
+      }));
+      setDeleting(null);
+      setDeleteSuccess("Agreement deleted successfully.");
+      setPage((current) => data.agreements.length === 1 && current > 1 ? current - 1 : current);
+      setRetry((current) => current + 1);
+    } catch (error) {
+      setDeleteError(error.message);
+    } finally {
+      deleteLock.current = false;
+      setDeleteBusy(false);
+    }
+  }
   const notice = () => openCustomerNotice();
   return (
     <Shell customer={customer}>
@@ -199,6 +230,23 @@ export function Dashboard() {
           </div>
           <AgreementSelector />
         </section>
+        {deleting && <Modal title="Delete Agreement?" busy={deleteBusy} onClose={() => setDeleting(null)}>
+          <div className="agreement-delete-dialog">
+            <TrashIcon />
+            <p>{deleting.agreementType.name}</p>
+            <p>{deleting.referenceNumber}</p>
+            <p>Are you sure you want to delete this agreement? This action cannot be undone.</p>
+            {deleteError && <p role="alert">{deleteError}</p>}
+            <div>
+              <button type="button" disabled={deleteBusy} onClick={() => setDeleting(null)}>Cancel</button>
+              <button type="button" className="agreement-delete-confirm" disabled={deleteBusy} onClick={deleteAgreement}>
+                {deleteBusy && <span className="agreement-delete-spinner" aria-hidden="true" />}
+                {deleteBusy ? "Deleting?" : "Delete"}
+              </button>
+            </div>
+          </div>
+        </Modal>}
+        {deleteSuccess && <p role="status">{deleteSuccess}</p>}
         <section id="recent">
           <div className="section-title recent-title">
             <h2>
@@ -304,6 +352,10 @@ export function Dashboard() {
                           : "View"}{" "}
                       <Icon name="49911" />
                     </a>
+                    {a.canDelete && !a.isPaid && <button type="button" className="agreement-delete-action"
+                      onClick={() => { setDeleteError(""); setDeleteSuccess(""); setDeleting(a); }}>
+                      <TrashIcon /> Delete
+                    </button>}
                   </div>
                 </div>
               ))
@@ -976,4 +1028,11 @@ export function RentalForm({ agreementId }) {
       </main>
     </Shell>
   );
+}
+
+
+function TrashIcon() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+  </svg>;
 }

@@ -1,3 +1,4 @@
+import { startAgreementCleanup } from './services/agreement-cleanup.service';
 import app from './app';
 import config from './config/env';
 import { connectDatabase, disconnectDatabase } from './config/database';
@@ -44,10 +45,12 @@ const startServer = async (): Promise<void> => {
     disconnectDatabase().finally(() => process.exit(1));
   });
 
+  const stopAgreementCleanup = startAgreementCleanup();
   let shuttingDown = false;
   const gracefulShutdown = (signal: string, exitCode = 0): void => {
     if (shuttingDown) return;
     shuttingDown = true;
+    stopAgreementCleanup();
     logger.info(`${signal} received. Starting graceful shutdown...`);
 
     // Force exit if connections do not drain in time

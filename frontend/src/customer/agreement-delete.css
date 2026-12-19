@@ -1,0 +1,31 @@
+.customer-app dialog.ops-modal {
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  margin: auto;
+}
+.agreement-delete-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 4px 10px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #b64040;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.agreement-delete-dialog > svg { color: #dc2626; width: 32px; height: 32px; }
+.agreement-delete-dialog > div { display: flex; justify-content: flex-end; gap: 12px; }
+.agreement-delete-dialog button { padding: 8px 16px; cursor: pointer; }
+.agreement-delete-dialog .agreement-delete-confirm { background: #dc2626; color: white; border: 1px solid #dc2626; }
+.agreement-delete-dialog p { overflow-wrap: anywhere; }
+.agreement-delete-spinner {
+  display: inline-block; width: 12px; height: 12px; margin-right: 6px;
+  border: 2px solid #ffffff80; border-top-color: white; border-radius: 50%;
+  animation: agreement-delete-spin 1s linear infinite;
+}
+@keyframes agreement-delete-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .agreement-delete-spinner { animation: none; } }

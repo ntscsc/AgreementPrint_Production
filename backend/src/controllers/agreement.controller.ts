@@ -21,6 +21,10 @@ import { activePricing, fromPaise } from '../services/pricing-configuration.serv
 import { pricingService } from '../services/pricing.service';
 
 export const agreementController = {
+  delete: asyncHandler(async (req, res) => {
+    await agreementService.delete(req.params.agreementId, getAuthCustomerId(req));
+    successResponse(res, 'Agreement deleted successfully.');
+  }),
   list: asyncHandler(async (req, res) => {
     const { page, limit, skip } = getPagination(req.query);
     const { items, total } = await agreementService.list(getAuthCustomerId(req), {
