@@ -6,10 +6,11 @@ import React, {
   useState,
 } from "react";
 import { move } from "../auth/Gates.jsx";
+import { useShopLeaseAvailability } from "./shop-lease.js";
 import sizes from "./icon-sizes.js";
 import "./agreement-selector.css";
 
-const agreements = [
+const existingAgreements = [
   {
     code: "HOUSE_RENTAL",
     name: "Rental Agreement",
@@ -57,6 +58,16 @@ function AgreementIcon({ name }) {
 }
 
 export default function AgreementSelector() {
+  const { languages } = useShopLeaseAvailability();
+  const agreements = languages.length ? [...existingAgreements, {
+    code: "SHOP_LEASE",
+    name: "Shop Lease Agreement",
+    summary: "Commercial lease preparation.",
+    description: "Prepare a shop lease with a lease advance, specified term and commercial purpose.",
+    action: "Create Shop Lease Agreement",
+    path: "/customer/agreements/shop-lease",
+    icon: "bf535",
+  }] : existingAgreements;
   const id = useId();
   const container = useRef(null);
   const trigger = useRef(null);
@@ -104,6 +115,7 @@ export default function AgreementSelector() {
   }, [active, open]);
 
   function choose(index) {
+    if (!agreements[index]) return;
     setSelected(agreements[index].code);
     setActive(index);
     setOpen(false);

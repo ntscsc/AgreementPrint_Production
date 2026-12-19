@@ -4731,5 +4731,737 @@
         "database": "HouseRentalAgreementDetails.propertyAddress"
       }
     }
+  },
+  {
+    "file": "SHOP_LEASE_TAMIL.docx",
+    "sha256": "104079189ba66a37fd9fc80579fe8f778ae77ce9e2f743110b87fa32495ce380",
+    "agreementType": "SHOP_LEASE",
+    "language": "TAMIL",
+    "stampValue": 100,
+    "format": "docx",
+    "pageCount": null,
+    "rules": [
+      {
+        "context": "{{ownerAddress}}",
+        "sample": "{{ownerAddress}}",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerAge}}",
+        "sample": "{{ownerAge}}",
+        "field": "ownerAge",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerParent}}",
+        "sample": "{{ownerParent}}",
+        "field": "ownerParentName",
+        "transform": "tamilParent",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerName}}",
+        "sample": "{{ownerName}}",
+        "field": "lessorName",
+        "transform": "ownerTitledName",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantAddress}}",
+        "sample": "{{tenantAddress}}",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantParent}}",
+        "sample": "{{tenantParent}}",
+        "field": "tenantParentName",
+        "transform": "tamilParent",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantName}}",
+        "sample": "{{tenantName}}",
+        "field": "lesseeName",
+        "transform": "tenantTitledName",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantAge}}",
+        "sample": "{{tenantAge}}",
+        "field": "tenantAge",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{shopAddress}}",
+        "sample": "{{shopAddress}}",
+        "field": "shopAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{businessPurpose}}",
+        "sample": "{{businessPurpose}}",
+        "field": "permittedUse",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{duration}}",
+        "sample": "{{duration}}",
+        "field": "durationMonths",
+        "transform": "tamilMonths",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{startDate}}",
+        "sample": "{{startDate}}",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{amount}}",
+        "sample": "{{amount}}",
+        "field": "leaseAmount",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{amountWords}}",
+        "sample": "{{amountWords}}",
+        "field": "leaseAmount",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{electricityPayer}}",
+        "sample": "{{electricityPayer}}",
+        "field": "electricityResponsibility",
+        "transform": "shopLeaseElectricity",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{endDate}}",
+        "sample": "{{endDate}}",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{notice}}",
+        "sample": "{{notice}}",
+        "field": "noticePeriodMonths",
+        "transform": "tamilNotice",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{witness1}}",
+        "sample": "{{witness1}}",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{witness2}}",
+        "sample": "{{witness2}}",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "ownerAddress",
+      "ownerAge",
+      "ownerParentName",
+      "lessorName",
+      "tenantAddress",
+      "tenantParentName",
+      "lesseeName",
+      "tenantAge",
+      "shopAddress",
+      "permittedUse",
+      "durationMonths",
+      "startDate",
+      "leaseAmount",
+      "electricityResponsibility",
+      "endDate",
+      "noticePeriodMonths",
+      "witness1",
+      "witness2"
+    ]
+  },
+  {
+    "file": "SHOP_LEASE_TAMIL.docx",
+    "sha256": "104079189ba66a37fd9fc80579fe8f778ae77ce9e2f743110b87fa32495ce380",
+    "agreementType": "SHOP_LEASE",
+    "language": "TAMIL",
+    "stampValue": 200,
+    "format": "docx",
+    "pageCount": null,
+    "rules": [
+      {
+        "context": "{{ownerAddress}}",
+        "sample": "{{ownerAddress}}",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerAge}}",
+        "sample": "{{ownerAge}}",
+        "field": "ownerAge",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerParent}}",
+        "sample": "{{ownerParent}}",
+        "field": "ownerParentName",
+        "transform": "tamilParent",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerName}}",
+        "sample": "{{ownerName}}",
+        "field": "lessorName",
+        "transform": "ownerTitledName",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantAddress}}",
+        "sample": "{{tenantAddress}}",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantParent}}",
+        "sample": "{{tenantParent}}",
+        "field": "tenantParentName",
+        "transform": "tamilParent",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantName}}",
+        "sample": "{{tenantName}}",
+        "field": "lesseeName",
+        "transform": "tenantTitledName",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantAge}}",
+        "sample": "{{tenantAge}}",
+        "field": "tenantAge",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{shopAddress}}",
+        "sample": "{{shopAddress}}",
+        "field": "shopAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{businessPurpose}}",
+        "sample": "{{businessPurpose}}",
+        "field": "permittedUse",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{duration}}",
+        "sample": "{{duration}}",
+        "field": "durationMonths",
+        "transform": "tamilMonths",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{startDate}}",
+        "sample": "{{startDate}}",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{amount}}",
+        "sample": "{{amount}}",
+        "field": "leaseAmount",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{amountWords}}",
+        "sample": "{{amountWords}}",
+        "field": "leaseAmount",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{electricityPayer}}",
+        "sample": "{{electricityPayer}}",
+        "field": "electricityResponsibility",
+        "transform": "shopLeaseElectricity",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{endDate}}",
+        "sample": "{{endDate}}",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{notice}}",
+        "sample": "{{notice}}",
+        "field": "noticePeriodMonths",
+        "transform": "tamilNotice",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{witness1}}",
+        "sample": "{{witness1}}",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{witness2}}",
+        "sample": "{{witness2}}",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "ownerAddress",
+      "ownerAge",
+      "ownerParentName",
+      "lessorName",
+      "tenantAddress",
+      "tenantParentName",
+      "lesseeName",
+      "tenantAge",
+      "shopAddress",
+      "permittedUse",
+      "durationMonths",
+      "startDate",
+      "leaseAmount",
+      "electricityResponsibility",
+      "endDate",
+      "noticePeriodMonths",
+      "witness1",
+      "witness2"
+    ]
+  },
+  {
+    "file": "SHOP_LEASE_ENGLISH.docx",
+    "sha256": "e77518991b3af0c213114de813232e52bda7f1a0dae521f6faf78505909c3bf5",
+    "agreementType": "SHOP_LEASE",
+    "language": "ENGLISH",
+    "stampValue": 100,
+    "format": "docx",
+    "pageCount": null,
+    "rules": [
+      {
+        "context": "{{ownerName}}",
+        "sample": "{{ownerName}}",
+        "field": "lessorName",
+        "transform": "ownerTitledName",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerParent}}",
+        "sample": "{{ownerParent}}",
+        "field": "ownerParentName",
+        "transform": "tamilParent",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerAge}}",
+        "sample": "{{ownerAge}}",
+        "field": "ownerAge",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerAddress}}",
+        "sample": "{{ownerAddress}}",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantName}}",
+        "sample": "{{tenantName}}",
+        "field": "lesseeName",
+        "transform": "tenantTitledName",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantParent}}",
+        "sample": "{{tenantParent}}",
+        "field": "tenantParentName",
+        "transform": "tamilParent",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantAge}}",
+        "sample": "{{tenantAge}}",
+        "field": "tenantAge",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantAddress}}",
+        "sample": "{{tenantAddress}}",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{shopAddress}}",
+        "sample": "{{shopAddress}}",
+        "field": "shopAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{businessPurpose}}",
+        "sample": "{{businessPurpose}}",
+        "field": "permittedUse",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{duration}}",
+        "sample": "{{duration}}",
+        "field": "durationMonths",
+        "transform": "months",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{startDate}}",
+        "sample": "{{startDate}}",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{amount}}",
+        "sample": "{{amount}}",
+        "field": "leaseAmount",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{amountWords}}",
+        "sample": "{{amountWords}}",
+        "field": "leaseAmount",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{electricityPayer}}",
+        "sample": "{{electricityPayer}}",
+        "field": "electricityResponsibility",
+        "transform": "shopLeaseElectricity",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{endDate}}",
+        "sample": "{{endDate}}",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{notice}}",
+        "sample": "{{notice}}",
+        "field": "noticePeriodMonths",
+        "transform": "months",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{witness1}}",
+        "sample": "{{witness1}}",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{witness2}}",
+        "sample": "{{witness2}}",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "lessorName",
+      "ownerParentName",
+      "ownerAge",
+      "ownerAddress",
+      "lesseeName",
+      "tenantParentName",
+      "tenantAge",
+      "tenantAddress",
+      "shopAddress",
+      "permittedUse",
+      "durationMonths",
+      "startDate",
+      "leaseAmount",
+      "electricityResponsibility",
+      "endDate",
+      "noticePeriodMonths",
+      "witness1",
+      "witness2"
+    ]
+  },
+  {
+    "file": "SHOP_LEASE_ENGLISH.docx",
+    "sha256": "e77518991b3af0c213114de813232e52bda7f1a0dae521f6faf78505909c3bf5",
+    "agreementType": "SHOP_LEASE",
+    "language": "ENGLISH",
+    "stampValue": 200,
+    "format": "docx",
+    "pageCount": null,
+    "rules": [
+      {
+        "context": "{{ownerName}}",
+        "sample": "{{ownerName}}",
+        "field": "lessorName",
+        "transform": "ownerTitledName",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerParent}}",
+        "sample": "{{ownerParent}}",
+        "field": "ownerParentName",
+        "transform": "tamilParent",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerAge}}",
+        "sample": "{{ownerAge}}",
+        "field": "ownerAge",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{ownerAddress}}",
+        "sample": "{{ownerAddress}}",
+        "field": "ownerAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantName}}",
+        "sample": "{{tenantName}}",
+        "field": "lesseeName",
+        "transform": "tenantTitledName",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantParent}}",
+        "sample": "{{tenantParent}}",
+        "field": "tenantParentName",
+        "transform": "tamilParent",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantAge}}",
+        "sample": "{{tenantAge}}",
+        "field": "tenantAge",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{tenantAddress}}",
+        "sample": "{{tenantAddress}}",
+        "field": "tenantAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{shopAddress}}",
+        "sample": "{{shopAddress}}",
+        "field": "shopAddress",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{businessPurpose}}",
+        "sample": "{{businessPurpose}}",
+        "field": "permittedUse",
+        "transform": "text",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{duration}}",
+        "sample": "{{duration}}",
+        "field": "durationMonths",
+        "transform": "months",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{startDate}}",
+        "sample": "{{startDate}}",
+        "field": "startDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{amount}}",
+        "sample": "{{amount}}",
+        "field": "leaseAmount",
+        "transform": "money",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{amountWords}}",
+        "sample": "{{amountWords}}",
+        "field": "leaseAmount",
+        "transform": "words",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{electricityPayer}}",
+        "sample": "{{electricityPayer}}",
+        "field": "electricityResponsibility",
+        "transform": "shopLeaseElectricity",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{endDate}}",
+        "sample": "{{endDate}}",
+        "field": "endDate",
+        "transform": "date",
+        "optional": false,
+        "occurrences": 1
+      },
+      {
+        "context": "{{notice}}",
+        "sample": "{{notice}}",
+        "field": "noticePeriodMonths",
+        "transform": "months",
+        "optional": false,
+        "occurrences": 2
+      },
+      {
+        "context": "{{witness1}}",
+        "sample": "{{witness1}}",
+        "field": "witness1",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      },
+      {
+        "context": "{{witness2}}",
+        "sample": "{{witness2}}",
+        "field": "witness2",
+        "transform": "witness",
+        "optional": true,
+        "occurrences": 1
+      }
+    ],
+    "renderedFields": [
+      "lessorName",
+      "ownerParentName",
+      "ownerAge",
+      "ownerAddress",
+      "lesseeName",
+      "tenantParentName",
+      "tenantAge",
+      "tenantAddress",
+      "shopAddress",
+      "permittedUse",
+      "durationMonths",
+      "startDate",
+      "leaseAmount",
+      "electricityResponsibility",
+      "endDate",
+      "noticePeriodMonths",
+      "witness1",
+      "witness2"
+    ]
   }
 ]

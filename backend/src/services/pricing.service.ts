@@ -1,6 +1,7 @@
 /** Authoritative versioned agreement and delivery pricing. All arithmetic uses Decimal. */
 
 import { Prisma, StampPaperOption } from '@prisma/client';
+import { shopLeaseLanguages } from '../config/shop-lease';
 import prisma from '../config/database';
 import { activePricing, classifyDelivery, fromPaise } from './pricing-configuration.service';
 import { AppError, NotFoundError } from '../utils/AppError';
@@ -107,6 +108,14 @@ export class PricingService {
     }
 
     const revision = await activePricing(db);
+    if (type.code === 'SHOP_LEASE') {
+      const details = agreementId
+        ? await db.shopLeaseAgreementDetails.findUnique({ where: { agreementId }, select: { agreementLanguage: true } })
+        : null;
+      if (!type.isActive || !revision.configuration.shopLeasePricingApproved
+        || !shopLeaseLanguages().some((language) => language === details?.agreementLanguage))
+        throw new AppError('Shop Lease checkout is awaiting wording and pricing approval.', 409, 'SHOP_LEASE_PRICING_PENDING');
+    }
     const details =
       customized && agreementId
         ? await db.customizedAgreementDetails.findUnique({ where: { agreementId } })
@@ -124,13 +133,13 @@ export class PricingService {
     const standard =
       revision.configuration.standard[type.code as keyof typeof revision.configuration.standard];
     if (!customized && !standard)
-      throw new AppError('Unsupported agreement pricing', 400, 'UNSUPPORTED_PRICING');
+      throw new AppError(type.code === 'SHOP_LEASE' ? 'Shop Lease prices are not configured.' : 'Unsupported agreement pricing', 400, 'UNSUPPORTED_PRICING');
     const denomination = option?.stampValue as 100 | 200 | undefined;
     if (option && denomination !== 100 && denomination !== 200)
       throw new AppError('Unsupported stamp denomination', 400, 'UNSUPPORTED_STAMP');
     const agreementAmount = customized
       ? new Prisma.Decimal(details!.quotationAmount!)
-      : denomination
+      : denomination && standard
         ? fromPaise(standard[String(denomination) as '100' | '200'])
         : new Prisma.Decimal(0);
     const stampPaperCost =

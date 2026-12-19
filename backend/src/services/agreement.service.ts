@@ -28,6 +28,7 @@ export const toCustomerAgreement = (a: AgreementFull) =>
     houseRentalDetails: a.houseRentalDetails,
     leaseDetails: a.leaseDetails,
     shopRentalDetails: a.shopRentalDetails,
+    shopLeaseDetails: a.shopLeaseDetails,
     customizedDetails: a.customizedDetails
       ? {
           id: a.customizedDetails.id,

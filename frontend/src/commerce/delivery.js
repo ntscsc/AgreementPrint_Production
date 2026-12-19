@@ -79,6 +79,7 @@ export function recipientFromAgreement(agreement, source) {
     agreement?.houseRentalDetails ||
     agreement?.leaseDetails ||
     agreement?.shopRentalDetails ||
+    agreement?.shopLeaseDetails ||
     {};
   const result = Object.fromEntries(recipientFields.map((key) => [key, ""]));
   if (source === "OWNER" || source === "TENANT") {

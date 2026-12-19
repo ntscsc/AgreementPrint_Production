@@ -174,6 +174,7 @@ export const TYPE_PATH = {
   HOUSE_RENTAL: "house-rental",
   LEASE: "lease",
   SHOP_RENTAL: "shop-rental",
+  SHOP_LEASE: "shop-lease",
   CUSTOMIZED_LEGAL: "customized-legal",
 };
 export const paidOrder = (order) =>

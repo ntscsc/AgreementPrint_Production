@@ -1,0 +1,28 @@
+.global-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  color: #705735;
+}
+.global-loading p { margin: 0; max-width: 28rem; }
+.global-loading-spinner {
+  width: 46px;
+  height: 46px;
+  border: 4px solid #eee8de;
+  border-top-color: #a0804b;
+  border-radius: 50%;
+  animation: agreement-loading 1s linear infinite;
+}
+.global-loading button { margin: 8px; padding: 8px 16px; cursor: pointer; }
+@keyframes agreement-loading { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .global-loading-spinner { animation: none; }
+}

@@ -84,6 +84,11 @@ export class CheckoutService {
         'STAMP_PAPER_NOT_APPLICABLE',
       );
     }
+    if (agreement.agreementType.code === 'SHOP_LEASE') {
+      const pricing = await this.getPricing(agreementId, customerId);
+      if ('awaitingShopLeaseApproval' in pricing)
+        throw new AppError('Shop Lease checkout is awaiting wording and pricing approval.', 409, 'SHOP_LEASE_PRICING_PENDING');
+    }
     const option = await pricingService.resolveOption(optionCode, agreement.agreementType.code);
 
     await this.saveSelection(agreementId, customerId, {
@@ -175,6 +180,8 @@ export class CheckoutService {
       void _raw;
       return quote;
     } catch (error) {
+      if (error instanceof AppError && error.code === 'SHOP_LEASE_PRICING_PENDING')
+        return { awaitingShopLeaseApproval: true, totalAmount: null, courierCharge: null, stampPaper: null };
       if (error instanceof AppError && error.code === 'QUOTATION_REQUIRED')
         return {
           awaitingQuotation: true,

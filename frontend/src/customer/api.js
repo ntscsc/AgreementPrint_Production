@@ -1,3 +1,4 @@
+import { backendFetch } from "../shared/backend-readiness.js";
 ﻿// Customer credentials are tab-scoped, matching the established application strategy.
 const accessKey = "nettimesystems.customer.accessToken";
 const refreshKey = "nettimesystems.customer.refreshToken";
@@ -64,7 +65,7 @@ async function raw(
   const multipart = body instanceof FormData;
   let response;
   try {
-    response = await fetch(`${base}${path}`, {
+    response = await backendFetch(`${base}${path}`, {
       method,
       signal,
       credentials: "include",

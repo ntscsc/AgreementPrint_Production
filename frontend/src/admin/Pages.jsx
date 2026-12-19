@@ -324,7 +324,7 @@ export function AdminDashboard() {
           <input
             aria-label="Search orders"
             maxLength={100}
-            placeholder="Search by Order ID, Customer or Broker…"
+            placeholder="Search by order, customer, broker or agreement type…"
             value={searchDraft}
             onChange={(e) => setSearchDraft(e.target.value)}
           />

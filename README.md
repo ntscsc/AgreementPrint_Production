@@ -14,7 +14,7 @@ This is the primary maintenance guide. Local tests do not establish production r
 | backend/src/storage | Private local development storage or Supabase Storage REST |
 | backend/renderer | OOXML population, LibreOffice, Chromium/PDF.js, specimens and font checks |
 | backend/config/client-template-map.json | Approved template hashes and exact replacement spans |
-| Agreements_for_website | Twelve authoritative DOCX sources; preserve unchanged |
+| Agreements_for_website | Existing authoritative DOCX sources and the unpublished Tamil and English Shop Lease drafts |
 | backend/tests, frontend/tests, scripts/dev.test.cjs | API, database, renderer, security, frontend contract and launcher tests |
 | backend/scripts, render.yaml | Native Render provisioning, restricted database checks and migration wrappers |
 | .verify, .runtime | Ignored local evidence and rendering downloads; not release dependencies |
@@ -31,6 +31,12 @@ Customized requests require a phone number; email is optional. Validated PDF/JPE
 
 Administrators manage customer activation, agreement types/templates, requests/quotations, pricing, agents/brokers, orders, payments/reconciliation, monthly commissions, visitor metrics and audit history. Brokers have no login. Fulfillment requires a completed payment and timestamp, then processing, printing, dispatch and delivery. FROM/TO labels and validated tracking URLs support dispatch. Refunds and bank settlement are manual authorized business procedures; the application does not initiate Razorpay refunds.
 
+### Shop Lease publication
+
+Set `SHOP_LEASE_LOCAL_PREVIEW=true` in a development or test environment to exercise both draft languages. Use isolated data and the fake Razorpay gateway or authorized test credentials. Live access requires Tamil wording approval, an explicit `SHOP_LEASE_APPROVED_LANGUAGES` setting, and both Shop Lease prices approved in Admin Pricing. Add English to the language setting only after the English wording is approved.
+
+The source needs a decision on the inconsistent advance amount, the reference to payment on the stated day, the reference to a house in condition 2, the party making the introductory request, and the duplicated first-party reference in the closing. The drafts retain the payment obligation and use the entered advance for both figures and words. The workflow collects no Aadhaar number or identity reference.
+
 ## API reference
 
 Prefix: /api/v1. Current contracts are defined in backend/src/routes and validators; inspect them before constructing requests.
@@ -40,7 +46,7 @@ Prefix: /api/v1. Current contracts are defined in backend/src/routes and validat
 | Health | GET /health liveness; GET /health/ready read-only database readiness |
 | Authentication | /auth/customer and /auth/admin: login, me, refresh, logout, logout-all; customer registration and Google start/callback |
 | Customer | /customer/profile, account deactivation, notifications |
-| Agreements | /agreements/house-rental, /lease, /shop-rental, /customized-legal: create/read/update/complete; shared history, validation, preview, documents, stamp, referral and pricing |
+| Agreements | /agreements/house-rental, /lease, /shop-rental, /shop-lease, /customized-legal: create/read/update/complete; shared history, validation, preview, documents, stamp, referral and pricing |
 | Commerce | /orders; /payments/razorpay/order, /verify, /failure, /webhook; protected documents |
 | Receipts | /rent-receipts: eligibility, snapshots, history and PDF |
 | Admin | /admin: dashboard/visitors, customers, agreements, requests, orders, payments, pricing, brokers, commissions, templates and activity logs |

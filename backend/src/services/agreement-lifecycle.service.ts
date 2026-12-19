@@ -20,12 +20,14 @@ import { AppError, ForbiddenError, NotFoundError } from '../utils/AppError';
 import { isValidMobileNumber } from '../utils/mobile.util';
 import { isValidEmail } from '../utils/email.util';
 import { getStorage } from '../storage';
+import { validateShopLease } from './shop-lease-particulars';
 import { activityLog } from './activity-log.service';
 
 export const AGREEMENT_TYPE_CODES = [
   'HOUSE_RENTAL',
   'LEASE',
   'SHOP_RENTAL',
+  'SHOP_LEASE',
   'CUSTOMIZED_LEGAL',
 ] as const;
 export type AgreementTypeCode = (typeof AGREEMENT_TYPE_CODES)[number];
@@ -35,6 +37,7 @@ export const agreementFullInclude = {
   houseRentalDetails: true,
   leaseDetails: true,
   shopRentalDetails: true,
+  shopLeaseDetails: true,
   customizedDetails: { include: { sourceDocument: true } },
   template: { select: { id: true, name: true, version: true } },
   stampPaperOption: true,
@@ -296,6 +299,7 @@ export class AgreementLifecycleService {
 
   /** Structured validation of everything required before completion. */
   async validate(agreement: AgreementFull): Promise<ValidationIssue[]> {
+    if (agreement.agreementType.code === 'SHOP_LEASE') return validateShopLease(agreement.shopLeaseDetails);
     const details = agreement.houseRentalDetails ?? agreement.leaseDetails ?? agreement.shopRentalDetails;
     const wordIssues: ValidationIssue[] = [];
     if (agreement.status === 'DRAFT' && details && (details.wordParticulars || details.agreementLanguage)) {

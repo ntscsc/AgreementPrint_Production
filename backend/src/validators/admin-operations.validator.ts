@@ -137,7 +137,7 @@ const stampFields = {
   stampValue: z.number().int().positive().max(100000),
   price: z.number().nonnegative().max(1000000).multipleOf(0.01),
   applicableAgreementTypes: z
-    .array(z.enum(['HOUSE_RENTAL', 'LEASE', 'SHOP_RENTAL', 'CUSTOMIZED_LEGAL']))
+    .array(z.enum(['HOUSE_RENTAL', 'LEASE', 'SHOP_RENTAL', 'SHOP_LEASE', 'CUSTOMIZED_LEGAL']))
     .max(4)
     .optional(),
   isActive: z.boolean().optional(),

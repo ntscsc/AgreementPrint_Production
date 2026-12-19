@@ -39,6 +39,7 @@ export class AdminOrderService {
               { orderNumber: { contains: filter.search, mode: 'insensitive' } },
               { referralCode: { contains: filter.search, mode: 'insensitive' } },
               { agreement: { referenceNumber: { contains: filter.search, mode: 'insensitive' } } },
+              { agreement: { agreementType: { name: { contains: filter.search, mode: 'insensitive' } } } },
               { customer: { fullName: { contains: filter.search, mode: 'insensitive' } } },
               { customer: { mobile: { contains: filter.search } } },
               { customer: { email: { contains: filter.search, mode: 'insensitive' } } },

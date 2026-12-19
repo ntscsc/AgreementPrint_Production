@@ -88,7 +88,7 @@ export async function resolveClientTemplate(
 }
 
 export function agreementDetails(a: AgreementFull): Record<string, unknown> {
-  return (a.houseRentalDetails || a.leaseDetails || a.shopRentalDetails || {}) as unknown as Record<
+  return (a.houseRentalDetails || a.leaseDetails || a.shopRentalDetails || a.shopLeaseDetails || {}) as unknown as Record<
     string,
     unknown
   >;
@@ -217,6 +217,10 @@ export function buildClientReplacements(
       case 'tamilNotice':
         value += ' மாத';
         break;
+      case 'shopLeaseElectricity':
+        value = value === 'OWNER' ? (tamil ? '1-வது பார்ட்டி' : 'the first party')
+          : (tamil ? '2-வது பார்ட்டி' : 'the second party');
+        break;
       case 'rentalElectricity':
         value = `The ${value === 'OWNER' ? 'Owner' : 'Tenant'} shall pay the electricity consumption charges.`;
         break;
@@ -236,7 +240,10 @@ export function buildClientReplacements(
         value = dateValue(value);
         break;
       case 'money':
-        value = Number(value).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        value = Number(value).toLocaleString('en-IN', {
+          maximumFractionDigits: 2,
+          minimumFractionDigits: template.agreementType === 'SHOP_LEASE' && !Number.isInteger(Number(value)) ? 2 : 0,
+        });
         break;
       case 'words':
         value = amountWords(value, tamil);

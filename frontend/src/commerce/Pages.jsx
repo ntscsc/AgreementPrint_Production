@@ -94,7 +94,8 @@ function AgreementSummary({ agreement }) {
   const d =
     agreement.houseRentalDetails ||
     agreement.leaseDetails ||
-    agreement.shopRentalDetails;
+    agreement.shopRentalDetails ||
+    agreement.shopLeaseDetails;
   return (
     <div className="ops-summary-grid">
       <div>
@@ -476,9 +477,12 @@ export function Checkout({ agreementId }) {
                     <div className="ops-note">
                       {customized
                         ? "The published quotation includes all agreed preparation and stamp requirements. Courier is added separately."
-                        : "Rental amounts and security deposits are private covenants between the parties. The amount below is the service and stamp-paper price returned by NetTimeSystems."}
+                        : a.agreementType.code === "SHOP_LEASE"
+                          ? "The lease advance is agreed between the parties. The amount below covers agreement preparation and stamp paper."
+                          : "Rental amounts and security deposits are private covenants between the parties. The amount below is the service and stamp-paper price returned by NetTimeSystems."}
                     </div>
                     <Fees pricing={p} customized={customized} />
+                    {p?.awaitingShopLeaseApproval && <p>Shop Lease checkout is awaiting wording and pricing approval.</p>}
                     {p?.awaitingQuotation && (
                       <p>Awaiting confirmation and pricing from our team.</p>
                     )}

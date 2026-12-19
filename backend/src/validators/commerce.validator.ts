@@ -22,7 +22,7 @@ export const listAgreementsSchema = z.object({
     .object({
       ...pageQuery,
       status: z.nativeEnum(AgreementStatus).optional(),
-      type: z.enum(['HOUSE_RENTAL', 'LEASE', 'SHOP_RENTAL', 'CUSTOMIZED_LEGAL']).optional(),
+      type: z.enum(['HOUSE_RENTAL', 'LEASE', 'SHOP_RENTAL', 'SHOP_LEASE', 'CUSTOMIZED_LEGAL']).optional(),
     })
     .strict(),
 });
@@ -37,7 +37,7 @@ export const stampPaperOptionsQuerySchema = z.object({
   query: z
     .object({
       agreementType: z
-        .enum(['HOUSE_RENTAL', 'LEASE', 'SHOP_RENTAL', 'CUSTOMIZED_LEGAL'])
+        .enum(['HOUSE_RENTAL', 'LEASE', 'SHOP_RENTAL', 'SHOP_LEASE', 'CUSTOMIZED_LEGAL'])
         .optional(),
     })
     .strict(),

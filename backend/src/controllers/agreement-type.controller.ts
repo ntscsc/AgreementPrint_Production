@@ -4,6 +4,7 @@
  */
 
 import { Request, Response, NextFunction } from 'express';
+import { shopLeaseLanguages } from '../config/shop-lease';
 import { AgreementTypeService } from '../services/agreement-type.service';
 
 export class AgreementTypeController {
@@ -26,11 +27,15 @@ export class AgreementTypeController {
       const agreementTypes = await this.agreementTypeService.getActiveAgreementTypes();
 
       // Return only customer-safe fields
-      const safeAgreementTypes = agreementTypes.map((type) => ({
+      const languages = shopLeaseLanguages();
+      const safeAgreementTypes = agreementTypes
+        .filter((type) => type.code !== 'SHOP_LEASE' || languages.length)
+        .map((type) => ({
         id: type.id,
         name: type.name,
         code: type.code,
         description: type.description,
+        ...(type.code === 'SHOP_LEASE' ? { languages } : {}),
       }));
 
       res.status(200).json({

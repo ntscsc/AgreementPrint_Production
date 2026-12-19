@@ -272,6 +272,7 @@ model Agreement {
   houseRentalDetails HouseRentalAgreementDetails?
   leaseDetails       LeaseAgreementDetails?
   shopRentalDetails  ShopRentalAgreementDetails?
+  shopLeaseDetails   ShopLeaseAgreementDetails?
   customizedDetails  CustomizedAgreementDetails?
 
   // Related entities
@@ -508,6 +509,51 @@ model ShopRentalAgreementDetails {
 }
 
 // CustomizedAgreementDetails - For customer-uploaded legal documents
+model ShopLeaseAgreementDetails {
+  agreementId String @id
+  agreement Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  agreementLanguage         String?
+  premisesUsage             String @default("Commercial")
+  lessorName                String?
+  lessorContact             String?
+  ownerAge                  Int?
+  ownerAddress              String?
+  ownerParentName           String?
+  ownerRelationship         String?
+  ownerEmail                String?
+  lesseeName                String?
+  lesseeContact             String?
+  tenantAge                 Int?
+  tenantAddress             String?
+  tenantParentName          String?
+  tenantRelationship        String?
+  tenantEmail               String?
+  shopName                  String?
+  permittedUse              String?
+  shopAddress               String?
+  doorNumber                String?
+  street                    String?
+  locality                  String?
+  city                      String?
+  district                  String?
+  state                     String?
+  pincode                   String?
+  leaseAmount               Decimal? @db.Decimal(10, 2)
+  durationMonths            Int @default(11)
+  startDate                 DateTime?
+  endDate                   DateTime?
+  electricityResponsibility String @default("TENANT")
+  noticePeriodMonths        Int @default(3)
+  witness1Name              String?
+  witness1Address           String?
+  witness2Name              String?
+  witness2Address           String?
+  reviewConfirmed           Boolean @default(false)
+  wordParticulars           Json
+
+  @@map("shop_lease_agreement_details")
+}
+
 model CustomizedAgreementDetails {
   id          String @id @default(uuid())
   agreementId String @unique

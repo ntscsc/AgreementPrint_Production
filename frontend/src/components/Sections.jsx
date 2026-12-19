@@ -1,4 +1,6 @@
 ﻿import React from "react";
+import { getAccessToken } from "../customer/api.js";
+import { useShopLeaseAvailability } from "../customer/shop-lease.js";
 const steps = [
   ["Choose Agreement", "Rental or Lease."],
   [
@@ -71,6 +73,7 @@ export function HowItWorks() {
   );
 }
 export function Agreements({ notify }) {
+  const { languages } = useShopLeaseAvailability();
   return (
     <section className="agreements section" id="agreements">
       <div className="container">
@@ -100,6 +103,20 @@ export function Agreements({ notify }) {
                   "Agreement duration and other required terms",
                 ]}
               />
+            </div>
+          </article>
+          <article className="agreement-card">
+            <div>
+              <h3>Shop Lease Agreement</h3>
+              <p lang="ta">கடை குத்தகை ஒப்பந்தம்</p>
+              <p className="card-description">Prepare a commercial shop lease with a lease advance, agreed term and business purpose.</p>
+              {languages.length ? (
+                <a className="button" data-route href={getAccessToken()
+                  ? "/customer/agreements/shop-lease"
+                  : "/customer/login?next=%2Fcustomer%2Fagreements%2Fshop-lease"}>
+                  Create Shop Lease Agreement
+                </a>
+              ) : <p>Pending approval</p>}
             </div>
           </article>
           <article className="agreement-card custom-card">

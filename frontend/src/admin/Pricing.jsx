@@ -51,6 +51,10 @@ export default function Pricing() {
           configuration.standard[type][stamp] = amount(
             data.get(`${type}-${stamp}`),
           );
+      const shop100 = data.get("SHOP_LEASE-100"), shop200 = data.get("SHOP_LEASE-200");
+      if (shop100 || shop200) configuration.standard.SHOP_LEASE = { 100: amount(shop100), 200: amount(shop200) };
+      else delete configuration.standard.SHOP_LEASE;
+      configuration.shopLeasePricingApproved = data.has("shopLeasePricingApproved");
       configuration.agentCodeDiscountPaise = amount(data.get("agentDiscount"));
       configuration.withinCourierPaise = amount(data.get("within"));
       configuration.outsideCourierPaise = amount(data.get("outside"));
@@ -129,9 +133,33 @@ export default function Pricing() {
                           ))}
                         </tr>
                       ))}
+                      <tr>
+                        <th>Shop Lease Agreement</th>
+                        {[100, 200].map((stamp) => (
+                          <td key={stamp}>
+                            <input
+                              aria-label={`Shop Lease Agreement ${stamp}`}
+                              name={`SHOP_LEASE-${stamp}`}
+                              type="number" min={stamp} max="9999999.99" step="0.01"
+                              defaultValue={saved.configuration.standard.SHOP_LEASE
+                                ? (saved.configuration.standard.SHOP_LEASE[stamp] / 100).toFixed(2)
+                                : ""}
+                              onChange={(event) => {
+                                event.currentTarget.form.elements.shopLeasePricingApproved.checked = false;
+                              }}
+                            />
+                          </td>
+                        ))}
+                      </tr>
                     </tbody>
                   </table>
                 </div>
+              </section>
+              <section className="ops-card">
+                <label>
+                  <input type="checkbox" name="shopLeasePricingApproved" defaultChecked={!!saved.configuration.shopLeasePricingApproved} />
+                  Approve the Shop Lease prices for checkout
+                </label>
               </section>
               <section className="ops-card">
                 <h2>Agent Code Discount</h2>

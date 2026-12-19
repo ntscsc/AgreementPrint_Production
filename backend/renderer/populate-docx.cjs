@@ -29,7 +29,7 @@ async function populateAgreement(bytes, replacements, { customRules = [], splitC
   const counts = new Map();
   for (const p of paragraphs) {
     const text = textOf(p);
-    if (!/^[\s12.]+$/.test(text)) continue;
+    if (!/^(?:[\s12.]+|\{\{witness[12]\}\})$/.test(text)) continue;
     const rules = replacements.filter(
       (r) => /^witness[12]$/.test(r.field) && text.includes(r.context)
     );
@@ -40,13 +40,15 @@ async function populateAgreement(bytes, replacements, { customRules = [], splitC
       const props = p.getElementsByTagNameNS(ns, 'pPr')[0]?.cloneNode(true) || make('pPr');
       for (const tag of ['numPr', 'ind', 'spacing', 'keepLines', 'keepNext', 'jc'])
         for (const n of Array.from(props.getElementsByTagNameNS(ns, tag))) remove(n);
-      append(props, make('jc', { val: 'left' }));
-      append(props,
-        make('ind', { left: '360', hanging: '360' }),
-        make('spacing', { before: '100', after: '160' }),
-        make('keepLines')
-      );
-      if (rule.field === 'witness1') append(props, make('keepNext'));
+      if (text.startsWith('{{')) {
+        append(props, make('keepNext'), make('keepLines'),
+          make('spacing', { before: '100', after: '160' }),
+          make('ind', { left: '360', hanging: '360' }), make('jc', { val: 'left' }));
+      } else {
+        append(props, make('jc', { val: 'left' }), make('ind', { left: '360', hanging: '360' }),
+          make('spacing', { before: '100', after: '160' }), make('keepLines'));
+        if (rule.field === 'witness1') append(props, make('keepNext'));
+      }
       append(block, props);
       const originalProps = p.getElementsByTagNameNS(ns, 'rPr')[0];
       const value = rule.value.trim() || rule.field.slice(-1) + '.';
@@ -180,7 +182,7 @@ async function populateAgreement(bytes, replacements, { customRules = [], splitC
     const numbered = p.getElementsByTagNameNS(ns, 'numPr').length > 0;
     if (!value || (!numbered && /^[12]\.$/.test(value))) continue;
     const number = numbered ? ++clause : null;
-    const heading = !preview.length || /^(?:WITNESSES:?|சாட்சிகள்[.:]?)$/iu.test(value);
+    const heading = !preview.length || /^(?:WITNESSES[.:]?|சாட்சிகள்[.:]?|குத்தகை விவரம்[.:]?|PROPERTY SCHEDULE[.:]?|நிபந்தனைகள்[.:]?|CONDITIONS[.:]?)$/iu.test(value);
     preview.push({ text: value, number, heading });
   }
   // The retained footer carries signature labels and automatic page fields.

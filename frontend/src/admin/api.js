@@ -1,3 +1,4 @@
+import { backendFetch } from "../shared/backend-readiness.js";
 ﻿import { base, ApiError } from "../customer/api.js";
 const key = "nettimesystems.admin.session";
 let memory, refreshing;
@@ -29,7 +30,7 @@ async function raw(
 ) {
   let response;
   try {
-    response = await fetch(`${base}${path}`, {
+    response = await backendFetch(`${base}${path}`, {
       method,
       signal,
       headers: {

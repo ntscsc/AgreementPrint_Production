@@ -292,7 +292,7 @@ export function Dashboard() {
                       href={
                         a.isPaid && a.order
                           ? `/customer/orders/${a.order.id}`
-                          : `/customer/agreements/${{ HOUSE_RENTAL: "house-rental", LEASE: "lease", SHOP_RENTAL: "shop-rental", CUSTOMIZED_LEGAL: "customized-legal" }[a.agreementType.code]}/${a.id}${a.status === "DRAFT" ? "" : a.agreementType.code === "CUSTOMIZED_LEGAL" ? "/confirmation" : "/preview"}`
+                          : `/customer/agreements/${{ HOUSE_RENTAL: "house-rental", LEASE: "lease", SHOP_RENTAL: "shop-rental", SHOP_LEASE: "shop-lease", CUSTOMIZED_LEGAL: "customized-legal" }[a.agreementType.code]}/${a.id}${a.status === "DRAFT" ? "" : a.agreementType.code === "CUSTOMIZED_LEGAL" ? "/confirmation" : "/preview"}`
                       }
                       data-route
                       className="text-action"

@@ -9,6 +9,7 @@ import adminAgreementTypeRoutes from './admin-agreement-type.routes';
 import adminAgreementTemplateRoutes from './admin-agreement-template.routes';
 import houseRentalRoutes from './house-rental.routes';
 import leaseRoutes from './lease.routes';
+import shopLeaseRoutes from './shop-lease.routes';
 import shopRentalRoutes from './shop-rental.routes';
 import customizedLegalRoutes from './customized-legal.routes';
 import agreementRoutes from './agreement.routes';
@@ -44,6 +45,7 @@ router.use(`${apiVersion}/admin`, adminOperationsRoutes);
 router.use(`${apiVersion}/admin`, adminAgreementTemplateRoutes);
 router.use(`${apiVersion}/agreements/house-rental`, houseRentalRoutes);
 router.use(`${apiVersion}/agreements/lease`, leaseRoutes);
+router.use(`${apiVersion}/agreements/shop-lease`, shopLeaseRoutes);
 router.use(`${apiVersion}/agreements/shop-rental`, shopRentalRoutes);
 router.use(`${apiVersion}/agreements/customized-legal`, customizedLegalRoutes);
 

@@ -148,7 +148,7 @@ export default function Router() {
       </RoleGate>
     );
   const flow = path.match(
-    /^\/customer\/agreements\/(house-rental|lease|shop-rental|customized-legal)(?:\/([^/]+))?(?:\/(preview|confirmation))?\/?$/,
+    /^\/customer\/agreements\/(house-rental|lease|shop-rental|shop-lease|customized-legal)(?:\/([^/]+))?(?:\/(preview|confirmation))?\/?$/,
   );
   if (flow && flow[1] !== "customized-legal" && !flow[3])
     return (

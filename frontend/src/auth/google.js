@@ -1,3 +1,4 @@
+import { ensureBackendReady } from "../shared/backend-readiness.js";
 ﻿import { authRequest, base, setCustomerSession } from "../customer/api.js";
 let callbackTask, callbackQuery;
 export function finishGoogleCallback(query) {
@@ -65,6 +66,8 @@ export function startGoogle({ onSuccess, onError, onFinish }) {
   };
   void (async () => {
     try {
+      await ensureBackendReady(true);
+      if (closed || popup.closed) { cleanup(); return; }
       // Navigate the popup itself so the nonce cookie is set first-party.
       // No cross-site fetch or third-party cookie access is needed to start OAuth.
       let start = new URL(

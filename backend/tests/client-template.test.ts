@@ -13,10 +13,11 @@ import {
 describe('Client template resolution and field policy', () => {
   it('resolves every actual type/language/denomination combination and checks source hashes', async () => {
     const templates = await readClientTemplates();
-    expect(templates).toHaveLength(12);
+    expect(templates.filter((t) => t.agreementType !== 'SHOP_LEASE')).toHaveLength(12);
+    expect(templates.filter((t) => t.agreementType === 'SHOP_LEASE')).toHaveLength(4);
     expect(
       new Set(templates.map((t) => `${t.agreementType}/${t.language}/${t.stampValue}`)).size,
-    ).toBe(12);
+    ).toBe(16);
     for (const template of templates) {
       const resolved = await resolveClientTemplate(
         template.agreementType,

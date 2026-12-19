@@ -8,7 +8,8 @@ const prices = z.object({ '100': paise.min(10000), '200': paise.min(20000) }).st
 // Retain historical PIN fields for revision compatibility; checkout no longer reads them.
 export const configurationSchema = z
   .object({
-    standard: z.object({ HOUSE_RENTAL: prices, LEASE: prices, SHOP_RENTAL: prices }).strict(),
+    standard: z.object({ HOUSE_RENTAL: prices, LEASE: prices, SHOP_RENTAL: prices, SHOP_LEASE: prices.optional() }).strict(),
+    shopLeasePricingApproved: z.boolean().optional(),
     agentCodeDiscountPaise: paise.default(3000),
     withinCourierPaise: paise,
     outsideCourierPaise: paise,
@@ -16,7 +17,9 @@ export const configurationSchema = z
     outsidePincodes: z.array(z.string()).optional().default([]),
     regionSource: z.string().max(1000).optional().default(''),
   })
-  .strict();
+  .strict().refine((value) => !value.shopLeasePricingApproved || !!value.standard.SHOP_LEASE, {
+    path: ['standard', 'SHOP_LEASE'], message: 'Enter both Shop Lease prices before approval.',
+  });
 export const deliveryRegions = ['CHENNAI', 'OTHER_DISTRICT'] as const;
 export type DeliveryRegion = (typeof deliveryRegions)[number];
 /** Only for displaying/resuming an existing locked snapshot, never PIN classification. */

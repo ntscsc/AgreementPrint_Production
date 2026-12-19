@@ -1,116 +1,125 @@
-Implement the following three client-requested corrections in the existing AgreementPrint.in codebase. These issues were identified during manual testing of the deployed website.
+# Implement Global Loading Screen and Render Cold-Start Handling
 
-### 1. Delivery Address Collection
+Implement this final UI and reliability improvement before deployment.
 
-Correct the Delivery Details page behaviour.
+Currently, when the Render backend becomes inactive and a customer performs an action such as Continue with Google, the browser sometimes displays Render's default server-starting screen. This creates an unprofessional user experience.
 
-- Initially, hide all delivery address input fields until an address option is selected.
-- Retain the four dropdown options: Owner Address, Tenant Address, Property Address and Custom Address.
-- When Owner, Tenant or Property Address is selected, directly reuse the corresponding address collected during agreement creation.
-- Display the selected address as a compact, clean, read-only text preview inside a subtle bordered container.
-- Do not display the selected address in editable textboxes.
-- Automatically reuse available recipient name and mobile number.
-- Collect only genuinely missing mandatory recipient or courier details separately.
-- Only when Custom Address is selected should the complete manual delivery address form appear.
-- Ensure switching between options correctly updates the delivery payload without retaining stale values.
-- Make the Select Delivery Address dropdown full-width and consistent with other form fields.
-- Fix the misplaced required asterisk in the Delivery Region label.
-- Ensure the confirmed delivery address is correctly reflected in the admin order details and FROM & TO PDF.
+Replace this behaviour with a consistent AgreementPrint.in loading experience throughout the application.
 
-Preserve existing delivery region pricing, fixed sender address, payment flow and backend validation. Do not guess missing address information.
+## 1. Global Loading Screen
 
-### 2. Customer Agreement Draft Preview
+Create a reusable full-screen loading component with:
 
-The existing text-based preview is acceptable, but improve its readability and stamp selection performance.
+- Pure white background.
+- Smooth, centered circular spinning animation.
+- Spinner colour matching the existing website gold/brown colour palette.
+- AgreementPrint.in branding below the spinner.
+- Small supporting text: "Please wait..."
+- Full viewport width and height.
+- Responsive alignment across mobile, tablet and desktop.
+- Accessible loading status and reduced-motion support.
 
-**Preview appearance:**
-- Add a subtle border around the entire agreement preview container using the existing website colour palette.
-- Add appropriate internal padding.
-- Introduce consistent spacing between paragraphs, introductory sections, numbered clauses, schedule of premises and witness sections.
-- Improve line height slightly for comfortable reading.
-- Apply these improvements to both English and Tamil previews across House Rental, Lease and Shop Rental Agreements.
-- Preserve the original agreement wording, clause numbering, formatting hierarchy and DRAFT — PREVIEW ONLY indicator.
-- Keep the Live Contract Ledger and surrounding layout unchanged.
-- Ensure responsive behaviour on mobile, tablet and desktop.
+Keep the design minimal and professional.
 
-**Stamp selection performance:**
-- The draft agreement preview must be completely independent of the ₹100 or ₹200 stamp paper selection.
-- Generate the denomination-independent text preview once for the current agreement content.
-- Switching between ₹100 and ₹200 must not regenerate, reload, refetch, remount or temporarily hide the agreement preview.
-- Eliminate the current 3–5 second visible delay when switching stamp denominations.
-- Update the selected stamp option and displayed pricing immediately, while safely persisting the selection.
-- Prevent stale responses or race conditions during rapid stamp switching.
-- Regenerate the preview only when actual agreement content changes.
-- Ensure the final checkout and generated agreement use the correct confirmed stamp denomination and server-validated pricing.
+Do not introduce external animation libraries or unnecessary dependencies.
 
-Do not reintroduce PDF rendering, LibreOffice, Chromium or PDF.js into the customer text preview workflow.
+## 2. Render Cold-Start Handling
 
-### 3. Admin Order Details — Agreement Preview and DOCX Download
+Inspect the existing API client, backend health endpoints, authentication flow and navigation architecture.
 
-**First-page spacing:**
-- The agreement preview in Admin → Order Details currently contains excessive blank space at the top of the first page.
-- Reduce the first-page top clearance to 80px equivalent (60pt in Word, approximately 2.12cm).
-- Ensure the total top clearance is not increased by additional blank paragraphs, oversized headers, stamp placeholders or duplicated spacing.
-- Preserve the required stamping space without retaining the current excessive blank area.
-- Apply the correction consistently to the admin preview and newly generated final Word documents.
-- Preserve appropriate margins on subsequent pages.
+Implement centralized backend readiness handling.
 
-**Editable Word download:**
-- The primary agreement download action currently downloads a PDF. The client requires an editable Microsoft Word document instead.
-- Replace the primary agreement download button with Download Agreement (.docx).
-- Download the actual generated editable DOCX file, not a PDF renamed with a .docx extension or a document containing rasterized page images.
-- Inspect and reuse the previously implemented agreement-word service, generation workflow, private storage and admin-only download mechanism instead of creating duplicate infrastructure.
-- Ensure the document contains the final verified agreement data, correct language, selected stamp denomination, custom rules and all applicable clauses.
-- The final document must not contain a DRAFT watermark.
-- Use the actual generated Word document as the source for the admin preview wherever applicable to maintain content consistency.
+- Detect when the Render backend is sleeping, starting or temporarily unavailable.
+- Display the custom loading screen while waiting for backend readiness.
+- Use the existing health endpoint with controlled polling, appropriate timeouts and bounded retries.
+- Handle temporary 502, 503, 504, network errors and unexpected Render HTML startup responses appropriately.
+- Prevent Render's default startup HTML from being displayed as an application page.
+- Automatically continue the original operation once the backend is ready, where safe.
+- Avoid duplicate API requests and concurrent readiness polling.
+- Do not retry non-idempotent operations blindly.
+- If the backend remains unavailable beyond a reasonable timeout, display a clean error message with a Retry option instead of an infinite spinner.
 
-**DOCX formatting quality:**
-- Maintain proper A4 page layout.
-- Ensure consistent paragraph spacing, line spacing, indentation and clause numbering.
-- Preserve correct English and Tamil fonts and Unicode text.
-- Maintain proper alignment of agreement titles, owner and tenant details, schedule of premises, signatures and witnesses.
-- Prevent overlapping text, clipping, unnecessary blank pages and excessive whitespace.
-- Ensure long agreement content flows naturally across pages.
-- Ensure the downloaded DOCX opens correctly in Microsoft Word and remains fully editable.
-- Apply these requirements to all 12 existing agreement combinations covering three agreement types, two languages and two stamp denominations.
+Do not implement continuous background polling or artificial keep-alive requests.
 
-Preserve historical paid agreements and their existing documents. Do not overwrite or regenerate historical legal documents silently. Where a historical order only has a PDF, retain a clearly labelled legacy PDF download rather than presenting it as DOCX.
+## 3. Google Authentication
 
-The admin FROM & TO courier label and customer Rent Receipt must continue downloading as PDF. Only the final agreement document download is being changed to DOCX.
+Pay particular attention to Continue with Google in customer login and signup.
 
-### Implementation Constraints
+Currently, direct navigation to the Render OAuth endpoint can expose the Render startup screen.
 
-- Inspect the existing implementation and identify the actual root causes before modifying anything.
-- Reuse existing components, services, APIs and document generation infrastructure.
-- Preserve all previously implemented client corrections.
-- Do not modify agreement legal wording.
-- Do not implement the pending Shop Lease Agreement.
-- Do not introduce unnecessary dependencies, refactoring or database migrations.
-- Preserve authentication, authorization, private document storage, payment verification, broker discounts, courier tracking and dynamic pricing.
-- Do not expose final editable agreement documents to customers.
-- Do not modify production database records or perform real payment transactions.
+Correct this flow:
 
-### Focused Verification
+- Immediately display the custom loading screen when Google authentication is initiated and backend readiness is pending.
+- Confirm that the backend is ready before navigating to the Google OAuth endpoint.
+- Preserve the existing popup-based authentication behaviour where applicable.
+- Handle browser popup restrictions correctly.
+- Prevent duplicate OAuth requests.
+- Preserve OAuth state validation, account linking security, callback handling and existing authentication protections.
+- Continue to the actual Google account selection screen once the backend is ready.
+- Handle cancelled authentication and errors gracefully.
 
-Conserve Codex usage by performing only targeted verification:
+Do not proxy, imitate or replace Google's authentication interface.
 
-- Frontend and backend production builds.
-- Backend TypeScript checks.
-- Delivery address selection and switching behaviour.
-- Confirm that stamp switching does not trigger preview regeneration or refetching.
-- Verify English and Tamil preview readability.
-- Verify actual DOCX download, editability, first-page top clearance and document alignment using representative English and Tamil agreements.
-- Check shared template compatibility across all 12 existing combinations.
-- Confirm historical PDF compatibility and unchanged courier label PDF downloads.
+## 4. Application-Wide Coverage
+
+Apply centralized cold-start handling wherever backend readiness is required, including:
+
+- Customer login and signup.
+- Google authentication.
+- Customer dashboard.
+- Admin login and dashboard.
+- Agreement creation and draft restoration.
+- Information collection.
+- Agreement preview.
+- Checkout and payment initialization.
+- Order history and tracking.
+- Admin order details.
+- Agreement DOCX downloads.
+- Courier PDF downloads.
+- Rent Receipt generation.
+- Broker and pricing management.
+- Shop Lease Agreement workflow.
+
+Use the full-screen loader specifically for backend startup or blocking application initialization.
+
+Preserve existing lightweight button loaders and section-level loading states for normal API requests.
+
+Do not show the full-screen loader for every routine API call, autosave or stamp denomination change.
+
+## 5. Safety and Performance
+
+- Preserve entered form data during backend startup.
+- Prevent duplicate submissions, orders and payment attempts.
+- Never automatically repeat payment creation or verification requests without existing idempotency safeguards.
+- Preserve instant stamp switching and denomination-independent previews.
+- Prevent loading screen flickering during fast requests.
+- Ensure the loading screen disappears correctly after success, failure, cancellation or timeout.
+- Keep the frontend usable when backend-dependent functionality is not required.
+- Do not change existing business logic, database schema, pricing, document generation or payment configuration.
+- Preserve all previously implemented corrections, including Shop Lease Agreement.
+
+## 6. Focused Verification
+
+Verify the following using simulated cold-start responses and controlled delays:
+
+- Backend already active.
+- Backend initially unavailable and subsequently ready.
+- Render HTML startup response.
+- Google OAuth initiation during cold start.
+- Successful continuation after backend readiness.
+- Timeout and Retry behaviour.
+- Multiple simultaneous requests.
+- Form data preservation.
+- Prevention of duplicate submissions and payments.
+- Responsive loading screen at 320px, 768px and 1366px.
+- Frontend production build.
+- Backend build and TypeScript checks if backend files are modified.
 - Git whitespace checks.
 
-Do not run the complete regression suite at this stage.
+Do not run the complete regression suite.
 
-Do not stage, commit, push or deploy any changes.
+Do not modify production records or perform real payment transactions.
 
-Return only a concise implementation summary containing:
-1. Root causes identified.
-2. Corrections implemented.
-3. Files modified.
-4. Verification results.
-5. Remaining issues or unverified functionality.
+Do not stage, commit, push or deploy.
+
+Return a concise report containing the root cause, implementation details, files modified, verification results and remaining limitations.

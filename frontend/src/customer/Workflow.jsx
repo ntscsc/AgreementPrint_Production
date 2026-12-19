@@ -2,6 +2,7 @@ import { collectionLabels } from "./collection-steps.js";
 ﻿import React, { useEffect, useRef, useState } from "react";
 import { request } from "./api.js";
 import { Shell, useProfile, Icon } from "./Pages.jsx";
+import { label } from "../shared/Operations.jsx";
 import "./workflow.css";
 import {
   CUSTOMER_SUPPORT_EMAIL,
@@ -15,6 +16,7 @@ const config = {
     detail: "houseRentalDetails",
   },
   lease: { title: "Lease Agreement", code: "LEASE", detail: "leaseDetails" },
+  "shop-lease": { title: "Shop Lease Agreement", code: "SHOP_LEASE", detail: "shopLeaseDetails" },
   "shop-rental": {
     title: "Shop Rental Agreement",
     code: "SHOP_RENTAL",
@@ -1214,7 +1216,7 @@ export function AgreementPreview({ type, agreementId }) {
   const checkoutLocked = order && order.status !== "PENDING_PAYMENT";
   const a = custom ? loaded.agreement : metadata,
     details = a?.[cfg.detail] || {},
-    fields = custom
+    fields = custom || type === "shop-lease"
       ? []
       : sectionsFor(type === "house-rental" ? "shop-rental" : type)
           .flatMap((s) => s[1])
@@ -1235,7 +1237,22 @@ export function AgreementPreview({ type, agreementId }) {
           ["Customer", customer?.fullName],
           ["Instructions", details.description],
         ]
-      : [
+      : type === "shop-lease"
+        ? [
+            ["Property type", "Commercial shop"],
+            ["Agreement language", label(details.agreementLanguage)],
+            ["Owner", details.lessorName], ["Owner contact", details.lessorContact],
+            ["Tenant", details.lesseeName], ["Tenant contact", details.lesseeContact],
+            ["Shop / business name", details.shopName], ["Shop address", details.shopAddress],
+            ["Business purpose", details.permittedUse],
+            ["Lease advance", details.leaseAmount != null ? money(details.leaseAmount) : null],
+            ["Lease duration (months)", details.durationMonths],
+            ["Start date", details.startDate?.slice(0, 10)], ["End date", details.endDate?.slice(0, 10)],
+            ["Electricity charges paid by", label(details.electricityResponsibility)],
+            ["Notice period (months)", details.noticePeriodMonths],
+            ["Owner parent / spouse", details.ownerParentName], ["Tenant parent / spouse", details.tenantParentName],
+          ].filter(([, value]) => value != null && value !== "")
+        : [
           ...fields.map((f) =>
             details.durationMonths != null && ["leasePeriodYears", "leasePeriodMonths"].includes(f[0])
               ? ["Tenancy Duration (months)", details.durationMonths]
@@ -1300,7 +1317,7 @@ export function AgreementPreview({ type, agreementId }) {
                 <button
                   key={o.code}
                   type="button"
-                  disabled={checkoutLocked || pricing?.frozen}
+                  disabled={checkoutLocked || pricing?.frozen || pricing?.awaitingShopLeaseApproval}
                   aria-pressed={displayedPricing?.stampPaper?.code === o.code}
                   onClick={() => select(o)}
                 >
@@ -1318,8 +1335,9 @@ export function AgreementPreview({ type, agreementId }) {
             </div>
             {!options.length && (
               <p className="flow-note">
-                No stamp options are currently available for this agreement
-                type.
+                {pricing?.awaitingShopLeaseApproval
+                  ? "Shop Lease checkout is awaiting wording and pricing approval."
+                  : "No stamp options are currently available for this agreement type."}
               </p>
             )}
             <div className="flow-columns">

@@ -47,6 +47,10 @@ const DETAIL_KEYS: Record<Exclude<AgreementTypeCode, 'CUSTOMIZED_LEGAL'>, string
     'startDate',
     'endDate',
   ],
+  SHOP_LEASE: [
+    'shopAddress', 'shopName', 'permittedUse', 'lessorName', 'lessorContact', 'lesseeName',
+    'lesseeContact', 'leaseAmount', 'startDate', 'endDate',
+  ],
   SHOP_RENTAL: [
     'shopAddress',
     'shopArea',
@@ -78,7 +82,7 @@ export const buildTemplateValues = (agreement: AgreementFull): Record<string, Va
         ? agreement.leaseDetails
         : code === 'SHOP_RENTAL'
           ? agreement.shopRentalDetails
-          : null;
+          : code === 'SHOP_LEASE' ? agreement.shopLeaseDetails : null;
   if (details && code !== 'CUSTOMIZED_LEGAL') {
     const record = details as unknown as Record<string, unknown>;
     for (const key of [

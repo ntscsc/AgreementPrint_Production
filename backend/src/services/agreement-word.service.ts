@@ -1,3 +1,4 @@
+import { assertShopLeaseLanguage } from '../config/shop-lease';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -35,6 +36,8 @@ interface WordPlan {
 export async function freezeAgreementWord(agreement: AgreementFull, stampValue: number | null) {
   if (agreement.agreementType.code === 'CUSTOMIZED_LEGAL') return undefined;
   const details = agreementDetails(agreement);
+  if (agreement.agreementType.code === 'SHOP_LEASE')
+    assertShopLeaseLanguage(details.agreementLanguage as string | null);
   // Pre-existing completed agreements retain their historical workflow.
   if (!details.wordParticulars) return undefined;
   const selected = await resolveClientTemplate(

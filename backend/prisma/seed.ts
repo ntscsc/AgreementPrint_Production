@@ -18,6 +18,7 @@ const AGREEMENT_TYPES = [
   { code: 'HOUSE_RENTAL', name: 'House Rental Agreement', displayOrder: 1 },
   { code: 'LEASE', name: 'Lease Agreement', displayOrder: 2 },
   { code: 'SHOP_RENTAL', name: 'Shop Rental Agreement', displayOrder: 3 },
+  { code: 'SHOP_LEASE', name: 'Shop Lease Agreement', displayOrder: 5 },
   { code: 'CUSTOMIZED_LEGAL', name: 'Customized Legal Agreement', displayOrder: 4 },
 ];
 
