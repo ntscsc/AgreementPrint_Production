@@ -1,4 +1,4 @@
-let task, readyUntil = 0;
+let task, foreground, readyUntil = 0;
 let state = { loading: false, error: null };
 const listeners = new Set();
 export const subscribeReadiness = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
@@ -7,16 +7,28 @@ const publish = (next) => { state = next; listeners.forEach((listener) => listen
 const base = () => (import.meta.env?.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function ensureBackendReady(force = false) {
-  if (task) return task;
+export function ensureBackendReady(force = false, background = false) {
+  if (task) {
+    if (!background) foreground = true;
+    return task;
+  }
   if (!force && Date.now() < readyUntil) return Promise.resolve();
+  foreground = !background;
   task = (async () => {
-    const show = setTimeout(() => publish({ loading: true, error: null }), 450);
-    const deadline = Date.now() + 65000;
+    const started = Date.now();
+    const show = setInterval(() => {
+      if (!foreground) return;
+      const seconds = Math.floor((Date.now() - started) / 1000);
+      const message = seconds < 15 ? "Connecting to the service…" :
+        "Waiting for the service and database to become ready (" + seconds + " of 180 seconds)…";
+      publish({ loading: true, error: null, message });
+    }, 500);
+    let backoff = 1500;
+    const deadline = Date.now() + 180000;
     try {
       while (Date.now() < deadline) {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), Math.min(6000, deadline - Date.now()));
+        const timeout = setTimeout(() => controller.abort(), Math.min(12000, deadline - Date.now()));
         try {
           const response = await fetch(base() + "/health/ready", { signal: controller.signal, cache: "no-store" });
           if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
@@ -29,14 +41,15 @@ export function ensureBackendReady(force = false) {
           }
         } catch { /* A sleeping instance may not accept connections yet. */ }
         finally { clearTimeout(timeout); }
-        await delay(Math.min(1500, Math.max(0, deadline - Date.now())));
+        await delay(Math.min(backoff, Math.max(0, deadline - Date.now())));
+        backoff = Math.min(5000, backoff * 1.5);
       }
       throw new Error("The service is taking longer than expected to start. Please retry.");
     } catch (error) {
-      publish({ loading: false, error: error.message });
+      if (foreground) publish({ loading: false, error: error.message });
       throw error;
-    } finally { clearTimeout(show); }
-  })().finally(() => { task = null; });
+    } finally { clearInterval(show); }
+  })().finally(() => { task = null; foreground = false; });
   return task;
 }
 export function dismissReadiness() { publish({ loading: false, error: null }); }

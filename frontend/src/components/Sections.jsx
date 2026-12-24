@@ -1,6 +1,6 @@
 ﻿import React from "react";
 import { getAccessToken } from "../customer/api.js";
-import { useShopLeaseAvailability } from "../customer/shop-lease.js";
+import { usePublicShopLeaseAvailability } from "../customer/shop-lease.js";
 const steps = [
   ["Choose Agreement", "Rental or Lease."],
   [
@@ -73,7 +73,7 @@ export function HowItWorks() {
   );
 }
 export function Agreements({ notify }) {
-  const { languages } = useShopLeaseAvailability();
+  const { languages } = usePublicShopLeaseAvailability();
   return (
     <section className="agreements section" id="agreements">
       <div className="container">

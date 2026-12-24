@@ -402,7 +402,7 @@ export function Checkout({ agreementId }) {
                   ? { deliveryAddressSource: delivery.deliveryAddressSource }
                   : {}),
                 ...Object.fromEntries(
-                  [...senderFields, ...deliveryFields].map((key) => [
+                  deliveryFields.map((key) => [
                     key,
                     (delivery[key] || "").trim(),
                   ]),

@@ -1,7 +1,19 @@
 import { useApi } from "../shared/Operations.jsx";
+import { ensureBackendReady } from "../shared/backend-readiness.js";
+import { request } from "./api.js";
 
-export function useShopLeaseAvailability(enabled = true) {
-  const { data, loading, error } = useApi(enabled ? "/agreement-types" : null);
+async function publicAvailability(path, options) {
+  await ensureBackendReady(false, true);
+  options.signal.throwIfAborted();
+  return request(path, options);
+}
+
+export function useShopLeaseAvailability(enabled = true, client = request) {
+  const { data, loading, error } = useApi(enabled ? "/agreement-types" : null, client);
   const type = data?.agreementTypes?.find(({ code }) => code === "SHOP_LEASE");
   return { languages: type?.languages ?? ["TAMIL", "ENGLISH"], loading, error };
+}
+
+export function usePublicShopLeaseAvailability() {
+  return useShopLeaseAvailability(true, publicAvailability);
 }
