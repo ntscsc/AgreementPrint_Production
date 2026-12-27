@@ -5,12 +5,11 @@ export const collectionSections = [
   "property",
   "terms",
   "additional",
-  "custom-rules",
   "review",
 ];
 export const collectionLabels = [
   "Agreement", "Owner", "Tenant", "Property", "Rental Terms", "Additional Details",
-  "Custom Rules", "Review", "Preview & Stamp",
+  "Review", "Preview & Stamp",
 ];
 export const reviewStep = collectionSections.indexOf("review");
 const legacySections = [
@@ -25,6 +24,7 @@ const legacySections = [
 export function collectionStep(search) {
   const params = new URLSearchParams(search);
   const section = params.get("section");
+  if (section === "custom-rules") return reviewStep;
   if (section) return Math.max(0, collectionSections.indexOf(section));
   const oldIndex = Math.max(
     0,

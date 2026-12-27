@@ -23,13 +23,14 @@ export function validateShopLease(details: ShopLeaseAgreementDetails | null): Va
   for (const [field, label] of [
     ['lessorName', 'Owner name'], ['lesseeName', 'Tenant name'],
     ['ownerAddress', 'Owner residential address'], ['tenantAddress', 'Tenant residential address'],
-    ['permittedUse', 'Business purpose'], ['doorNumber', 'Door number'], ['street', 'Street'],
+    ['doorNumber', 'Door number'],
+    ['street', 'Street'],
     ['locality', 'Area'], ['city', 'City / Town / District'], ['state', 'State'], ['pincode', 'PIN code'],
   ] as const) {
     if (!details[field]?.trim()) issues.push({ field, message: label + ' is required.' });
   }
   for (const [field, label] of [['lessorContact', 'Owner'], ['lesseeContact', 'Tenant']] as const) {
-    if (!details[field] || !isValidMobileNumber(details[field]))
+    if ((field === 'lessorContact' || details[field]) && !isValidMobileNumber(details[field] ?? ''))
       issues.push({ field, message: 'Enter a valid ' + label.toLowerCase() + ' mobile number.' });
   }
   if (!shopLeaseLanguages().some((language) => language === details.agreementLanguage))

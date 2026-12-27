@@ -1,3 +1,4 @@
+import { FIXED_SENDER } from '../src/config/fixed-sender';
 import { reviewedCheckout } from './helpers/reviewed-checkout';
 import request from 'supertest';
 import app from '../src/app';
@@ -114,9 +115,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
       .send(await reviewedCheckout(token, { agreementId: id, ...completeDeliveryPayload }))
       .expect(201);
     const orderId = created.body.data.order.id;
-    expect(created.body.data.order.senderMobile).toBe(
-      (await prisma.customer.findUniqueOrThrow({ where: { id: customerId } })).mobile,
-    );
+    expect(created.body.data.order).toMatchObject(FIXED_SENDER);
     expect(created.body.data.order.deliveryConfirmedAt).toBeTruthy();
     const changed = await request(app)
       .post('/api/v1/orders')
@@ -140,7 +139,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
       .set(auth(admin))
       .expect(200);
     expect(adminResult.body.data.order.deliveryAddress).toBe('25, தமிழ் தெரு');
-    expect(adminResult.body.data.order.senderName).toBe('Test Customer');
+    expect(adminResult.body.data.order).toMatchObject(FIXED_SENDER);
     expect(
       await prisma.houseRentalAgreementDetails.findUniqueOrThrow({ where: { agreementId: id } }),
     ).toEqual(before);
@@ -221,24 +220,17 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
       .send({ orderId: historical.id })
       .expect(201);
   });
-  it('requires missing customer address before creating an order and preserves its saved snapshot', async () => {
+  it('uses the server sender even when omitted and rejects sender overrides on retry', async () => {
     const id = await agreement();
     const { senderAddress: omitted, ...withoutAddress } = completeDeliveryPayload;
     expect(omitted).toBeTruthy();
-    const rejected = await request(app)
-      .post('/api/v1/orders')
-      .set(auth(token))
-      .send(await reviewedCheckout(token, { agreementId: id, ...withoutAddress }))
-      .expect(400);
-    expect(rejected.body.error.code).toBe('INCOMPLETE_SENDER_DETAILS');
-    expect(await prisma.order.count({ where: { agreementId: id } })).toBe(0);
     const placed = await request(app)
       .post('/api/v1/orders')
       .set(auth(token))
-      .send(await reviewedCheckout(token, { agreementId: id, ...completeDeliveryPayload }))
+      .send(await reviewedCheckout(token, { agreementId: id, ...withoutAddress }))
       .expect(201);
     const saved = placed.body.data.order;
-    expect(saved.senderAddress).toBe(completeDeliveryPayload.senderAddress);
+    expect(saved).toMatchObject(FIXED_SENDER);
     expect(saved.senderAddress).not.toBe(saved.deliveryAddress);
     const customer = await prisma.customer.findUniqueOrThrow({ where: { id: customerId } });
     await prisma.customer.update({
@@ -275,9 +267,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
       .set(auth(token))
       .send(await reviewedCheckout(token, { agreementId: id, ...completeDeliveryPayload }))
       .expect(201);
-    expect(result.body.data.order.senderMobile).toBe('+919876543210');
-    expect(result.body.data.order.senderName).toBe(original.fullName);
-    expect(result.body.data.order.senderAddress).toBe(completeDeliveryPayload.senderAddress);
+    expect(result.body.data.order).toMatchObject(FIXED_SENDER);
     await prisma.customer.update({
       where: { id: customerId },
       data: { googleId: null, mobile: original.mobile },
@@ -312,7 +302,16 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
       )
       .expect(201);
     const order = created.body.data.order;
-    expect(order.senderName).toBe('Test Customer');
+    expect(order).toMatchObject(FIXED_SENDER);
+    const detail = await request(app)
+      .get(`/api/v1/admin/orders/${order.id}`)
+      .set(auth(admin))
+      .expect(200);
+    expect(detail.body.data.order.hasFixedSender).toBe(true);
+    await request(app)
+      .get(`/api/v1/admin/orders/${order.id}/courier-label`)
+      .set(auth(admin))
+      .expect(200);
     await prisma.order.update({ where: { id: order.id }, data: { senderAddress: null } });
     const url = `/api/v1/admin/orders/${order.id}/courier-label`;
     await request(app).get(url).expect(401);
@@ -323,7 +322,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
       .set(auth(admin))
       .send({
         senderName: order.senderName,
-        senderMobile: order.senderMobile,
+        senderMobile: '9876543210',
         senderAddress:
           '12, \u0ba4\u0bae\u0bbf\u0bb4\u0bcd Street, ' +
           '\u0ba4\u0bae\u0bbf\u0bb4\u0bcd Road '.repeat(15),
@@ -337,6 +336,7 @@ describe('Confirmed sender and recipient delivery snapshots', () => {
     expect(label.headers['content-disposition']).toContain(order.orderNumber);
     const fs = await import('fs/promises');
     const path = await import('path');
+    await fs.mkdir(path.resolve(__dirname, '../../.verify/courier-label'), { recursive: true });
     await fs.writeFile(
       path.resolve(__dirname, '../../.verify/courier-label/tamil-long-label.pdf'),
       label.body,

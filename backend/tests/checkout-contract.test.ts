@@ -1,3 +1,4 @@
+import { FIXED_SENDER } from '../src/config/fixed-sender';
 import { reviewedCheckout } from './helpers/reviewed-checkout';
 import request from 'supertest';
 import app from '../src/app';
@@ -52,7 +53,7 @@ describe('Checkout contact snapshots and courier labels across all agreement typ
     await prisma.$disconnect();
   });
   it.each(['house-rental', 'lease', 'shop-rental', 'customized-legal'])(
-    '%s saves independent sender and destination, verifies payment and downloads a PDF',
+    '%s saves the fixed sender and independent destination, verifies payment and downloads a PDF',
     async (type) => {
       let created;
       if (type === 'customized-legal')
@@ -153,8 +154,7 @@ describe('Checkout contact snapshots and courier labels across all agreement typ
           .send(await reviewedCheckout(token, { agreementId: id, ...destination }))
           .expect(201)
       ).body.data.order;
-      expect(order.senderAddress).toBe(destination.senderAddress);
-      expect(order.senderName).toBe('Test Customer');
+      expect(order).toMatchObject(FIXED_SENDER);
       expect(order.recipientMobile).toBe('+919876543210');
       const retry = (
         await request(app)

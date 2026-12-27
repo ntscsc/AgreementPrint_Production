@@ -261,6 +261,19 @@ describe('Lease Agreement Information Collection', () => {
         .post('/api/v1/agreements/lease')
         .set('Authorization', `Bearer ${customer1Token}`)
         .send({
+          agreementLanguage: 'ENGLISH',
+          doorNumber: '12',
+          street: 'Test Street',
+          locality: 'Test Area',
+          city: 'Chennai',
+          state: 'Tamil Nadu',
+          pincode: '600001',
+          ownerAddress: '12 Test Street',
+          tenantAddress: '14 Test Street',
+          electricityResponsibility: 'TENANT',
+          noticePeriodMonths: 1,
+          reviewConfirmed: true,
+          wordParticulars: { ownerTitle: 'Ms', tenantTitle: 'Mr', paintingDeduction: 0 },
           propertyAddress: '789 Business Park, City',
           propertyType: 'office space',
           lessorName: 'Lessor Corp',

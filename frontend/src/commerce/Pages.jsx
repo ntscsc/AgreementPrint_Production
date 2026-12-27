@@ -416,18 +416,10 @@ export function Checkout({ agreementId }) {
           "Pricing changed. Review the updated total before payment.",
         );
       }
-      const result = await payOrder(order.id, customer);
-      if (result.status === "DISMISSED") {
-        setError(
-          "Payment was not completed. Your order is saved; you can retry.",
-        );
-        return;
-      }
-      if (result.status === "FAILED") {
-        setError(
-          "Payment failed. Your order is saved; please retry when ready.",
-        );
-        return;
+      try {
+        await payOrder(order.id, customer);
+      } catch {
+        // A lost callback or initiation response requires an authoritative check.
       }
       go(`/customer/orders/${order.id}/payment`);
     } catch (e) {
@@ -660,13 +652,51 @@ export function Checkout({ agreementId }) {
 export function PaymentResult({ orderId }) {
   const customer = useProfile(),
     state = useApi(`/orders/${orderId}`),
-    order = state.data?.order,
-    paid = paidOrder(order),
-    last = order?.payments?.[0];
+    order = state.data?.order?.id === orderId ? state.data.order : null,
+    paid = paidOrder(order);
+  const [status, setStatus] = useState("PENDING");
+  const [revision, refresh] = useState(0);
+  useEffect(() => {
+    if (paid || order?.status !== "PENDING_PAYMENT") return;
+    setStatus("PENDING");
+    let timer, stopped = false, attempts = 0;
+    async function check() {
+      try {
+        const result = await request("/payments/razorpay/status", { method: "POST", body: { orderId } });
+        if (stopped) return;
+        if (result.status === "LOCKED") {
+          const current = await request("/orders/" + orderId);
+          if (stopped) return;
+          if (current.order.status === "PENDING_PAYMENT" && !paidOrder(current.order)) {
+            setStatus("UNAVAILABLE");
+            return;
+          }
+          state.reload();
+          return;
+        }
+        if (result.status === "FAILED" || (result.status === "READY" && !sessionStorage.getItem("payment-pending:" + orderId))) {
+          sessionStorage.removeItem("payment-pending:" + orderId);
+          setStatus(result.status);
+          return;
+        }
+        setStatus("PENDING");
+      } catch {
+        if (stopped) return;
+        const snapshot = await request("/orders/" + orderId).catch(() => null);
+        if (stopped) return;
+        if (paidOrder(snapshot?.order)) { state.reload(); return; }
+        setStatus("UNAVAILABLE");
+      }
+      if (++attempts < 8) timer = setTimeout(check, Math.min(10000, attempts * 2500));
+    }
+    check();
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [orderId, order?.status, paid, revision, state.reload]);
   return (
     <Shell workflow customer={customer}>
       <main className="ops-main result-page">
         <div className="ops-result-card">
+          {state.error && <p role="alert">We are unable to confirm your payment at the moment. Please check your order status before trying again.</p>}
           <Remote state={state}>
             {order && (
               <>
@@ -694,14 +724,18 @@ export function PaymentResult({ orderId }) {
                     ? "Payment Successful"
                     : order.status === "CANCELLED"
                       ? "Order Cancelled"
-                      : last?.status === "FAILED"
-                        ? "Payment Failed"
+                      : status === "FAILED"
+                        ? "Payment Unsuccessful"
                         : "Payment Pending"}
                 </h1>
                 <p>
                   {paid
-                    ? "Your order has been received. NetTimeSystems will process your agreement."
-                    : "The backend has not confirmed payment for this order."}
+                    ? "Payment successful. Your order has been confirmed."
+                    : order.status === "CANCELLED" ? "Check the order details or contact support."
+                    : status === "FAILED" ? "Payment unsuccessful. You may retry your payment."
+                    : status === "UNAVAILABLE" ? "We are unable to confirm your payment at the moment. Please check your order status before trying again."
+                    : status === "READY" ? "Checkout is available."
+                    : "We are verifying your payment. Please do not make another payment."}
                 </p>
                 <div className="ops-note">
                   <Pairs
@@ -711,7 +745,7 @@ export function PaymentResult({ orderId }) {
                         "Payment Status",
                         <Badge
                           value={
-                            paid ? "COMPLETED" : last?.status || order.status
+                            paid ? "COMPLETED" : status === "FAILED" ? "FAILED" : "PENDING"
                           }
                         />,
                       ],
@@ -728,7 +762,7 @@ export function PaymentResult({ orderId }) {
                 >
                   Track Order →
                 </a>
-                {!paid && order.status === "PENDING_PAYMENT" && (
+                {!paid && ["READY", "FAILED"].includes(status) && order.status === "PENDING_PAYMENT" && (
                   <a
                     className="ops-back"
                     href={`/customer/agreements/${order.agreement.id}/payment`}
@@ -737,8 +771,8 @@ export function PaymentResult({ orderId }) {
                     Return to Payment
                   </a>
                 )}
-                <button className="ops-link" onClick={state.reload}>
-                  Refresh Payment Status
+                <button className="ops-link" onClick={() => { setStatus("PENDING"); state.reload(); refresh(n => n + 1); }}>
+                  Check Payment Status
                 </button>
                 <PolicyReferences payment />
               </>
@@ -876,7 +910,7 @@ export function OrderTracking({ orderId }) {
                         value={
                           paidOrder(order)
                             ? "COMPLETED"
-                            : order.payments?.[0]?.status || "PENDING"
+                            : order.status === "PENDING_PAYMENT" ? "PENDING" : order.payments?.[0]?.status || "PENDING"
                         }
                       />,
                     ],
@@ -1053,10 +1087,10 @@ export function OrderTracking({ orderId }) {
                       {order.status === "PENDING_PAYMENT" && (
                         <a
                           className="ops-primary"
-                          href={`/customer/agreements/${order.agreement.id}/payment`}
+                          href={`/customer/orders/${order.id}/payment`}
                           data-route
                         >
-                          Continue Payment →
+                          Check Payment Status →
                         </a>
                       )}
                     </section>

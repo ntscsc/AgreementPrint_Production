@@ -43,6 +43,7 @@ export const paymentRoutes = Router();
 paymentRoutes.post('/razorpay/webhook', paymentController.webhook);
 paymentRoutes.use(requireCustomerAuth);
 paymentRoutes.get('/', validate(listQuerySchema), paymentController.list);
+paymentRoutes.post('/razorpay/status', validate(initiatePaymentSchema), paymentController.status);
 paymentRoutes.post('/razorpay/order', validate(initiatePaymentSchema), paymentController.initiate);
 paymentRoutes.post('/razorpay/verify', validate(verifyPaymentSchema), paymentController.verify);
 paymentRoutes.post('/razorpay/failure', validate(paymentFailureSchema), paymentController.failure);

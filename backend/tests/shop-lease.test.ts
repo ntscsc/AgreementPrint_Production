@@ -46,6 +46,14 @@ describe('Shop Lease document content', () => {
     for (const stamp of [100, 200]) {
       const { bytes, template } = await resolveClientTemplate('SHOP_LEASE', language, stamp);
       const replacements = buildClientReplacements(template, { ...base, endDate: '2028-02-29' });
+        const optional = buildClientReplacements(template, {
+          ...base,
+          permittedUse: '',
+          lesseeContact: '',
+          endDate: '2028-02-29',
+        });
+        const blank = await populateAgreement(bytes, optional, { textOnly: true });
+        expect(blank.paragraphs.map((p) => p.text).join(' ')).not.toMatch(/{{|}}|“”/);
       const options = { customRules: base.wordParticulars.customRules };
       const { paragraphs } = await populateAgreement(bytes, replacements, { ...options, textOnly: true });
       const final = await populateAgreement(bytes, replacements, { ...options, finalWordLayout: true });

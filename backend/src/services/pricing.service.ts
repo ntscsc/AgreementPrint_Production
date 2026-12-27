@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 /** Authoritative versioned agreement and delivery pricing. All arithmetic uses Decimal. */
 
 import { Prisma, StampPaperOption } from '@prisma/client';
@@ -165,7 +166,26 @@ export class PricingService {
     if (total.gt('9999999.99'))
       throw new AppError('Total exceeds supported payment amount', 400, 'INVALID_ORDER_AMOUNT');
     const quotationVersion = details?.quotationVersion ?? 0;
-    const reviewToken = `${revision.version}:${quotationVersion}:${option?.id || 'none'}:${region?.region || 'pending'}:${total.toFixed(2)}:${broker ? revision.configuration.agentCodeDiscountPaise : 0}`;
+    // The agreement itself changes status between quote and checkout; the detail
+    // rows remain stable on submission. Bind consent to their actual saved version.
+    const structured =
+      agreementId && !customized
+        ? await db.agreement.findUnique({
+            where: { id: agreementId },
+            select: {
+              houseRentalDetails: true,
+              leaseDetails: true,
+              shopRentalDetails: true,
+              shopLeaseDetails: true,
+            },
+          })
+        : null;
+    const revisionHash = structured
+      ? createHash('sha256').update(JSON.stringify(structured)).digest('hex')
+      : '';
+    const reviewToken =
+      `${revision.version}:${quotationVersion}:${option?.id || 'none'}:${region?.region || 'pending'}:${total.toFixed(2)}:${broker ? revision.configuration.agentCodeDiscountPaise : 0}` +
+      (revisionHash ? ':' + revisionHash : '');
 
     return {
       currency: 'INR',

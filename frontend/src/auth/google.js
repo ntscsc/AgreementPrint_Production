@@ -66,8 +66,6 @@ export function startGoogle({ onSuccess, onError, onFinish }) {
   };
   void (async () => {
     try {
-      await ensureBackendReady(true);
-      if (closed || popup.closed) { cleanup(); return; }
       // Navigate the popup itself so the nonce cookie is set first-party.
       // No cross-site fetch or third-party cookie access is needed to start OAuth.
       let start = new URL(
@@ -77,6 +75,8 @@ export function startGoogle({ onSuccess, onError, onFinish }) {
       // A same-origin development proxy can use a callback on another port.
       // Discover that configured origin through the proxy, never cross-site AJAX.
       if (start.origin === window.location.origin) {
+        await ensureBackendReady(true);
+        if (closed || popup.closed) { cleanup(); return; }
         const { authorizationUrl } = await authRequest("/auth/customer/google");
         if (closed) return;
         const authorization = new URL(authorizationUrl);

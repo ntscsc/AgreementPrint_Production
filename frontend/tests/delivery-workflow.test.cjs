@@ -6,14 +6,15 @@ test.before(async () => {
   steps = await import("../src/customer/collection-steps.js");
 });
 test("old numbered links map semantically to the revised step order", () => {
-  const expected = [0, 3, 1, 2, 4, 5, 7];
+  const expected = [0, 3, 1, 2, 4, 5, 6];
   for (let old = 1; old <= 7; old++)
     assert.equal(steps.collectionStep("?step=" + old), expected[old - 1]);
-  for (let i = 0; i < 8; i++)
+  for (let i = 0; i < steps.collectionSections.length; i++)
     assert.equal(
       steps.collectionStep("?section=" + steps.collectionSections[i]),
       i,
     );
+  assert.equal(steps.collectionStep("?section=custom-rules"), steps.reviewStep);
   assert.equal(steps.collectionStep(""), 0);
   assert.equal(steps.collectionStep("?section=unknown"), 0);
 });
@@ -142,4 +143,26 @@ test("delivery region must be explicitly selected and never inferred from a PIN"
     delivery.recipientFromAgreement(agreement, "PROPERTY").deliveryRegion,
     undefined,
   );
+});
+
+test("courier particulars stay distinct from the property and optional tenant phone", () => {
+  const agreement = { houseRentalDetails: {
+    landlordName: "Test Owner", landlordContact: "9876543210",
+    tenantName: "Test Tenant", tenantContact: "", city: "Chennai",
+    state: "Tamil Nadu", pincode: "600001", doorNumber: "10", street: "Test Street",
+    ownerAddress: "Owner Street", tenantAddress: "Tenant Street",
+    wordParticulars: {
+      ownerCity: "Madurai", ownerState: "Tamil Nadu", ownerPincode: "625001",
+      tenantCity: "Salem", tenantState: "Tamil Nadu", tenantPincode: "636001",
+      propertyRecipient: "Test Recipient", propertyMobile: "9876543211",
+    },
+  }};
+  const owner = delivery.recipientFromAgreement(agreement, "OWNER");
+  assert.equal(owner.deliveryPincode, "625001");
+  const tenant = delivery.recipientFromAgreement(agreement, "TENANT");
+  assert.equal(tenant.deliveryCity, "Salem");
+  assert.ok(delivery.deliveryErrors(tenant).recipientMobile);
+  const property = delivery.recipientFromAgreement(agreement, "PROPERTY");
+  assert.equal(property.recipientName, "Test Recipient");
+  assert.equal(property.deliveryPincode, "600001");
 });

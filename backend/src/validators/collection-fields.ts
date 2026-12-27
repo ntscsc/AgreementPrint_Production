@@ -9,12 +9,34 @@ export const isValidAgreementText = (value: string): boolean =>
   });
 
 export const wordParticularsSchema = z.object({
-  ownerTitle: z.enum(['Mr', 'Mrs']).nullable().optional(),
-  tenantTitle: z.enum(['Mr', 'Mrs']).nullable().optional(),
+    ownerCity: z.string().trim().max(100).optional(),
+    ownerState: z.string().trim().max(100).optional(),
+    ownerPincode: z
+      .string()
+      .regex(/^(?:[1-9]\d{5})?$/)
+      .optional(),
+    tenantCity: z.string().trim().max(100).optional(),
+    tenantState: z.string().trim().max(100).optional(),
+    tenantPincode: z
+      .string()
+      .regex(/^(?:[1-9]\d{5})?$/)
+      .optional(),
+    propertyRecipient: z.string().trim().max(200).optional(),
+    propertyMobile: z
+      .string()
+      .regex(/^(?:\+?(?:91)?[6-9]\d{9})?$/)
+      .optional(),
+    ownerTitle: z.enum(['Mr', 'Mrs', 'Ms']).nullable().optional(),
+    tenantTitle: z.enum(['Mr', 'Mrs', 'Ms']).nullable().optional(),
+    annualIncrease: z.number().min(0).max(100).multipleOf(0.01).nullable().optional(),
   paintingDeduction: agreementMoneySchema.nullable().optional(),
   customRules: z.array(
     z.string().trim().max(3000).refine(isValidAgreementText, 'Use valid text in custom rules'),
-  ).max(12).transform((rules) => rules.filter(Boolean)).optional(),
+      )
+      .max(12)
+      .transform((rules) => rules.filter(Boolean))
+      .refine((rules) => new Set(rules).size === rules.length, 'Remove duplicate custom rules')
+      .optional(),
 }).strict();
 
 export const collectionFields = {

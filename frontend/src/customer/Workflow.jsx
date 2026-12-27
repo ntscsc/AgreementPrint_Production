@@ -41,15 +41,7 @@ const money = (value) =>
         style: "currency",
         currency: "INR",
       }).format(Number(value));
-const date = (value) =>
-  value
-    ? new Date(value).toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-    : "—";
+const date = (value) => value ? String(value).slice(0, 10).split("-").reverse().join("/") : "—";
 function useAgreement(type, id) {
   const [state, setState] = useState({
     loading: Boolean(id),
@@ -1113,6 +1105,9 @@ export function AgreementPreview({ type, agreementId }) {
     customer = useProfile(),
     loaded = useAgreement(type, custom ? agreementId : null);
   const [preview, setPreview] = useState(null),
+    [rules, setRules] = useState([]),
+    [rulesChanged, setRulesChanged] = useState(false),
+    [confirmedRules, setConfirmedRules] = useState(false),
     [metadata, setMetadata] = useState(null),
     [options, setOptions] = useState([]),
     [pricing, setPricing] = useState(null),
@@ -1152,6 +1147,10 @@ export function AgreementPreview({ type, agreementId }) {
       .then(([metadata, p, o, q]) => {
         if (c.signal.aborted) return;
         setMetadata((custom ? metadata : p).agreement ?? null);
+        const saved = p.agreement?.[cfg.detail]?.wordParticulars?.customRules ?? [];
+        setRules(saved);
+        setRulesChanged(false);
+        setConfirmedRules(false);
         setPreview(p.preview);
         setOptions(o.options);
         setPricing(q.pricing);
@@ -1219,7 +1218,7 @@ export function AgreementPreview({ type, agreementId }) {
     fields = custom || type === "shop-lease"
       ? []
       : sectionsFor(type === "house-rental" ? "shop-rental" : type)
-          .flatMap((s) => s[1])
+          .flatMap((s) => s[1]).filter(([key]) => key !== "premisesUsage")
           .map((f) =>
             type === "house-rental" && f[0] === "shopArea"
               ? ["propertyType", "Property type"]
@@ -1227,10 +1226,46 @@ export function AgreementPreview({ type, agreementId }) {
                 ? ["propertyAddress", "Property address"]
                 : f,
           );
+  const partyName = (party, value) => {
+    const title = details.wordParticulars?.[party + "Title"];
+    if (!title || !value) return value;
+    const prefix = details.agreementLanguage === "TAMIL"
+      ? { Mr: "திரு.", Mrs: "திருமதி.", Ms: "Ms. " }[title] : title + ". ";
+    return prefix + value.trim().replace(/^(?:(?:(?:Mr|Mrs|Ms)\b\.?|திரு\.|திருமதி\.|செல்வி\.)\s*)+/iu, "");
+  };
+  function changeRules(next) {
+    setRules(next);
+    setRulesChanged(true);
+    setConfirmedRules(false);
+  }
+  async function applyRules() {
+    if (lock.current) return;
+    if (a.id !== agreementId || a.status !== "DRAFT") return;
+    lock.current = true;
+    setBusy(true);
+    try {
+      const customRules = rules.map(text => text.trim()).filter(Boolean);
+      if (new Set(customRules).size !== customRules.length) throw new Error("Remove duplicate rules.");
+      await request("/agreements/" + type + "/" + agreementId, {
+        method: "PATCH",
+        body: {
+          wordParticulars: { ...details.wordParticulars, customRules },
+          reviewConfirmed: false,
+        },
+      });
+      go(route(type, agreementId) + "?section=review");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   const entries = [
     ["Document type", cfg.title],
     ["Reference", a?.referenceNumber],
     ["Status", a?.status],
+    ...(details.wordParticulars?.annualIncrease != null && type === "house-rental" && details.agreementLanguage === "ENGLISH" ? [["Annual Rent Increase", details.wordParticulars.annualIncrease + "%"]] : []),
     ...(custom
       ? [
           ["Document", preview?.sourceDocument?.originalFilename],
@@ -1241,13 +1276,13 @@ export function AgreementPreview({ type, agreementId }) {
         ? [
             ["Property type", "Commercial shop"],
             ["Agreement language", label(details.agreementLanguage)],
-            ["Owner", details.lessorName], ["Owner contact", details.lessorContact],
-            ["Tenant", details.lesseeName], ["Tenant contact", details.lesseeContact],
+            ["Owner", partyName("owner", details.lessorName)], ["Owner contact", details.lessorContact],
+            ["Tenant", partyName("tenant", details.lesseeName)], ["Tenant contact", details.lesseeContact],
             ["Shop / business name", details.shopName], ["Shop address", details.shopAddress],
             ["Business purpose", details.permittedUse],
             ["Lease advance", details.leaseAmount != null ? money(details.leaseAmount) : null],
             ["Lease duration (months)", details.durationMonths],
-            ["Start date", details.startDate?.slice(0, 10)], ["End date", details.endDate?.slice(0, 10)],
+            ["Start date", details.startDate?.slice(0, 10).split("-").reverse().join("/")], ["End date", details.endDate?.slice(0, 10).split("-").reverse().join("/")],
             ["Electricity charges paid by", label(details.electricityResponsibility)],
             ["Notice period (months)", details.noticePeriodMonths],
             ["Owner parent / spouse", details.ownerParentName], ["Tenant parent / spouse", details.tenantParentName],
@@ -1256,7 +1291,9 @@ export function AgreementPreview({ type, agreementId }) {
           ...fields.map((f) =>
             details.durationMonths != null && ["leasePeriodYears", "leasePeriodMonths"].includes(f[0])
               ? ["Tenancy Duration (months)", details.durationMonths]
-              : [f[1], display(f, details[f[0]])],
+              : [f[1], /^(landlord|lessor)Name$/.test(f[0]) ? partyName("owner", details[f[0]])
+                : /^(tenant|lessee)Name$/.test(f[0]) ? partyName("tenant", details[f[0]])
+                : display(f, details[f[0]])],
           ),
           ...[["Owner Parent / Spouse Name", details.ownerParentName], ["Tenant Parent / Spouse Name", details.tenantParentName]]
             .filter(([, value]) => value?.trim()),
@@ -1400,6 +1437,27 @@ export function AgreementPreview({ type, agreementId }) {
                   be provided during document processing.
                 </p>
               </section> : <AgreementText preview={preview} />}
+              {!custom && a.status === "DRAFT" && preview.mode === "AGREEMENT_TEXT" && (
+                <section className="flow-card collection-rules">
+                  <h3>Add Custom Rule in Agreement (Optional)</h3>
+                  {rules.map((rule, index) => (
+                    <div key={index}>
+                      <label>Rule {index + 1}
+                        <textarea rows={4} maxLength={3000} disabled={busy} value={rule}
+                          onChange={e => changeRules(rules.map((text, i) => i === index ? e.target.value : text))} />
+                      </label>
+                      <button type="button" disabled={busy} onClick={() => changeRules(rules.filter((_, i) => i !== index))}>Remove Rule</button>
+                    </div>
+                  ))}
+                  <button type="button" disabled={busy || rules.length >= 12} onClick={() => changeRules([...rules, ""])}>
+                    {rules.length ? "Add Another Rule" : "Add Rule"}
+                  </button>
+                  <button type="button" disabled={busy || !rulesChanged} onClick={applyRules}>Apply Rules</button>
+                  {rulesChanged ? <p>Apply your changes and confirm the revised agreement in Review.</p>
+                    : !!rules.length && <label><input type="checkbox" checked={confirmedRules}
+                      onChange={e => setConfirmedRules(e.target.checked)} /> I confirm the revised agreement shown above.</label>}
+                </section>
+              )}
               <Ledger
                 title={
                   custom ? "Customized Order Summary" : "Live Contract Ledger"
@@ -1442,7 +1500,7 @@ export function AgreementPreview({ type, agreementId }) {
                 <button
                   className="customer-button flow-full"
                   disabled={
-                    busy || pricing?.awaitingShopLeaseApproval ||
+                    busy || rulesChanged || (a.status === "DRAFT" && rules.length > 0 && !confirmedRules) || pricing?.awaitingShopLeaseApproval ||
                     (!custom && preview.mode !== "AGREEMENT_TEXT") ||
                     (!checkoutLocked && !pricing?.stampPaper)
                   }

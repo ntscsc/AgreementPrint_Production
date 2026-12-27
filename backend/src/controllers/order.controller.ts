@@ -1,3 +1,4 @@
+import paymentLogger from '../utils/logger';
 import { OrderStatus } from '@prisma/client';
 import { asyncHandler } from '../utils/async-handler';
 import { successResponse } from '../utils/apiResponse';
@@ -56,6 +57,15 @@ export const orderController = {
 };
 
 export const paymentController = {
+  status: asyncHandler(async (req, res) => {
+    const result = await paymentService.reconcileCustomer(getAuthCustomerId(req), req.body.orderId);
+    paymentLogger.info('Payment status checked', {
+      requestId: res.locals.requestId,
+      orderId: req.body.orderId,
+      outcome: result.status,
+    });
+    successResponse(res, 'Payment status checked', result);
+  }),
   initiate: asyncHandler(async (req, res) => {
     const checkout = await paymentService.initiate(getAuthCustomerId(req), req.body.orderId);
     successResponse(res, 'Payment initiated', { checkout }, 201);
@@ -93,6 +103,15 @@ export const paymentController = {
   webhook: asyncHandler(async (req, res) => {
     const signature = req.get('x-razorpay-signature');
     const result = await paymentService.handleWebhook(req.rawBody, signature);
+    paymentLogger.info('Payment webhook', {
+      requestId: res.locals.requestId,
+      handled: result.handled,
+      event: ['payment.authorized', 'payment.captured', 'payment.failed', 'order.paid'].includes(
+        result.event ?? '',
+      )
+        ? result.event
+        : 'other',
+    });
     successResponse(res, 'Webhook processed', result);
   }),
 };

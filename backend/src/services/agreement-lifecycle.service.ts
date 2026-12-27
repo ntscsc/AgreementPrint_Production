@@ -142,7 +142,6 @@ const validateCollection = (
 ): void => {
   if (!d.agreementLanguage) return;
   for (const field of [
-    'premisesUsage',
     'doorNumber',
     'street',
     'locality',
@@ -168,8 +167,10 @@ export const validateHouseRental = (d: HouseRentalAgreementDetails | null): Vali
   if (!d.agreementLanguage || d.landlordContact)
     requireContact(issues, 'landlordContact', d.landlordContact, 'Landlord contact');
   requireText(issues, 'tenantName', d.tenantName, 'Tenant name');
-  if (!d.agreementLanguage || d.tenantContact)
+  if (!d.agreementLanguage)
     requireContact(issues, 'tenantContact', d.tenantContact, 'Tenant contact');
+  else if (d.tenantContact && !isValidMobileNumber(d.tenantContact))
+    issues.push({ field: 'tenantContact', message: 'Enter a valid tenant mobile number' });
   if (!d.monthlyRent || d.monthlyRent.lte(0)) {
     issues.push({
       field: 'monthlyRent',
@@ -183,7 +184,12 @@ export const validateHouseRental = (d: HouseRentalAgreementDetails | null): Vali
       message: 'Lease period is required and must be greater than 0',
     });
   }
-  validateCommon(issues, d, periodMonths, 'durationMonths');
+  validateCommon(
+    issues,
+    d,
+    periodMonths,
+    d.durationMonths == null ? 'leasePeriodMonths' : 'durationMonths',
+  );
   validateCollection(issues, d);
   return issues;
 };
@@ -198,8 +204,10 @@ export const validateLease = (d: LeaseAgreementDetails | null): ValidationIssue[
   if (!d.agreementLanguage || d.lessorContact)
     requireContact(issues, 'lessorContact', d.lessorContact, 'Lessor contact');
   requireText(issues, 'lesseeName', d.lesseeName, 'Lessee name');
-  if (!d.agreementLanguage || d.lesseeContact)
-    requireContact(issues, 'lesseeContact', d.lesseeContact, 'Lessee contact');
+  if (!d.agreementLanguage)
+    requireContact(issues, 'lesseeContact', d.lesseeContact, 'Tenant contact');
+  else if (d.lesseeContact && !isValidMobileNumber(d.lesseeContact))
+    issues.push({ field: 'lesseeContact', message: 'Enter a valid tenant mobile number' });
   if (!d.leaseAmount || d.leaseAmount.lte(0)) {
     issues.push({
       field: 'leaseAmount',
@@ -231,8 +239,10 @@ export const validateShopRental = (d: ShopRentalAgreementDetails | null): Valida
   if (!d.agreementLanguage || d.landlordContact)
     requireContact(issues, 'landlordContact', d.landlordContact, 'Landlord contact');
   requireText(issues, 'tenantName', d.tenantName, 'Tenant name');
-  if (!d.agreementLanguage || d.tenantContact)
+  if (!d.agreementLanguage)
     requireContact(issues, 'tenantContact', d.tenantContact, 'Tenant contact');
+  else if (d.tenantContact && !isValidMobileNumber(d.tenantContact))
+    issues.push({ field: 'tenantContact', message: 'Enter a valid tenant mobile number' });
   if (!d.monthlyRent || d.monthlyRent.lte(0)) {
     issues.push({
       field: 'monthlyRent',
@@ -307,15 +317,16 @@ export class AgreementLifecycleService {
       if (!details.agreementLanguage)
         wordIssues.push({ field: 'agreementLanguage', message: 'Select the agreement language' });
       for (const [field, label] of [['ownerTitle', 'Owner title'], ['tenantTitle', 'Tenant title']] as const) {
-        if (!['Mr', 'Mrs'].includes(particulars?.[field] ?? ''))
+        if (!['Mr', 'Mrs', 'Ms'].includes(particulars?.[field] ?? ''))
           wordIssues.push({ field, message: `${label} is required` });
       }
       if (details.agreementLanguage === 'ENGLISH' && particulars?.paintingDeduction == null)
         wordIssues.push({ field: 'paintingDeduction', message: 'Enter the painting deduction, including zero if none' });
-      if (!details.electricityResponsibility)
+      if (
+        !details.electricityResponsibility &&
+        !(details.agreementLanguage === 'TAMIL' && agreement.agreementType.code === 'SHOP_RENTAL')
+      )
         wordIssues.push({ field: 'electricityResponsibility', message: 'Select who pays the electricity charges' });
-      if (details.agreementLanguage === 'TAMIL' && agreement.agreementType.code === 'SHOP_RENTAL' && !details.electricityDepositResponsibility)
-        wordIssues.push({ field: 'electricityDepositResponsibility', message: 'Select who pays the electricity deposit' });
       if (!details.noticePeriodMonths)
         wordIssues.push({ field: 'noticePeriodMonths', message: 'Enter the notice period in months' });
       if (agreement.agreementType.code !== 'LEASE' && !details.rentDueDay)
@@ -324,16 +335,6 @@ export class AgreementLifecycleService {
         requireText(wordIssues, 'shopName', details.shopName, 'Shop name');
         if (details.agreementLanguage === 'TAMIL') {
           if (!details.ownerAge) wordIssues.push({ field: 'ownerAge', message: 'Enter the owner’s age' });
-          requireText(wordIssues, 'permittedUse', details.permittedUse, 'Permitted business use');
-        }
-      }
-      if (agreement.agreementType.code !== 'LEASE' && !details.rentDueDay)
-        wordIssues.push({ field: 'rentDueDay', message: 'Enter the rent due day' });
-      if (agreement.agreementType.code === 'SHOP_RENTAL') {
-        requireText(wordIssues, 'shopName', details.shopName, 'Shop name');
-        if (details.agreementLanguage === 'TAMIL') {
-          if (!details.ownerAge) wordIssues.push({ field: 'ownerAge', message: 'Enter the owner’s age' });
-          requireText(wordIssues, 'permittedUse', details.permittedUse, 'Permitted business use');
         }
       }
     }

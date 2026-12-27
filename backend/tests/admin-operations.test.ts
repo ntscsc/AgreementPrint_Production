@@ -60,7 +60,7 @@ describe('Admin operations', () => {
       .set(auth(adminToken))
       .send({ name: 'Ramesh Agent', mobile: '9876500000', agentCode: 'ram-01', commissionRate: 5 });
     expect(created.status).toBe(201);
-    expect(created.body.data.broker.agentCode).toBe('RAM-01');
+    expect(created.body.data.broker.agentCode).toBe('ram-01');
     expect(created.body.data.broker.mobile).toBe('+919876500000');
     brokerId = created.body.data.broker.id;
 
@@ -74,6 +74,11 @@ describe('Admin operations', () => {
       .get('/api/v1/admin/brokers?search=ramesh')
       .set(auth(adminToken));
     expect(search.body.data.brokers).toHaveLength(1);
+    const byCode = await request(app)
+      .get('/api/v1/admin/brokers?search=RaM-01')
+      .set(auth(adminToken))
+      .expect(200);
+    expect(byCode.body.data.brokers).toMatchObject([{ id: brokerId, agentCode: 'ram-01' }]);
 
     const updated = await request(app)
       .patch(`/api/v1/admin/brokers/${brokerId}`)
@@ -194,11 +199,31 @@ describe('Admin operations', () => {
   });
 
   it('exposes an operational audit trail', async () => {
+    // Exercise both real admin actions independently of the broker CRUD scenario.
+    const created = await request(app)
+      .post('/api/v1/admin/brokers')
+      .set(auth(adminToken))
+      .send({
+        name: 'Audit Agent',
+        mobile: '9876500002',
+        agentCode: 'Audit_07-X',
+        commissionRate: 5,
+      })
+      .expect(201);
+    const broker = created.body.data.broker;
+    expect(broker.agentCode).toBe('Audit_07-X');
+    await request(app)
+      .patch(`/api/v1/admin/brokers/${broker.id}/status`)
+      .set(auth(adminToken))
+      .send({ isActive: false })
+      .expect(200);
     const logs = await request(app)
       .get('/api/v1/admin/activity-logs?entityType=BROKER')
       .set(auth(adminToken));
     expect(logs.status).toBe(200);
-    const actions = logs.body.data.logs.map((l: { action: string }) => l.action);
+    const actions = logs.body.data.logs
+      .filter((entry: { entityId: string }) => entry.entityId === broker.id)
+      .map((entry: { action: string }) => entry.action);
     expect(actions).toEqual(expect.arrayContaining(['BROKER_CREATED', 'BROKER_DEACTIVATED']));
   });
 

@@ -26,3 +26,12 @@
 @media (prefers-reduced-motion: reduce) {
   .global-loading-spinner { animation: none; }
 }
+
+.global-loading p { min-height: 4.5em; }
+@media (prefers-reduced-motion: no-preference) {
+  .global-loading p span { display: block; animation: message-fade 2s ease-in-out; }
+}
+@keyframes message-fade {
+  0%, 100% { opacity: 0; }
+  15%, 85% { opacity: 1; }
+}

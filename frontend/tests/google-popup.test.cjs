@@ -12,9 +12,9 @@ function setup(base = 'https://agreementprint-backend.onrender.com/api/v1', bloc
   } };
   let id = 0;
   const source = fs.readFileSync(path.join(__dirname, '../src/auth/google.js'), 'utf8')
-    .replace(/^[\s\uFEFF]*import[^;]*;\s*/, '').replace(/export function /g, 'function ');
+    .replace(/^(?:[\s\uFEFF]*import[^;]*;\s*)+/, '').replace(/export function /g, 'function ');
   const context = {
-    URL, Error, base,
+    URL, Error, base, ensureBackendReady: async () => {},
     authRequest: async () => {
       calls.ajax++;
       assert.ok(base.startsWith('/'), 'cross-site AJAX is forbidden');
@@ -33,8 +33,9 @@ function setup(base = 'https://agreementprint-backend.onrender.com/api/v1', bloc
   const cleanup = context.start({ onSuccess: () => calls.success++, onFinish: () => calls.finish++, onError: e => calls.errors.push(e.message) });
   return { calls, popup, listeners, intervals, timeouts, cleanup };
 }
-test('production starts with top-level backend popup navigation and no AJAX', () => {
+test('production starts with top-level backend popup navigation and no AJAX', async () => {
   const s = setup();
+  await new Promise(setImmediate);
   assert.equal(s.calls.url, 'https://agreementprint-backend.onrender.com/api/v1/auth/customer/google?redirect=true');
   assert.equal(s.calls.ajax, 0);
   s.cleanup();
@@ -49,8 +50,10 @@ test('localhost proxy discovers the canonical callback port using only same-orig
   assert.equal(s.calls.success, 1);
   s.cleanup();
 });
-test('messages require an approved origin and the exact popup source', () => {
-  const s = setup(), message = s.listeners.get('message');
+test('messages require an approved origin and the exact popup source', async () => {
+  const s = setup();
+  await new Promise(setImmediate);
+  const message = s.listeners.get("message");
   const data = { type: 'nts:google-complete', session: { accessToken: 'synthetic-access', refreshToken: 'synthetic-refresh' } };
   message({ origin: 'https://evil.example', source: s.popup, data });
   message({ origin: 'https://agreementprint-backend.onrender.com', source: {}, data });
@@ -64,14 +67,18 @@ test('messages require an approved origin and the exact popup source', () => {
   message({ origin: 'https://agreementprint-backend.onrender.com', source: s.popup, data });
   assert.equal(s.calls.sessions.length, 1);
 });
-test('blocked popups, unsafe API URLs, missing tokens and expiry fail closed', () => {
+test('blocked popups, unsafe API URLs, missing tokens and expiry fail closed', async () => {
   assert.equal(setup(undefined, true).calls.errors.length, 1);
-  assert.equal(setup('http://insecure.example/api/v1').calls.errors.length, 1);
+  const unsafe = setup('http://insecure.example/api/v1');
+  await new Promise(setImmediate);
+  assert.equal(unsafe.calls.errors.length, 1);
   const invalid = setup();
+  await new Promise(setImmediate);
   invalid.listeners.get('message')({ origin: 'https://agreementprint-backend.onrender.com', source: invalid.popup, data: { type: 'nts:google-complete', session: {} } });
   assert.equal(invalid.calls.sessions.length, 0);
   assert.equal(invalid.calls.errors.length, 1);
   const expired = setup();
+  await new Promise(setImmediate);
   [...expired.timeouts.values()][0]();
   assert.equal(expired.calls.errors.length, 1);
   assert.equal(expired.calls.finish, 1);

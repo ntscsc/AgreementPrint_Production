@@ -173,6 +173,14 @@ export function buildClientReplacements(
           ? particulars.paintingDeduction
           : details[rule.field];
     if (raw === null || raw === undefined || String(raw).trim() === '') {
+      if (rule.field === 'permittedUse' && template.agreementType === 'SHOP_LEASE')
+        return { ...rule, value: '' };
+      // These two Tamil clauses contain the original party designations and no personal data.
+      if (
+        rule.transform === 'tamilElectricitySentence' ||
+        (rule.field === 'permittedUse' && rule.transform === 'quotedShop')
+      )
+        return { ...rule, value: rule.sample };
       if (!rule.optional && !errors.some((error) => error.field === rule.field))
         errors.push({
           field: rule.field,
@@ -200,10 +208,17 @@ export function buildClientReplacements(
       case 'tenantTitledName': {
         const party = rule.transform === 'ownerTitledName' ? 'owner' : 'tenant';
         const title = particulars[party === 'owner' ? 'ownerTitle' : 'tenantTitle'];
+        // Retain the neutral abbreviation in Tamil rather than inferring marital status.
         const prefix = title
-          ? tamil ? (title === 'Mr' ? 'திரு.' : 'திருமதி.') : title + '. '
-          : rule.sample.match(/^(?:Mrs?\.|திரு\.|திருமதி\.)\s*/u)?.[0] || '';
-        value = prefix + value.trim().replace(/^(?:(?:Mrs?\b\.?|திரு\.|திருமதி\.)\s*)+/iu, '');
+          ? tamil && title !== 'Ms'
+            ? title === 'Mr'
+              ? 'திரு.'
+              : 'திருமதி.'
+            : title + '. '
+          : rule.sample.match(/^(?:(?:Mr|Mrs|Ms)\.|திரு\.|திருமதி\.|செல்வி\.)\s*/u)?.[0] || '';
+        value =
+          prefix +
+          value.trim().replace(/^(?:(?:(?:Mr|Mrs|Ms)\b\.?|திரு\.|திருமதி\.|செல்வி\.)\s*)+/iu, '');
         if (!tamil && template.agreementType === 'LEASE')
           value += parentParticular(details, party, false);
         break;
@@ -277,25 +292,9 @@ export function buildClientReplacements(
         break;
       case 'witness':
         break;
-      case 'tamilDate': {
-        const d = new Date(value);
-        const months = [
-          'ஜனவரி',
-          'பிப்ரவரி',
-          'மார்ச்',
-          'ஏப்ரல்',
-          'மே',
-          'ஜூன்',
-          'ஜூலை',
-          'ஆகஸ்ட்',
-          'செப்டம்பர்',
-          'அக்டோபர்',
-          'நவம்பர்',
-          'டிசம்பர்',
-        ];
-        value = `${d.getUTCFullYear()}-ம் ஆண்டு ${months[d.getUTCMonth()]} மாதம் ${d.getUTCDate()}ஆம் தேதி`;
+      case 'tamilDate':
+        value = dateValue(value);
         break;
-      }
     }
     if (/^witness[12]$/.test(rule.field)) value = `${rule.field.slice(-1)}. ${value}`;
     if (!isValidAgreementText(value))
@@ -309,6 +308,46 @@ export function buildClientReplacements(
       'INCOMPLETE_AGREEMENT',
       { errors },
     );
+  if (template.agreementType === 'HOUSE_RENTAL' && !tamil && particulars.annualIncrease != null) {
+    const clause = template.rules.find((rule) => rule.field === 'paintingDeduction');
+    if (!clause?.context.includes('10%')) throw new Error('House rent increase mapping mismatch');
+    replacements.push({
+      ...clause,
+      field: 'annualIncrease',
+      sample: '10%',
+      value: particulars.annualIncrease + '%',
+      transform: 'text',
+      occurrences: 1,
+    });
+  }
+  if (template.agreementType === 'SHOP_LEASE' && !String(details.permittedUse ?? '').trim()) {
+    // Match the entire dependent phrase so the second edit cannot overlap the first.
+    const placeholder = template.rules.find((rule) => rule.field === 'permittedUse')?.sample;
+    if (!placeholder) throw new Error('Shop Lease business purpose mapping mismatch');
+    const quoted = '“' + placeholder + '”';
+    const fragments = tamil
+      ? [
+          [quoted + ' நடத்துவதற்கு ', ''],
+          [quoted + ' கடை', 'கடை'],
+        ]
+      : [
+          [' for carrying on ' + quoted, ''],
+          [' used for ' + quoted, ''],
+        ];
+    return replacements
+      .filter((rule) => rule.field !== 'permittedUse')
+      .concat(
+        fragments.map(([sample, value]) => ({
+          field: 'permittedUse',
+          context: sample,
+          sample,
+          value,
+          transform: 'omit',
+          optional: true,
+          occurrences: 1,
+        })),
+      );
+  }
   return replacements;
 }
 

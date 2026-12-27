@@ -16,7 +16,7 @@ export default function CourierLabel({ order, onSaved }) {
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const lock = useRef(false);
-  const missing = fields.filter(([key]) => !order[key]?.trim());
+  const missing = order.hasFixedSender ? [] : fields.filter(([key]) => !order[key]?.trim());
   async function act(save) {
     if (lock.current) return;
     lock.current = true;

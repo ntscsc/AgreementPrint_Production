@@ -17,6 +17,7 @@ describe('Customer preview isolation', () => {
         monthlyRent: 15000,
         securityDeposit: 30000,
         leaseAmount: 900000,
+        noticePeriodMonths: 1,
         durationMonths: 11,
         rentDueDay: 5,
         startDate: '2026-09-01',
@@ -52,8 +53,14 @@ describe('Customer preview isolation', () => {
       houseRentalDetails: {},
     } as unknown as AgreementFull;
     await agreementDocumentService.preview(agreement);
-    expect(render).toHaveBeenLastCalledWith(agreement, false);
+    expect(render).toHaveBeenLastCalledWith(agreement, false, true);
+    const textPreview = jest.spyOn(templates, 'agreementTextPreview').mockResolvedValue({
+      mode: 'AGREEMENT_TEXT',
+      language: 'ENGLISH',
+      paragraphs: [],
+    });
     await agreementDocumentService.preview(agreement, true);
-    expect(render).toHaveBeenLastCalledWith(agreement, true);
+    expect(textPreview).toHaveBeenCalledWith(agreement);
+    expect(render).toHaveBeenCalledTimes(1);
   });
 });

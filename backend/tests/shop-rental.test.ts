@@ -263,6 +263,21 @@ describe('Shop Rental Agreement Information Collection', () => {
         .post('/api/v1/agreements/shop-rental')
         .set('Authorization', `Bearer ${customer1Token}`)
         .send({
+          agreementLanguage: 'ENGLISH',
+          doorNumber: '12',
+          street: 'Test Street',
+          locality: 'Test Area',
+          city: 'Chennai',
+          state: 'Tamil Nadu',
+          pincode: '600001',
+          ownerAddress: '12 Test Street',
+          tenantAddress: '14 Test Street',
+          electricityResponsibility: 'TENANT',
+          noticePeriodMonths: 1,
+          reviewConfirmed: true,
+          wordParticulars: { ownerTitle: 'Ms', tenantTitle: 'Mr', paintingDeduction: 0 },
+          rentDueDay: 5,
+          shopName: 'Test Shop',
           shopAddress: '999 Business Plaza, City',
           shopArea: '750 sq ft',
           landlordName: 'Landlord Corp',

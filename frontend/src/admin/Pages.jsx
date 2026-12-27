@@ -512,12 +512,12 @@ function AdminModal({ modal, onClose, onSaved }) {
     return <BrokerDetails id={modal.id} onClose={onClose} onSaved={onSaved} />;
   return null;
 }
-function BrokerForm({ onClose, onSaved }) {
+function BrokerForm({ broker, onClose, onSaved }) {
   const [form, setForm] = useState({
-      name: "",
-      mobile: "",
-      email: "",
-      agentCode: "",
+      name: broker?.name ?? "",
+      mobile: broker?.mobile ?? "",
+      email: broker?.email ?? "",
+      agentCode: broker?.agentCode ?? "",
     }),
     [error, setError] = useState(""),
     [errors, setErrors] = useState({}),
@@ -531,13 +531,19 @@ function BrokerForm({ onClose, onSaved }) {
     setError("");
     setErrors({});
     try {
-      const body = form;
-      await adminRequest("/admin/brokers", {
-        method: "POST",
-        body: {
-          ...body,
-          email: body.email || null,
-        },
+      const body = { ...form, email: form.email || null };
+      if (broker) {
+        for (const key of Object.keys(body)) {
+          if (body[key] === (broker[key] ?? null)) delete body[key];
+        }
+        if (!Object.keys(body).length) {
+          setError("Change a broker detail before saving.");
+          return;
+        }
+      }
+      await adminRequest(broker ? `/admin/brokers/${broker.id}` : "/admin/brokers", {
+        method: broker ? "PATCH" : "POST",
+        body,
       });
       onSaved();
     } catch (e) {
@@ -549,7 +555,7 @@ function BrokerForm({ onClose, onSaved }) {
     }
   }
   return (
-    <Modal title="Add Broker" onClose={onClose} busy={busy}>
+    <Modal title={broker ? "Edit Broker" : "Add Broker"} onClose={onClose} busy={busy}>
       <Feedback error={error} />
       <form onSubmit={save}>
         <div className="ops-form-grid">
@@ -576,7 +582,7 @@ function BrokerForm({ onClose, onSaved }) {
                 max={type === "number" ? 100 : undefined}
                 step={type === "number" ? "0.01" : undefined}
                 value={form[key]}
-                disabled={busy}
+                disabled={busy || (key === "agentCode" && broker?._count.orders > 0)}
                 onChange={(e) =>
                   setForm((v) => ({ ...v, [key]: e.target.value }))
                 }
@@ -588,7 +594,7 @@ function BrokerForm({ onClose, onSaved }) {
           ))}
         </div>
         <button className="ops-primary" disabled={busy}>
-          {busy ? "Saving…" : "Create Broker"}
+          {busy ? "Saving…" : broker ? "Save Changes" : "Create Broker"}
         </button>
       </form>
     </Modal>
@@ -612,6 +618,9 @@ function BrokerDetails({ id, onClose, onSaved }) {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const b = state.data?.broker;
+  const [editing, setEditing] = useState(false);
+  if (editing && b)
+    return <BrokerForm broker={b} onClose={() => setEditing(false)} onSaved={onSaved} />;
   return (
     <Modal title="Broker Details" onClose={onClose} busy={busy}>
       <Feedback error={error} />
@@ -633,6 +642,9 @@ function BrokerDetails({ id, onClose, onSaved }) {
                 ["Status", b.isActive ? "Active" : "Inactive"],
               ]}
             />
+            <button className="ops-secondary" disabled={busy} onClick={() => setEditing(true)}>
+              Edit Broker
+            </button>
             <button
               className="ops-secondary"
               disabled={busy}

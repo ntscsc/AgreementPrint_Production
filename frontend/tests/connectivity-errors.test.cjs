@@ -8,7 +8,7 @@ function client(body, status) {
   for (const kind of ["customer", "admin"]) {
     const source = fs
       .readFileSync(path.join(__dirname, `../src/${kind}/api.js`), "utf8")
-      .replace(/^\s*import[^\n]*\n/, "")
+      .replace(/^(?:\s*import[^\n]*\n)+/, "")
       .replaceAll("import.meta.env.VITE_API_BASE_URL", "undefined")
       .replaceAll("export ", "");
     class ApiError extends Error {
@@ -18,6 +18,7 @@ function client(body, status) {
       }
     }
     const context = vm.createContext({
+      backendFetch: (...args) => context.fetch(...args),
       base: "/api/v1",
       ApiError,
       fetch: async () =>

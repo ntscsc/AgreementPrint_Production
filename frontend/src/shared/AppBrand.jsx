@@ -1,7 +1,7 @@
 import React from "react";
 import "./app-brand.css";
 
-export default function AppBrand({ className = "", subtitle, title = "AgreementPrint.in", ...props }) {
+export default function AppBrand({ className = "", subtitle, title = "agreementprint.in", ...props }) {
   return (
     <a {...props} className={`app-brand ${className}`}>
       <img

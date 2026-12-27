@@ -366,7 +366,15 @@ const enabled = !!process.env.TEST_DATABASE_URL;
       }
     });
     it('reconciles a failed attempt without assuming cancellation and keeps the payable quotation locked', async () => {
+      const customerStatus = () =>
+        request(app).post('/api/v1/payments/razorpay/status').set(auth()).send({ orderId });
+      await customerStatus()
+        .expect(200)
+        .expect((r) => expect(r.body.data.status).toBe('READY'));
       const failure = gateway.pay(gatewayId, { status: 'failed' });
+      await customerStatus()
+        .expect(200)
+        .expect((r) => expect(r.body.data.status).toBe('FAILED'));
       await request(app)
         .post('/api/v1/payments/razorpay/verify')
         .set(auth())
@@ -381,7 +389,26 @@ const enabled = !!process.env.TEST_DATABASE_URL;
       expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).paidAt).toBeNull();
     });
     it('reconciles actual captured provider state idempotently and retains the original paid snapshot', async () => {
+      gateway.pay(gatewayId, { status: 'authorized' });
+      const statusUrl = '/api/v1/payments/razorpay/status';
+      await request(app)
+        .post(statusUrl)
+        .set(auth())
+        .send({ orderId })
+        .expect(200)
+        .expect((r) => expect(r.body.data.status).toBe('PENDING'));
+      await request(app)
+        .post('/api/v1/payments/razorpay/order')
+        .set(auth())
+        .send({ orderId })
+        .expect(409);
       gateway.pay(gatewayId);
+      await request(app)
+        .post(statusUrl)
+        .set(auth())
+        .send({ orderId })
+        .expect(200)
+        .expect((r) => expect(r.body.data.status).toBe('LOCKED'));
       for (let n = 0; n < 2; n++)
         await request(app)
           .post(`/api/v1/admin/customized-requests/${a}/reconcile-payment`)

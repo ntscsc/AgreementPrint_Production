@@ -6,7 +6,7 @@ const test = require("node:test"),
 function harness(response) {
   const source = fs
     .readFileSync(path.join(__dirname, "../src/admin/api.js"), "utf8")
-    .replace(/^\s*import[^\n]*\n/, "")
+    .replace(/^(?:\s*import[^\n]*\n)+/, "")
     .replaceAll("export ", "");
   class ApiError extends Error {
     constructor(message, status, fields = {}, code) {
@@ -16,6 +16,7 @@ function harness(response) {
   }
   const calls = [];
   const context = vm.createContext({
+      backendFetch: (...args) => context.fetch(...args),
     base: "/api/v1",
     ApiError,
     sessionStorage: {

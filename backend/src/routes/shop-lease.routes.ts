@@ -52,7 +52,10 @@ const body = z.object({
 });
 
 function toData(input: z.output<typeof body>, existing?: ShopLeaseAgreementDetails) {
-  const { startDate: supplied, endDate: _endDate, shopAddress: _shopAddress, ...fields } = input;
+  const { startDate: supplied, ...fields } = input;
+  // Only the derived end date and structured address may be persisted.
+  delete fields.endDate;
+  delete fields.shopAddress;
   const language = fields.agreementLanguage === undefined ? existing?.agreementLanguage : fields.agreementLanguage;
   if (language) assertShopLeaseLanguage(language);
   else if (!shopLeaseLanguages().length)

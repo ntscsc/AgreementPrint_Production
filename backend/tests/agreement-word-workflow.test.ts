@@ -52,7 +52,13 @@ const base = {
   electricityResponsibility: 'OWNER',
   electricityDepositResponsibility: 'TENANT',
   noticePeriodMonths: 1,
-  wordParticulars: { ownerTitle: 'Mrs', tenantTitle: 'Mr', paintingDeduction: 0, customRules },
+  wordParticulars: {
+    ownerTitle: 'Mrs',
+    tenantTitle: 'Mr',
+    annualIncrease: 7.5,
+    paintingDeduction: 0,
+    customRules,
+  },
   witness1Name: 'First Witness',
   reviewConfirmed: true,
 };
@@ -122,6 +128,8 @@ describe('Word template and reading preview parity', () => {
         expect(clauses.at(-2)?.text).toBe(customRules[0]);
         expect(clauses.at(-1)?.text).toBe(customRules[1].trim());
         expect(clauses.map((clause) => clause.number)).toEqual(clauses.map((_, i) => i + 1));
+        if (type === 'HOUSE_RENTAL' && language === 'ENGLISH')
+          expect(clauses.find((clause) => clause.number === 12)?.text).toContain('7.5%');
         if (language === 'ENGLISH') {
           expect(text).toContain('Rs.0/- towards painting');
           expect(text).toMatch(/\b(?:One Month|1 month’s) notice/u);

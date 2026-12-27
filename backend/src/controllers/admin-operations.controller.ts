@@ -1,4 +1,5 @@
 import { generatePaidWord } from '../services/agreement-word.service';
+import { hasFixedSender } from '../config/fixed-sender';
 import { courierLabel, senderKeys } from '../services/courier-label.service';
 /**
  * Admin operational APIs: dashboard, orders, documents, customers, brokers, commissions,
@@ -49,6 +50,10 @@ export const adminOperationsController = {
   completeSender: asyncHandler(async (req, res) => {
     const order = await prisma.order.findUnique({ where: { id: req.params.orderId } });
     if (!order) throw new NotFoundError('Order not found');
+    if (hasFixedSender(order)) {
+      successResponse(res, 'The fixed sender is already complete', {});
+      return;
+    }
     const data: Record<string, string> = {};
     for (const key of senderKeys) if (!order[key]?.trim()) data[key] = req.body[key];
     await prisma.order.update({ where: { id: order.id }, data });

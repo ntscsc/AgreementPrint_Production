@@ -29,10 +29,10 @@ export default function DeliveryDetails({
     : manual
       ? inputs
       : reuse
-        ? inputs.filter(([name]) => name !== "deliveryAddress" && missing[name])
+        ? inputs.filter(([name]) => missing[name])
         : [];
   const showAddress = reuse || frozen;
-  const address = (frozen ? delivery : original).deliveryAddress;
+
   const preview = inputs.filter(
     ([name]) => !editable.some(([key]) => key === name) && delivery[name],
   );
@@ -121,14 +121,7 @@ export default function DeliveryDetails({
                 <div>{delivery[name]}</div>
               </div>
             ))}
-            {!frozen && (missing.deliveryAddress || fields.deliveryAddress) && (
-              <p className="ops-field-error" role="alert">
-                {address
-                  ? "This saved address cannot be used for courier delivery."
-                  : "No address is saved for this option."}{" "}
-                Select Custom Address to enter the delivery address.
-              </p>
-            )}
+            {editable.length > 0 && <p>Complete the missing courier details below.</p>}
           </div>
         )}
         {!!editable.length && (

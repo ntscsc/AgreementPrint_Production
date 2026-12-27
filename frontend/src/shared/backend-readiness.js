@@ -15,13 +15,9 @@ export function ensureBackendReady(force = false, background = false) {
   if (!force && Date.now() < readyUntil) return Promise.resolve();
   foreground = !background;
   task = (async () => {
-    const started = Date.now();
     const show = setInterval(() => {
-      if (!foreground) return;
-      const seconds = Math.floor((Date.now() - started) / 1000);
-      const message = seconds < 15 ? "Connecting to the service…" :
-        "Waiting for the service and database to become ready (" + seconds + " of 180 seconds)…";
-      publish({ loading: true, error: null, message });
+      if (!foreground || state.loading) return;
+      publish({ loading: true, error: null });
     }, 500);
     let backoff = 1500;
     const deadline = Date.now() + 180000;
@@ -44,7 +40,7 @@ export function ensureBackendReady(force = false, background = false) {
         await delay(Math.min(backoff, Math.max(0, deadline - Date.now())));
         backoff = Math.min(5000, backoff * 1.5);
       }
-      throw new Error("The service is taking longer than expected to start. Please retry.");
+      throw new Error("We're taking a little longer than usual. Please try again.");
     } catch (error) {
       if (foreground) publish({ loading: false, error: error.message });
       throw error;
@@ -54,14 +50,15 @@ export function ensureBackendReady(force = false, background = false) {
 }
 export function dismissReadiness() { publish({ loading: false, error: null }); }
 export async function backendFetch(url, options = {}) {
-  await ensureBackendReady();
+  const background = !options.method || ["GET", "HEAD"].includes(options.method);
+  await ensureBackendReady(false, background);
   options.signal?.throwIfAborted();
   let response;
   try { response = await fetch(url, options); }
   catch (error) {
     if (options.signal?.aborted) throw error;
     readyUntil = 0;
-    await ensureBackendReady(true);
+    await ensureBackendReady(true, background);
     options.signal?.throwIfAborted();
     if (!options.method || ["GET", "HEAD"].includes(options.method))
       return fetch(url, options);
@@ -70,7 +67,7 @@ export async function backendFetch(url, options = {}) {
   if ([502, 503, 504].includes(response.status) ||
       response.headers.get("content-type")?.includes("text/html")) {
     readyUntil = 0;
-    await ensureBackendReady(true);
+    await ensureBackendReady(true, background);
     options.signal?.throwIfAborted();
     if (!options.method || ["GET", "HEAD"].includes(options.method))
       return fetch(url, options);

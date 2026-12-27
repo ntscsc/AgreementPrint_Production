@@ -173,3 +173,14 @@
 .collection-rule-list li + li {
   margin-top: 8px;
 }
+
+.collection-rules textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.75rem;
+  font: inherit;
+  resize: vertical;
+}
+.collection-rules label { overflow-wrap: anywhere; }
+.collection-rules input[type="checkbox"] { width: auto; margin-right: .5rem; }

@@ -40,7 +40,7 @@ test('Checkout uses only backend amount/order and sends success for backend veri
 });
 test('authorized backend result remains processing', async () => {
   const h = harness('PROCESSING'); const promise = h.context.payOrder('internal_order'); await flush();
-  await h.options.handler(payload); assert.equal((await promise).status, 'PROCESSING');
+  await h.options.handler(payload); assert.equal((await promise).status, 'PENDING');
 });
 test('dismissal resolves cancellation and reports it without any verification', async () => {
   const h = harness(); const promise = h.context.payOrder('internal_order'); await flush();
@@ -48,10 +48,10 @@ test('dismissal resolves cancellation and reports it without any verification', 
   assert.equal(h.calls[1].body.code, 'CHECKOUT_DISMISSED');
   assert.equal(h.calls.some(c => c.url.endsWith('/verify')), false);
 });
-test('failure closes Checkout and returns failure even if close triggers dismissal', async () => {
+test('browser failure remains pending even if close triggers dismissal', async () => {
   const h = harness(); const promise = h.context.payOrder('internal_order'); await flush();
   await h.failed({ error: { code: 'PAYMENT_FAILED', description: 'Test failure' } });
-  assert.equal((await promise).status, 'FAILED'); assert.equal(h.calls.length, 2);
+  assert.equal((await promise).status, 'PENDING'); assert.equal(h.calls.length, 1);
 });
 test('a substituted Checkout order is rejected before verification', async () => {
   const h = harness(); const promise = h.context.payOrder('internal_order');
@@ -65,4 +65,41 @@ test('script load errors are surfaced and the loader can retry', async () => {
   await flush(); h.script.onerror(); await rejected;
   const retry = h.context.payOrder('internal_order'); const retryRejected = assert.rejects(retry, /Could not load/);
   await flush(); h.timer(); await retryRejected;
+});
+
+test('lost verification response cannot be displayed as a declined payment', async () => {
+  const h = harness();
+  const checkout = h.context.payOrder('internal_order');
+  await flush();
+  h.context.request = async () => { throw new Error('offline'); };
+  await h.options.handler(payload);
+  assert.equal((await checkout).status, 'PENDING');
+});
+
+test('an earlier webhook can settle checkout even when no browser callback arrives', async () => {
+  const h = harness();
+  const result = h.context.payOrder('owned_order');
+  await flush();
+  h.context.request = async path => {
+    assert.equal(path, '/orders/owned_order');
+    return { order: { paidAt: '2026-12-25T13:08:00Z' } };
+  };
+  await h.timer();
+  assert.equal((await result).status, 'COMPLETED');
+  assert.equal(h.calls.length, 1);
+});
+
+test('an interrupted callback blocks a second checkout for the same order in this tab', async () => {
+  const h = harness();
+  const storage = new Map();
+  h.context.window.sessionStorage = {
+    getItem: key => storage.get(key),
+    setItem: (key, value) => storage.set(key, value),
+  };
+  const first = h.context.payOrder('owned_order');
+  await flush();
+  await h.failed({});
+  assert.equal((await first).status, 'PENDING');
+  assert.equal((await h.context.payOrder('owned_order')).status, 'PENDING');
+  assert.equal(h.calls.length, 1);
 });

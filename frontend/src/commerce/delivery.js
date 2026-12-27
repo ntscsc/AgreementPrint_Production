@@ -81,6 +81,7 @@ export function recipientFromAgreement(agreement, source) {
     agreement?.shopRentalDetails ||
     agreement?.shopLeaseDetails ||
     {};
+  const saved = details.wordParticulars || {};
   const result = Object.fromEntries(recipientFields.map((key) => [key, ""]));
   if (source === "OWNER" || source === "TENANT") {
     const owner = source === "OWNER";
@@ -93,7 +94,10 @@ export function recipientFromAgreement(agreement, source) {
     result.recipientMobile = validDeliveryMobile(contact) ? contact : "";
     result.deliveryAddress =
       (owner ? details.ownerAddress : details.tenantAddress) || "";
-    // Permanent party addresses are unstructured; do not infer their city/state/PIN from the property.
+    const prefix = owner ? "owner" : "tenant";
+    result.deliveryCity = saved[prefix + "City"] || "";
+    result.deliveryState = saved[prefix + "State"] || "";
+    result.deliveryPincode = saved[prefix + "Pincode"] || "";
   } else if (source === "PROPERTY") {
     const values = [
       details.doorNumber,
@@ -109,7 +113,8 @@ export function recipientFromAgreement(agreement, source) {
     result.deliveryCity = details.city || "";
     result.deliveryState = details.state || "";
     result.deliveryPincode = details.pincode || "";
-    // No recipient is assumed for a property address.
+    result.recipientName = saved.propertyRecipient || "";
+    result.recipientMobile = saved.propertyMobile || "";
   }
   return result;
 }

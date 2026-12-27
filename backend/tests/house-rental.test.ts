@@ -260,6 +260,20 @@ describe('House Rental Agreement Information Collection', () => {
         .post('/api/v1/agreements/house-rental')
         .set('Authorization', `Bearer ${customer1Token}`)
         .send({
+          agreementLanguage: 'ENGLISH',
+          doorNumber: '12',
+          street: 'Test Street',
+          locality: 'Test Area',
+          city: 'Chennai',
+          state: 'Tamil Nadu',
+          pincode: '600001',
+          ownerAddress: '12 Test Street',
+          tenantAddress: '14 Test Street',
+          electricityResponsibility: 'TENANT',
+          noticePeriodMonths: 1,
+          reviewConfirmed: true,
+          wordParticulars: { ownerTitle: 'Ms', tenantTitle: 'Mr', paintingDeduction: 0 },
+          rentDueDay: 5,
           propertyAddress: '456 Complete St',
           propertyType: 'house',
           landlordName: 'Complete Landlord',

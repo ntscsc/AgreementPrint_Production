@@ -122,14 +122,22 @@ describe('Native document preparation', () => {
       expect(ink).toBeGreaterThan(50);
     }
   });
-  it('pins all twelve black-text sources with native page fields and intact witness slots', async () => {
-    for (const template of await readClientTemplates()) {
+  it('pins the twelve black-text sources and verifies black Word output for the Shop Lease drafts', async () => {
+    const templates = await readClientTemplates();
+    expect(templates.filter((t) => t.agreementType !== 'SHOP_LEASE')).toHaveLength(12);
+    expect(templates.filter((t) => t.agreementType === 'SHOP_LEASE')).toHaveLength(4);
+    for (const template of templates) {
       const { bytes } = await resolveClientTemplate(
         template.agreementType,
         template.language,
         template.stampValue,
       );
-      const zip = await JSZip.loadAsync(bytes);
+      // Shop Lease has signature paragraphs and Word's built-in theme styles.
+      // Verify the actual final layout without changing the hash-pinned inputs.
+      const shopLease = template.agreementType === 'SHOP_LEASE';
+      const zip = await JSZip.loadAsync(
+        shopLease ? (await populateDocx(page, bytes, [], { finalWordLayout: true })).docx : bytes,
+      );
       for (const entry of Object.values(zip.files).filter(
         (entry) => /^word\/.*\.xml$/.test(entry.name) && !entry.name.startsWith('word/theme/'),
       )) {
@@ -139,12 +147,26 @@ describe('Native document preparation', () => {
           expect(tag).not.toContain('themeColor');
         }
       }
-      const footer = await zip.file('word/footer-corrected.xml')!.async('string');
-      expect(footer).toContain(' PAGE ');
-      expect(footer).toMatch(/<(?:[a-zA-Z0-9]+:)?tbl[ >]/);
       const xml = await zip.file('word/document.xml')!.async('string');
-      expect(xml).toContain('2.');
       expect(xml).not.toContain('lastRenderedPageBreak');
+      if (shopLease) {
+        expect(xml).toMatch(/<w:pgMar[^>]*w:top="1200"/);
+        const text = xml.replace(/<[^>]+>/g, '');
+        expect(text).toContain(template.language === 'TAMIL' ? '1-வது பார்ட்டி' : 'FIRST PARTY');
+        expect(text).toContain(template.language === 'TAMIL' ? '2-வது பார்ட்டி' : 'SECOND PARTY');
+        expect(text).toMatch(/_{20,}/);
+        expect(xml).toContain('{{witness1}}');
+        expect(xml).toContain('{{witness2}}');
+        if (template.language === 'TAMIL') expect(xml).toContain('w:cs="Latha"');
+        for (const run of xml.match(/<w:r[ >][\s\S]*?<\/w:r>/g) ?? []) {
+          if (run.includes('<w:t')) expect(run).toContain('<w:color w:val="000000"');
+        }
+      } else {
+        const footer = await zip.file('word/footer-corrected.xml')!.async('string');
+        expect(footer).toContain(' PAGE ');
+        expect(footer).toMatch(/<(?:[a-zA-Z0-9]+:)?tbl[ >]/);
+        expect(xml).toContain('2.');
+      }
     }
   });
   it('composes only the 200 customer preview and retains an entirely white third page', async () => {

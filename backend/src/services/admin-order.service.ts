@@ -4,6 +4,7 @@ import { paidOrderWhere } from './paid-order';
  */
 
 import { OrderStatus, Prisma } from '@prisma/client';
+import { hasFixedSender } from '../config/fixed-sender';
 import prisma from '../config/database';
 import { NotFoundError } from '../utils/AppError';
 import { previewDocx, rasterizePdf } from '../../renderer/render-docx.cjs';
@@ -122,6 +123,7 @@ export class AdminOrderService {
     const { agreementWordPlan, ...publicOrder } = order;
     return {
       ...publicOrder,
+      hasFixedSender: hasFixedSender(order),
       agreementWordEligible: !!agreementWordPlan && !!order.paidAt && order.status !== 'CANCELLED' &&
         order.payments.some((payment) => payment.status === 'COMPLETED'),
       commission: order.commission

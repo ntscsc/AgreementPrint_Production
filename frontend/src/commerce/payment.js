@@ -28,17 +28,30 @@ function loadGateway() {
   return scriptPromise;
 }
 export async function payOrder(orderId, customer) {
+  const attemptKey = "payment-pending:" + orderId;
+  try {
+    if (window.sessionStorage?.getItem(attemptKey)) return { status: "PENDING" };
+  } catch {
+    // Storage can be unavailable in a private browsing context. The server still checks the order.
+  }
   const { checkout } = await request("/payments/razorpay/order", {
     method: "POST",
     body: { orderId },
   });
   await loadGateway();
   return new Promise((resolve, reject) => {
-    let verifying = false,
-      settled = false;
+    const pending = () => {
+      try { window.sessionStorage?.setItem(attemptKey, "1"); } catch {
+        // An unavailable tab store must not suppress the status screen.
+      }
+      finish({ status: "PENDING" });
+    };
+    let verifying = false, settled = false, verificationTimer, checkoutTimer;
     const finish = (value, error) => {
       if (settled) return;
       settled = true;
+      clearTimeout(verificationTimer);
+      clearTimeout(checkoutTimer);
       if (error) reject(error);
       else resolve(value);
     };
@@ -68,12 +81,14 @@ export async function payOrder(orderId, customer) {
         },
       },
       handler: async (result) => {
-        if (settled) return;
+        if (settled || verifying) return;
         verifying = true;
         if (result.razorpay_order_id !== checkout.razorpayOrderId) {
           finish(null, new Error("Payment order did not match this checkout."));
           return;
         }
+        // A slow verification response must not leave the customer trapped in Checkout.
+        verificationTimer = setTimeout(pending, 15000);
         try {
           const { payment } = await request("/payments/razorpay/verify", {
             method: "POST",
@@ -83,32 +98,36 @@ export async function payOrder(orderId, customer) {
               razorpaySignature: result.razorpay_signature,
             },
           });
-          finish(payment);
-        } catch (error) {
-          finish(null, error);
+          if (payment.status === "COMPLETED") finish(payment);
+          else pending();
+        } catch {
+          pending();
         }
       },
     });
-    gateway.on("payment.failed", async (result) => {
+    gateway.on("payment.failed", () => {
       if (settled || verifying) return;
       verifying = true;
-      gateway.close();
-      try {
-        await request("/payments/razorpay/failure", {
-          method: "POST",
-          body: {
-            razorpayOrderId: checkout.razorpayOrderId,
-            code: result.error?.code,
-            description: result.error?.description,
-          },
-        });
-        finish({ status: "FAILED" });
-      } catch (error) {
-        finish(null, error);
-      }
+      pending();
+      gateway.close?.();
     });
     try {
       gateway.open();
+      // A signed webhook may have been the only callback. A paid local order
+      // is sufficient to leave the modal, but never to re-open it.
+      let probes = 0;
+      async function checkCapture() {
+        if (settled || verifying) return;
+        const snapshot = await request("/orders/" + orderId).catch(() => null);
+        if (settled || verifying) return;
+        if (snapshot?.order?.paidAt) {
+          finish({ status: "COMPLETED" });
+          gateway.close?.();
+          return;
+        }
+        if (++probes < 8) checkoutTimer = setTimeout(checkCapture, 10000);
+      }
+      if (!settled) checkoutTimer = setTimeout(checkCapture, 10000);
     } catch (error) {
       finish(null, error);
     }

@@ -6,6 +6,7 @@ import "./Collection.css";
 import { useShopLeaseAvailability } from "./shop-lease.js";
 import { collectionSections, collectionLabels, collectionStep, reviewStep } from "./collection-steps.js";
 import { amountMaximum, durationMaximum, liveAmountWords, inclusiveEndDate } from "./collection-values.js";
+const courierKeys = ["ownerCity", "ownerState", "ownerPincode", "tenantCity", "tenantState", "tenantPincode", "propertyRecipient", "propertyMobile"];
 const moneyFields = ["monthlyRent", "securityDeposit", "leaseAmount", "paintingDeduction"];
 const titles = [
   "Agreement Classification & Language",
@@ -14,7 +15,6 @@ const titles = [
   "Property & Premises Particulars",
   "Rental Terms & Financial Covenants",
   "Additional Details & Covenants",
-  "Add Custom Rule in Agreement",
   "Review & Statutory Confirmation",
 ];
 const field = (key, label, type = "text", optional = false) => ({
@@ -41,7 +41,7 @@ export default function Collection({ type, agreementId }) {
     owner = lease ? "lessor" : "landlord",
     tenant = lease ? "lessee" : "tenant";
   const profile = useProfile(),
-    [data, setData] = useState({ durationMonths: 11, ...(shopLease ? { electricityResponsibility: "TENANT", noticePeriodMonths: 3, premisesUsage: "Commercial" } : {}) }),
+    [data, setData] = useState({ annualIncrease: 10, durationMonths: 11, ...(shopLease ? { electricityResponsibility: "TENANT", noticePeriodMonths: 3, premisesUsage: "Commercial" } : {}) }),
     [saved, setSaved] = useState({}),
     [id, setId] = useState(agreementId),
     [status, setStatus] = useState("DRAFT"),
@@ -53,14 +53,13 @@ export default function Collection({ type, agreementId }) {
     confirmation = useRef(null),
     lock = useRef(false),
     form = useRef(null);
+  const tamilShopRental = shop && !shopLease && data.agreementLanguage === "TAMIL";
+  const legacyAddress = !!agreementId && saved.wordParticulars?.ownerCity === undefined;
+  const missingLegacyContact = key => legacyAddress &&
+    (courierKeys.includes(key) || key === owner + "Contact") && !saved[key];
   const sourceGroups = [
     [
       field("agreementLanguage", "Agreement Language", shopLease ? shopLeaseLanguages.join("|") : "ENGLISH|TAMIL"),
-      field(
-        "premisesUsage",
-        "Premises Usage",
-        shop ? "Commercial" : "Residential",
-      ),
     ],
     [
       field(
@@ -77,10 +76,12 @@ export default function Collection({ type, agreementId }) {
         "state|State",
         "pincode|PIN Code",
       ].map((x) => field(...x.split("|"))),
-      ...(shopLease ? [field("permittedUse", "Business Purpose / Nature of Business")] : []),
+      field("propertyRecipient", "Property delivery recipient (optional)", "text", true),
+      field("propertyMobile", "Property delivery mobile (optional)", "tel", true),
+      ...(shopLease ? [field("permittedUse", "Business Purpose / Nature of Business (optional)", "text", true)] : []),
     ],
     [
-      field("ownerTitle", "Owner Title", "Mr|Mrs"),
+      field("ownerTitle", "Owner Title", "Mr|Mrs|Ms"),
       field(owner + "Name", shopLease ? "Owner Full Name (As Per Aadhaar)" : "Owner Full Name"),
       field("ownerParentName", "Parent / Spouse Name (optional)", "text", true),
       field(
@@ -95,11 +96,14 @@ export default function Collection({ type, agreementId }) {
         "number",
       ),
       field("ownerAddress", "Owner Permanent Address", "textarea"),
-      field(owner + "Contact", "Mobile Number", "tel", !shopLease),
+      field("ownerCity", "City / Town / District"),
+      field("ownerState", "State"),
+      field("ownerPincode", "PIN Code"),
+      field(owner + "Contact", tamilShopRental ? "Owner Mobile Number (optional)" : "Owner Mobile Number", "tel", tamilShopRental),
       field("ownerEmail", "Email Address (optional)", "email", true),
     ],
     [
-      field("tenantTitle", "Tenant Title", "Mr|Mrs"),
+      field("tenantTitle", "Tenant Title", "Mr|Mrs|Ms"),
       field(tenant + "Name", shopLease ? "Tenant Full Name (As Per Aadhaar)" : "Tenant Full Name"),
       field("tenantParentName", "Parent / Spouse Name (optional)", "text", true),
       field(
@@ -112,10 +116,13 @@ export default function Collection({ type, agreementId }) {
         "tenantAge",
         "Tenant age (where present in selected source)",
         "number",
-        true,
+        !shopLease,
       ),
       field("tenantAddress", "Tenant Permanent Address", "textarea"),
-      field(tenant + "Contact", "Tenant Mobile Number", "tel", !shopLease),
+      field("tenantCity", "City / Town / District"),
+      field("tenantState", "State"),
+      field("tenantPincode", "PIN Code"),
+      field(tenant + "Contact", "Tenant Mobile Number (optional)", "tel", true),
       field("tenantEmail", "Tenant Email Address", "email", true),
     ],
     [
@@ -136,6 +143,9 @@ export default function Collection({ type, agreementId }) {
             ),
           ]
         : []),
+      ...(!shop && !lease && data.agreementLanguage === "ENGLISH"
+        ? [field("annualIncrease", "Annual Rent Increase (%)", "number")]
+        : []),
       ...(!shopLease && data.agreementLanguage === "ENGLISH"
         ? [field("paintingDeduction", "Painting Deduction", "number")]
         : []),
@@ -144,13 +154,10 @@ export default function Collection({ type, agreementId }) {
       field("endDate", "Agreement End Date", "date"),
     ],
     [
-      ...(shop && !shopLease ? [field("permittedUse", "Permitted business use")] : []),
+      ...(shop && !shopLease ? [field("permittedUse", "Permitted business use (optional)", "text", true)] : []),
       field("electricityResponsibility",
         data.agreementLanguage === "TAMIL" && !lease && !shop ? "Electricity Connection Charge Paid By" : "Electricity Charges Paid By",
         "OWNER|TENANT"),
-      ...(shop && !shopLease && data.agreementLanguage === "TAMIL"
-        ? [field("electricityDepositResponsibility", "Electricity Deposit Paid By", "OWNER|TENANT")]
-        : []),
       field("noticePeriodMonths", "Notice Period (months)", "number"),
       field("witness1Name", "Witness 1 Full Legal Name", "text", true),
       field(
@@ -170,6 +177,7 @@ export default function Collection({ type, agreementId }) {
   ].map((group) =>
     group
       .filter((f) => {
+        if (tamilShopRental && f.key.startsWith("electricity")) return false;
         if (f.key === "tenantAge") return shopLease;
         if (f.key === "ownerAge")
           return shopLease || (shop && data.agreementLanguage === "TAMIL");
@@ -179,10 +187,11 @@ export default function Collection({ type, agreementId }) {
       })
       .map((f) => ({
         ...f,
-        optional: f.key === "tenantAge" && shopLease ? false : f.key === "propertyType" && lease ? true : f.optional,
+        optional: f.optional || (f.key === "propertyType" && lease) ||
+          missingLegacyContact(f.key),
       })),
   );
-  // Field definitions are unchanged; order by stable section identity.
+  // Order fields by stable section identity.
   const groups = [
     sourceGroups[0],
     sourceGroups[2],
@@ -190,7 +199,6 @@ export default function Collection({ type, agreementId }) {
     sourceGroups[1],
     sourceGroups[4],
     sourceGroups[5],
-    [],
   ];
   const params = new URLSearchParams(location.search);
   const requestedStep = collectionStep(location.search);
@@ -233,6 +241,7 @@ export default function Collection({ type, agreementId }) {
           ...d,
           city: [...new Set([d.city, d.district].filter(Boolean))].join(", "),
           district: "",
+          annualIncrease: 10,
           ...d.wordParticulars,
           durationMonths: d.durationMonths ??
             (lease ? (d.leasePeriodYears ? d.leasePeriodYears * 12 : null) : d.leasePeriodMonths),
@@ -260,12 +269,6 @@ export default function Collection({ type, agreementId }) {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [data, saved]);
-  function reorderRule(index, offset) {
-    const rules = [...data.customRules];
-    const [rule] = rules.splice(index, 1);
-    rules.splice(index + offset, 0, rule);
-    updateInput("customRules", rules);
-  }
   function updateInput(key, value) {
     setData((previous) => {
       const next = { ...previous, [key]: value, reviewConfirmed: false };
@@ -277,9 +280,10 @@ export default function Collection({ type, agreementId }) {
     });
   }
   function payload() {
-    const result = {};
+    const result = { premisesUsage: data.premisesUsage || (shop ? "Commercial" : "Residential") };
     for (const f of groups.flat()) {
-      if (["ownerTitle", "tenantTitle", "paintingDeduction"].includes(f.key)) continue;
+      if (courierKeys.includes(f.key)) continue;
+      if (["annualIncrease", "ownerTitle", "tenantTitle", "paintingDeduction"].includes(f.key)) continue;
       const value = data[f.key];
       if (
         value === "" &&
@@ -317,6 +321,13 @@ export default function Collection({ type, agreementId }) {
     if (!lease && result.durationMonths !== undefined)
       result.leasePeriodMonths = result.durationMonths;
     result.wordParticulars = {
+      ...data.wordParticulars,
+      ...Object.fromEntries(courierKeys
+        .filter(key => !legacyAddress || data[key] != null)
+        .map(key => [key, String(data[key] ?? "").trim()])),
+      ...(!shop && !lease && data.agreementLanguage === "ENGLISH" ? {
+        annualIncrease: data.annualIncrease === "" ? null : Number(data.annualIncrease ?? 10),
+      } : {}),
       ownerTitle: data.ownerTitle || null,
       tenantTitle: data.tenantTitle || null,
       ...(!shopLease ? { paintingDeduction:
@@ -325,10 +336,17 @@ export default function Collection({ type, agreementId }) {
       customRules: (data.customRules ?? []).map((rule) => rule.trim()).filter(Boolean),
     };
     result.district = "";
+
+    if (tamilShopRental) {
+      // Keep existing Tamil contractual choices. New drafts inherit the source clauses.
+      result.electricityResponsibility = saved.agreementLanguage === "TAMIL" ? saved.electricityResponsibility ?? null : null;
+      result.electricityDepositResponsibility = saved.agreementLanguage === "TAMIL" ? saved.electricityDepositResponsibility ?? null : null;
+    }
     result.reviewConfirmed = !!data.reviewConfirmed;
     return result;
   }
   function displayParticular(d, f) {
+    if (f.type === "date" && d[f.key]) return String(d[f.key]).slice(0, 10).split("-").reverse().join("/");
     const value = String(d[f.key] ?? "—");
     if (value === "OWNER" || value === "TENANT") return value === "OWNER" ? "Owner" : "Tenant";
     const title = f.key === owner + "Name" ? d.ownerTitle : f.key === tenant + "Name" ? d.tenantTitle : null;
@@ -338,8 +356,9 @@ export default function Collection({ type, agreementId }) {
       return words ? `${amount} (${words})` : amount;
     }
     if (!title || !d[f.key]) return value;
-    const prefix = d.agreementLanguage === "TAMIL" ? (title === "Mr" ? "திரு." : "திருமதி.") : title + ". ";
-    return prefix + value.trim().replace(/^(?:(?:Mrs?\b\.?|திரு\.|திருமதி\.)\s*)+/iu, "");
+    const prefix = title === "Ms" || d.agreementLanguage !== "TAMIL"
+      ? title + ". " : title === "Mr" ? "திரு." : "திருமதி.";
+    return prefix + value.trim().replace(/^(?:(?:(?:Mr|Mrs|Ms)\b\.?|திரு\.|திருமதி\.|செல்வி\.)\s*)+/iu, "");
   }
   function valid(n) {
     return groups[n].every(
@@ -382,7 +401,10 @@ export default function Collection({ type, agreementId }) {
         { method: id ? "PATCH" : "POST", body: payload() },
       );
       setId(a.id);
-      const updated = { ...a[detail], ...a[detail].wordParticulars };
+      const updated = { annualIncrease: 10, ...a[detail], ...a[detail].wordParticulars };
+      updated.city = [...new Set([updated.city, updated.district].filter(Boolean))].join(", ");
+      updated.district = "";
+      updated.durationMonths ??= lease ? updated.leasePeriodYears * 12 || null : updated.leasePeriodMonths;
       setData(updated);
       setSaved(updated);
       setNotice("Draft saved.");
@@ -456,41 +478,12 @@ export default function Collection({ type, agreementId }) {
                 <small>STEP {step + 1} / {collectionLabels.length}</small>
                 <h2>{sectionTitles[step]}</h2>
                 {step === 0 && <p>Agreement Type — {name}</p>}
-                {collectionSections[step] === "custom-rules" ? (
-                  <div className="collection-rules">
-                    {(data.customRules ?? []).map((rule, index) => (
-                      <div key={index}>
-                        <label>
-                          Rule {index + (shopLease ? 8 : 1)}
-                          <textarea maxLength={3000} rows={5} disabled={busy || readonly} value={rule}
-                            onChange={(event) => updateInput("customRules", data.customRules.map((text, i) => i === index ? event.target.value : text))}
-                          />
-                        </label>
-                        {!readonly && (
-                          <div>
-                            {shopLease && <>
-                              <button type="button" disabled={busy || index === 0} onClick={() => reorderRule(index, -1)}>Move rule {index + 8} up</button>
-                              <button type="button" disabled={busy || index === data.customRules.length - 1} onClick={() => reorderRule(index, 1)}>Move rule {index + 8} down</button>
-                            </>}
-                            <button type="button" disabled={busy} onClick={() => updateInput("customRules", data.customRules.filter((_, i) => i !== index))}>
-                              Remove rule {index + (shopLease ? 8 : 1)}
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                    {!readonly && (
-                      <button type="button" disabled={busy || (data.customRules?.length ?? 0) >= 12}
-                        onClick={() => updateInput("customRules", [...(data.customRules ?? []), ""])}>
-                        + Add Another Rule
-                      </button>
-                    )}
-                  </div>
-                ) : step < reviewStep ? (
+                {step < reviewStep ? (
                   <div className="collection-fields">
                     {groups[step].map((f) => (
                       <label key={f.key}>
                         {f.label}
+                        {f.key === "permittedUse" && <small style={{ display: "block" }}>{shopLease ? "Eg. Grocery shop, departmental store, tailoring shop." : "Eg. Retail clothing business, stationery shop."}</small>}
                         {!shopLease && [owner + "Name", tenant + "Name"].includes(f.key) && (
                           <>
                             {" "}
@@ -514,7 +507,7 @@ export default function Collection({ type, agreementId }) {
                           >
                             <option value="">{f.key.endsWith("Title") ? "Select Title" : "Select"}</option>
                             {(shopLease && f.key === "agreementLanguage" ? shopLeaseLanguages : f.type.split("|")).map((o) => (
-                              <option key={o} value={o}>{o === "OWNER" ? "Owner" : o === "TENANT" ? "Tenant" : shopLease && o === "TAMIL" ? "Tamil (தமிழ்)" : shopLease && o === "ENGLISH" ? "English" : o}</option>
+                              <option key={o} value={o}>{f.key.endsWith("Title") ? o + "." : o === "OWNER" ? "Owner" : o === "TENANT" ? "Tenant" : shopLease && o === "TAMIL" ? "Tamil (தமிழ்)" : shopLease && o === "ENGLISH" ? "English" : o}</option>
                             ))}
                           </select>
                         ) : f.type === "textarea" ? (
@@ -538,14 +531,14 @@ export default function Collection({ type, agreementId }) {
                             readOnly={shopLease && f.key === "endDate"}
                             pattern={
                               f.type === "tel"
-                                ? "[+]?[0-9]{10,15}"
-                                : f.key === "pincode"
+                                ? "(?:[+]?91)?[6-9][0-9]{9}"
+                                : f.key.toLowerCase().endsWith("pincode")
                                   ? "[1-9][0-9]{5}"
                                   : undefined
                             }
                             min={f.key === "endDate" ? data.startDate?.slice(0, 10) || undefined : f.type === "number" ? (f.key === "durationMonths" || f.key === "rentDueDay" || f.key === "noticePeriodMonths" ? 1 : shopLease && f.key === "leaseAmount" ? 0.01 : 0) : undefined}
-                            max={["durationMonths", "noticePeriodMonths"].includes(f.key) ? durationMaximum : f.key === "rentDueDay" ? 31 : moneyFields.includes(f.key) ? amountMaximum : shopLease && f.key.endsWith("Age") ? 150 : undefined}
-                            step={f.type === "number" ? (moneyFields.includes(f.key) ? "0.01" : "1") : undefined}
+                            max={["durationMonths", "noticePeriodMonths"].includes(f.key) ? durationMaximum : f.key === "annualIncrease" ? 100 : f.key === "rentDueDay" ? 31 : moneyFields.includes(f.key) ? amountMaximum : shopLease && f.key.endsWith("Age") ? 150 : undefined}
+                            step={f.type === "number" ? (moneyFields.includes(f.key) || f.key === "annualIncrease" ? "0.01" : "1") : undefined}
                             aria-describedby={moneyFields.includes(f.key) ? `${f.key}-words` : undefined}
                             value={
                               f.type === "date"
@@ -587,9 +580,9 @@ export default function Collection({ type, agreementId }) {
                             </React.Fragment>
                           ))}
                         </dl>
-                        {collectionSections[i] === "custom-rules" && <RuleList rules={saved.customRules} />}
                       </article>
                     ))}
+                    {!!saved.customRules?.length && <RuleList rules={saved.customRules} />}
                     <label>
                       <input
                         type="checkbox"

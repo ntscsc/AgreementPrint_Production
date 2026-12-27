@@ -24,7 +24,7 @@ import logger from '../utils/logger';
 import { queuePaidWord } from './agreement-word.service';
 import { checkoutDeliverySchema } from '../validators/delivery.validator';
 
-type Source = 'checkout_callback' | 'webhook' | 'admin_reconciliation';
+type Source = 'checkout_callback' | 'webhook' | 'admin_reconciliation' | 'customer_reconciliation';
 
 export const publicPaymentSelect = {
   id: true,
@@ -156,11 +156,83 @@ export class PaymentService {
     };
   }
 
-  /**
-   * Create (or reuse) a Razorpay order for an unpaid order. Returns what the frontend needs
-   * to open Razorpay Checkout.
-   */
+  /** Reconcile owned snapshots with the gateway. Browser events never authorize a retry. */
+  async reconcileCustomer(customerId: string, orderId: string) {
+    const order = await this.loadOwnedOrder(customerId, orderId);
+    if (order.paidAt || order.status !== 'PENDING_PAYMENT') return { status: 'LOCKED' };
+    const attempts = await prisma.payment.findMany({
+      where: { orderId, razorpayOrderId: { not: null } },
+    });
+    if (!attempts.length) return { status: 'READY' };
+    const gateway = this.gateway();
+    if (!gateway.fetchOrder || !gateway.fetchOrderPayments)
+      throw new AppError('Payment status unavailable', 503, 'RECONCILIATION_UNAVAILABLE');
+    let status = 'READY';
+    for (const payment of attempts) {
+      if (payment.status === 'COMPLETED' || payment.status === 'REFUNDED')
+        return { status: 'LOCKED' };
+      const actual = await gateway.fetchOrder(payment.razorpayOrderId!);
+      if (
+        actual.id !== payment.razorpayOrderId ||
+        actual.amount !== toPaise(new Prisma.Decimal(payment.amount)) ||
+        actual.currency !== payment.currency
+      )
+        throw new AppError('Payment snapshot mismatch', 409, 'PAYMENT_SNAPSHOT_LOCKED');
+      const items = await gateway.fetchOrderPayments(actual.id);
+      for (const item of items) {
+        if (
+          item.orderId !== actual.id ||
+          item.amount !== actual.amount ||
+          item.currency !== actual.currency
+        )
+          throw new AppError('Gateway payment mismatch', 409, 'PAYMENT_SNAPSHOT_LOCKED');
+      }
+      // Captures take precedence, even if Razorpay returns an older failed attempt first.
+      const captured = items.find((item) => item.status === 'captured');
+      if (captured) {
+        await this.applyGatewayPayment(payment, captured, 'customer_reconciliation');
+        const latest = await this.loadOwnedOrder(customerId, orderId);
+        return { status: latest.paidAt ? 'LOCKED' : 'PENDING' };
+      }
+      // The order can reflect capture before its payment list catches up.
+      if (actual.status === 'paid') {
+        status = 'PENDING';
+        continue;
+      }
+      const authorized = items.find((item) => item.status === 'authorized');
+      if (authorized && payment.status === 'PENDING')
+        await this.applyGatewayPayment(payment, authorized, 'customer_reconciliation');
+      if (
+        items.length &&
+        items.every((item) => item.status === 'failed') &&
+        payment.status !== 'FAILED'
+      ) {
+        const failed = items.find((item) => item.id === payment.razorpayPaymentId) ?? items[0];
+        await this.applyGatewayPayment(payment, failed, 'customer_reconciliation');
+      }
+      const stillAuthorized =
+        payment.status === 'PROCESSING' &&
+        !items.some((item) => item.id === payment.razorpayPaymentId && item.status === 'failed');
+      if (
+        stillAuthorized ||
+        items.some((item) => item.status !== 'failed') ||
+        (!items.length && actual.status !== 'created')
+      ) {
+        status = 'PENDING';
+      } else if (items.length && status === 'READY') {
+        status = 'FAILED';
+      }
+    }
+    // A webhook may have committed during the provider round trip.
+    const latest = await this.loadOwnedOrder(customerId, orderId);
+    if (latest.paidAt || latest.status !== 'PENDING_PAYMENT') return { status: 'LOCKED' };
+    return { status };
+  }
+
   async initiate(customerId: string, orderId: string) {
+    const check = await this.reconcileCustomer(customerId, orderId);
+    if (!['READY', 'FAILED'].includes(check.status))
+      throw new AppError('Check payment status before retrying.', 409, 'PAYMENT_PENDING');
     const gateway = this.gateway();
     if (!gateway.isConfigured()) {
       throw new AppError(
@@ -294,19 +366,16 @@ export class PaymentService {
           new Prisma.Decimal(open.amount).equals(amount) &&
           open.currency === order.currency
         ) {
+          if (open.status === 'PROCESSING')
+            throw new AppError('Payment verification pending', 409, 'PAYMENT_PENDING');
           payment = open;
         } else {
-          if (open) {
-            await tx.payment.updateMany({
-              where: { id: open.id, status: { in: ['PENDING', 'PROCESSING'] } },
-              data: {
-                status: 'FAILED',
-                failureCode: 'SUPERSEDED',
-                failureReason: 'Order amount changed',
-                failedAt: new Date(),
-              },
-            });
-          }
+          if (open)
+            throw new AppError(
+              'Check the original order before retrying.',
+              409,
+              'PAYMENT_SNAPSHOT_LOCKED',
+            );
           payment = await tx.payment.create({
             data: { orderId, amount, currency: order.currency, status: 'PENDING' },
           });
@@ -529,7 +598,7 @@ export class PaymentService {
       status: entity.status,
       method: entity.method,
       errorCode: entity.error_code ?? null,
-      errorDescription: entity.error_description ?? null,
+      errorDescription: null,
     };
 
     switch (event.event) {
@@ -592,7 +661,7 @@ export class PaymentService {
       await this.markFailed(
         payment.id,
         gp.errorCode ?? 'PAYMENT_FAILED',
-        gp.errorDescription ?? 'Payment failed',
+        'Payment attempt failed at gateway',
         source,
         gp.id,
       );
@@ -708,14 +777,26 @@ export class PaymentService {
     });
 
     if (result) {
-      if (result.generateWord) queuePaidWord(result.orderId);
+      logger.info('Payment capture recorded', {
+        orderReference: result.orderNumber,
+        source,
+        outcome: 'committed',
+      });
+      try {
+        if (result.generateWord) queuePaidWord(result.orderId);
+      } catch {
+        logger.warn('Paid Word scheduling failed', { orderReference: result.orderNumber });
+      }
       await notificationService.notifyCustomer({
         customerId: result.customerId,
         event: 'PAYMENT_RECEIVED',
         title: `Payment received for order ${result.orderNumber}`,
         message: 'Payment received. Your order is confirmed.',
         metadata: { orderId: result.orderId, paymentId },
-      });
+        })
+        .catch(() =>
+          logger.warn('Payment notification failed', { orderReference: result.orderNumber }),
+        );
     }
   }
 
