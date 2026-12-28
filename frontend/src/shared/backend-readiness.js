@@ -7,13 +7,23 @@ const publish = (next) => { state = next; listeners.forEach((listener) => listen
 const base = () => (import.meta.env?.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function ensureBackendReady(force = false, background = false) {
+let popupWait = null;
+export function ensureBackendReady(force = false, background = false, popup = null) {
+  if (popup && (task || Date.now() >= readyUntil)) {
+    popupWait = popup;
+    popup.addEventListener("abort", () => {
+      if (popupWait !== popup) return;
+      popupWait = null;
+      if (!foreground && state.loading) dismissReadiness();
+    }, { once: true });
+    publish({ loading: true, error: null });
+  }
   if (task) {
-    if (!background) foreground = true;
+    if (!background && !popup) foreground = true;
     return task;
   }
   if (!force && Date.now() < readyUntil) return Promise.resolve();
-  foreground = !background;
+  foreground = !background && !popup;
   task = (async () => {
     const show = setInterval(() => {
       if (!foreground || state.loading) return;
@@ -42,10 +52,10 @@ export function ensureBackendReady(force = false, background = false) {
       }
       throw new Error("We're taking a little longer than usual. Please try again.");
     } catch (error) {
-      if (foreground) publish({ loading: false, error: error.message });
+      if (foreground || popupWait) publish({ loading: false, error: error.message });
       throw error;
     } finally { clearInterval(show); }
-  })().finally(() => { task = null; foreground = false; });
+  })().finally(() => { task = null; foreground = false; popupWait = null; });
   return task;
 }
 export function dismissReadiness() { publish({ loading: false, error: null }); }

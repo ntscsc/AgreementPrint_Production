@@ -224,11 +224,32 @@ export function AdminDashboard() {
     [brokerPage, setBrokerPage] = useState(1),
     [modal, setModal] = useState(null),
     [notice, setNotice] = useState("");
-  const visitors = useApi(`/admin/dashboard/visitors`, adminRequest);
+  const [stats, setStats] = useState({});
+  const [attempt, retryVisitors] = React.useReducer(n => n + 1, 0);
   useEffect(() => {
-    const timer = window.setInterval(visitors.reload, 60000);
-    return () => window.clearInterval(timer);
-  }, [visitors.reload]);
+    let disposed = false;
+    let pending = false;
+    async function load() {
+      if (document.hidden || pending) return;
+      pending = true;
+      try {
+        const data = await adminRequest("/admin/dashboard/visitors");
+        if (!disposed) setStats({ data, updated: new Date().toLocaleTimeString() });
+      } catch {
+        if (!disposed) setStats(old => ({ ...old, failed: true }));
+      } finally {
+        pending = false;
+      }
+    }
+    load();
+    const timer = window.setInterval(load, 60000);
+    document.addEventListener("visibilitychange", load);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", load);
+    };
+  }, [attempt]);
   const metrics = useApi(`/admin/dashboard/metrics`, adminRequest),
     orders = useApi(
       `/admin/orders?page=${page}&limit=5${search ? `&search=${encodeURIComponent(search)}` : ""}${status ? `&status=${status}` : ""}${brokerId ? `&brokerId=${brokerId}` : ""}`,
@@ -240,7 +261,7 @@ export function AdminDashboard() {
       adminRequest,
     );
   function refresh() {
-    visitors.reload();
+    retryVisitors();
     metrics.reload();
     orders.reload();
     brokers.reload();
@@ -271,11 +292,6 @@ export function AdminDashboard() {
                 m.orders.delivered,
                 "Successfully delivered",
               ],
-              [
-                "Daily Visitors",
-                visitors.loading ? "…" : visitors.error ? "Unavailable" : (visitors.data?.count ?? "…"),
-                "Unique website visitors today",
-              ],
               ["Active Brokers", m.brokers.active, "Registered brokers"],
             ].map(([title, value, caption], index) => (
               <div className="ops-card" key={title}>
@@ -288,19 +304,35 @@ export function AdminDashboard() {
                     height={[8.5, 14.167, 14.167, 14.875, 14.875][index]}
                   />}
                 </div>
-                <strong aria-live={index === 3 ? "polite" : undefined}>
-                  {index === 3 && visitors.error ? (
-                    <button className="ops-link visitor-retry" onClick={visitors.reload} title="Visitor analytics unavailable. Retry" aria-label="Visitor analytics unavailable. Retry">
-                      Unavailable
-                    </button>
-                  ) : value}
-                </strong>
+                <strong>{value}</strong>
                 <p>{caption}</p>
               </div>
             ))}
           </section>
         )}
       </Remote>
+      <div className="admin-section-label">WEBSITE VISITOR ANALYTICS</div>
+      <section className="admin-metrics">
+        {[
+          ["All Time", "allTime", "Unique browsers since tracking upgrade"],
+          ["Online Now", "onlineNow", "Active in the last 5 minutes"],
+          ["Yesterday", "yesterday", "Unique browsers yesterday (IST)"],
+          ["Today", "today", "Unique browsers today (IST)"],
+        ].map(([title, key, description]) => (
+          <div className="ops-card" key={key}>
+            <div className="admin-metric-label">
+              <small>{title}</small>
+              <img src="/assets/operations/metric-3.png" width="14" height="15" alt="" />
+            </div>
+            <strong>{stats.data?.[key] ?? (stats.failed ? "?" : "?")}</strong>
+            <p>{description}</p>
+          </div>
+        ))}
+      </section>
+      <p className="visitor-status" aria-live="polite">
+        {stats.updated && "Last updated " + stats.updated}
+        {stats.failed && <button className="ops-link" onClick={retryVisitors}> Analytics unavailable. Retry</button>}
+      </p>
       <div id="admin-orders">
       <CustomizedRequests />
       <section className="ops-card admin-order-card">

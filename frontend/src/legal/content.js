@@ -23,7 +23,7 @@ export const pages = {
       ],
       [
         "Browser storage and visitor counting",
-        "Customer authentication tokens use browser session storage. Local or session storage also supports sign-in state, delivery preferences and an anonymous visitor identifier. Visitor requests send the identifier and page path without authentication credentials or query parameters; the server stores a daily keyed hash for counting. Infrastructure may process technical request information. Google and Razorpay may use their own browser technologies; this is not a claim that the website uses no cookies.",
+        "Customer authentication tokens use browser session storage. Local or session storage also supports sign-in state, delivery preferences and a random browser identifier. While public or customer pages are visible and recently active, visitor requests send this identifier and a general page category without authentication credentials or query parameters; the server stores a daily keyed hash and a stable keyed hash with the latest activity time for approximate daily, all-time and five-minute active browser counts. Clearing browser storage can cause a new count. Visitor records exclude account details, agreement data and raw IP addresses. Infrastructure may process technical request information. Google and Razorpay may use their own browser technologies; this is not a claim that the website uses no cookies.",
       ],
       [
         "Purposes and service providers",

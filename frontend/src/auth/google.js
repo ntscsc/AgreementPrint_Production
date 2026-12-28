@@ -1,5 +1,6 @@
 import { ensureBackendReady } from "../shared/backend-readiness.js";
-﻿import { authRequest, base, setCustomerSession } from "../customer/api.js";
+import { authRequest, base, setCustomerSession } from "../customer/api.js";
+let activeLogin;
 let callbackTask, callbackQuery;
 export function finishGoogleCallback(query) {
   if (!callbackTask || callbackQuery !== query) {
@@ -11,6 +12,7 @@ export function finishGoogleCallback(query) {
 // The backend signs/validates OAuth state and binds it to its HttpOnly cookie.
 // This bridge never creates identities, accepts tokens from URLs or bypasses that validation.
 export function startGoogle({ onSuccess, onError, onFinish }) {
+  if (activeLogin) return activeLogin;
   const popup = window.open(
     "about:blank",
     "nettimesystems-google-auth",
@@ -25,9 +27,14 @@ export function startGoogle({ onSuccess, onError, onFinish }) {
     timeout,
     callbackOrigin,
     closed = false;
+  const loading = new AbortController();
   const cleanup = () => {
     if (closed) return;
     closed = true;
+    delete window.googleLoadingPopup;
+    loading.abort();
+    activeLogin = undefined;
+    window.removeEventListener("pagehide", cleanup);
     clearInterval(timer);
     clearTimeout(timeout);
     window.removeEventListener("message", message);
@@ -64,8 +71,16 @@ export function startGoogle({ onSuccess, onError, onFinish }) {
     else accept(event.data.session);
     cleanup();
   };
+  window.googleLoadingPopup = popup;
+  activeLogin = cleanup;
+  window.addEventListener("pagehide", cleanup);
+  timer = setInterval(() => {
+    if (popup.closed) cleanup();
+  }, 400);
   void (async () => {
     try {
+      await ensureBackendReady(false, false, loading.signal);
+      if (closed || popup.closed) return cleanup();
       // Navigate the popup itself so the nonce cookie is set first-party.
       // No cross-site fetch or third-party cookie access is needed to start OAuth.
       let start = new URL(
@@ -75,8 +90,6 @@ export function startGoogle({ onSuccess, onError, onFinish }) {
       // A same-origin development proxy can use a callback on another port.
       // Discover that configured origin through the proxy, never cross-site AJAX.
       if (start.origin === window.location.origin) {
-        await ensureBackendReady(true);
-        if (closed || popup.closed) { cleanup(); return; }
         const { authorizationUrl } = await authRequest("/auth/customer/google");
         if (closed) return;
         const authorization = new URL(authorizationUrl);
@@ -95,7 +108,9 @@ export function startGoogle({ onSuccess, onError, onFinish }) {
         throw new Error("The Google sign-in address is not configured safely.");
       callbackOrigin = start.origin;
       window.addEventListener("message", message);
+      delete window.googleLoadingPopup;
       popup.location.replace(start.href);
+      clearInterval(timer);
       timer = setInterval(() => {
         try {
           if (popup.closed) {

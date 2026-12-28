@@ -3,7 +3,7 @@ import app from '../src/app';
 import prisma from '../src/config/database';
 import { randomUUID } from 'crypto';
 import { signAccessToken } from '../src/utils/token.util';
-import { istDay, recordVisitor, dailyVisitorCount } from '../src/services/visitor.service';
+import { istDay, recordVisitor, dailyVisitorCount, visitorMetrics } from '../src/services/visitor.service';
 
 describe('anonymous visitor tracking', () => {
   afterAll(async () => prisma.$disconnect());
@@ -73,7 +73,7 @@ describe('anonymous visitor tracking', () => {
   });
   it('isolates storage failure from browsing and other routes', async () => {
     const spy = jest
-      .spyOn(prisma.dailyVisitor, 'createMany')
+      .spyOn(prisma, '$transaction')
       .mockRejectedValueOnce(new Error('offline'));
     try {
       expect(
@@ -120,12 +120,20 @@ integration('visitor persistence in explicitly isolated PostgreSQL', () => {
     const after = new Date('2098-01-01T18:30:00Z');
     const first = await dailyVisitorCount(before),
       second = await dailyVisitorCount(after);
+    const initial = await visitorMetrics(before);
     await recordVisitor(id, before);
     expect(await dailyVisitorCount(before)).toBe(first + 1);
     await Promise.all(Array.from({ length: 15 }, () => recordVisitor(id, before)));
     expect(await dailyVisitorCount(before)).toBe(first + 1);
     await recordVisitor(id, after);
-    expect(await dailyVisitorCount(after)).toBe(second + 1);
+    expect(await visitorMetrics(after)).toEqual({
+      today: second + 1,
+      yesterday: first + 1,
+      allTime: initial.allTime + 1,
+      onlineNow: initial.onlineNow + 1,
+    });
+    const expired = new Date(after.getTime() + 300000);
+    expect((await visitorMetrics(expired)).onlineNow).toBe(0);
   });
   it('serves real statistics to an active admin and shows outages without a count', async () => {
     const admin = {

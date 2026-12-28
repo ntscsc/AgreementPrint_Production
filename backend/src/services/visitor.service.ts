@@ -10,12 +10,29 @@ export const anonymousHash = (value: string): string =>
 
 export async function recordVisitor(visitorId: string, now = new Date()): Promise<void> {
   const day = istDay(now);
-  // One indexed atomic INSERT ... ON CONFLICT DO NOTHING, including concurrent tabs.
-  // Daily hashes prevent linking a browser's activity across reporting days.
-  await prisma.dailyVisitor.createMany({
-    data: [{ day, visitorHash: anonymousHash(`${day}:${visitorId}`) }],
-    skipDuplicates: true,
-  });
+  await prisma.$transaction([
+    prisma.dailyVisitor.createMany({
+      data: [{ day, visitorHash: anonymousHash(`${day}:${visitorId}`) }],
+      skipDuplicates: true,
+    }),
+    prisma.$executeRaw`
+      INSERT INTO visitor_activity (hash, seen) VALUES (${anonymousHash('browser:' + visitorId)}, ${now})
+      ON CONFLICT (hash) DO UPDATE SET seen = EXCLUDED.seen
+      WHERE visitor_activity.seen < EXCLUDED.seen - interval '55 seconds'`,
+  ]);
+}
+
+export async function visitorMetrics(now = new Date()) {
+  const previous = istDay(new Date(now.getTime() - 86400000));
+  const [today, yesterday, allTime, onlineNow] = await Promise.all([
+    dailyVisitorCount(now),
+    prisma.dailyVisitor.count({ where: { day: previous } }),
+    prisma.visitorActivity.count(),
+    prisma.visitorActivity.count({
+      where: { seen: { gt: new Date(now.getTime() - 300000), lte: now } },
+    }),
+  ]);
+  return { today, yesterday, allTime, onlineNow };
 }
 
 export async function dailyVisitorCount(now = new Date()): Promise<number> {

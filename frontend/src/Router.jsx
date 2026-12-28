@@ -33,11 +33,28 @@ export default function Router() {
   useIndexing(path);
   usePageFocus(location);
   useEffect(() => {
-    trackVisit(path);
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") trackVisit(path);
-    }, 300000);
-    return () => window.clearInterval(timer);
+    if (path !== "/" && path !== "/customer" && !path.startsWith("/customer/")) return;
+    let lastActivity = Date.now();
+    const activity = () => { lastActivity = Date.now(); };
+    const update = () => {
+      if (!document.hidden && Date.now() - lastActivity < 120000) trackVisit(path);
+    };
+    const events = ["pointerdown", "keydown", "scroll", "pointermove"];
+    events.forEach(name => window.addEventListener(name, activity));
+    const visible = () => {
+      if (!document.hidden) {
+        activity();
+        update();
+      }
+    };
+    document.addEventListener("visibilitychange", visible);
+    update();
+    const timer = window.setInterval(update, 90000);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", visible);
+      events.forEach(name => window.removeEventListener(name, activity));
+    };
   }, [path]);
   useEffect(() => {
     const update = () => {

@@ -952,3 +952,11 @@ model PricingRevision {
   createdAt DateTime @default(now())
   @@map("pricing_revisions")
 }
+
+model VisitorActivity {
+  hash String @id @db.VarChar(64)
+  seen DateTime @db.Timestamptz(3)
+
+  @@index([seen])
+  @@map("visitor_activity")
+}

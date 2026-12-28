@@ -19,6 +19,20 @@ export default function GlobalLoading() {
     const timer = setInterval(() => setIndex(i => (i + 1) % messages.length), 2000);
     return () => clearInterval(timer);
   }, [loading]);
+  useEffect(() => {
+    const popup = window.googleLoadingPopup;
+    if (!loading || !popup) return;
+    try {
+      const doc = popup.document;
+      if (!doc.querySelector(".global-loading")) {
+        doc.title = "AgreementPrint";
+        document.querySelectorAll('link[rel="stylesheet"], style').forEach(node =>
+          doc.head.appendChild(node.cloneNode(true)));
+        doc.body.replaceChildren(document.querySelector(".global-loading").cloneNode(true));
+      }
+      doc.querySelector('[role="status"]').textContent = messages[index];
+    } catch { /* Provider navigation ends access to the popup. */ }
+  }, [loading, index]);
   if (!loading && !error) return null;
   return <div className="global-loading" role="dialog" aria-modal="true" aria-label="Service availability">
     {loading && <div className="global-loading-spinner" aria-hidden="true" />}

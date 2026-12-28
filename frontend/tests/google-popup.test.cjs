@@ -14,7 +14,7 @@ function setup(base = 'https://agreementprint-backend.onrender.com/api/v1', bloc
   const source = fs.readFileSync(path.join(__dirname, '../src/auth/google.js'), 'utf8')
     .replace(/^(?:[\s\uFEFF]*import[^;]*;\s*)+/, '').replace(/export function /g, 'function ');
   const context = {
-    URL, Error, base, ensureBackendReady: async () => {},
+    URL, Error, AbortController, base, ensureBackendReady: async () => {},
     authRequest: async () => {
       calls.ajax++;
       assert.ok(base.startsWith('/'), 'cross-site AJAX is forbidden');

@@ -5,7 +5,7 @@ import { validate } from '../middleware/validate.middleware';
 import { adminOperationsController as c } from '../controllers/admin-operations.controller';
 import * as v from '../validators/admin-operations.validator';
 import * as monthly from '../validators/monthly-commission.validator';
-import { dailyVisitorCount, istDay } from '../services/visitor.service';
+import { visitorMetrics, istDay } from '../services/visitor.service';
 
 /** /api/v1/admin - operational APIs (admin only) */
 const router = Router();
@@ -16,10 +16,12 @@ router.get('/dashboard/visitors', async (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const now = new Date();
+    const metrics = await visitorMetrics(now);
     res.json({
       success: true,
       data: {
-        count: await dailyVisitorCount(now),
+        ...metrics,
+        count: metrics.today,
         day: istDay(now),
         timezone: 'Asia/Kolkata',
       },
