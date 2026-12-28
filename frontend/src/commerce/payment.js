@@ -27,10 +27,10 @@ function loadGateway() {
     });
   return scriptPromise;
 }
-export async function payOrder(orderId, customer) {
+export async function payOrder(orderId, customer, serverChecked = false) {
   const attemptKey = "payment-pending:" + orderId;
   try {
-    if (window.sessionStorage?.getItem(attemptKey)) return { status: "PENDING" };
+    if (!serverChecked && window.sessionStorage?.getItem(attemptKey)) return { status: "PENDING" };
   } catch {
     // Storage can be unavailable in a private browsing context. The server still checks the order.
   }

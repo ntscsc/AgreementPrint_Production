@@ -11,7 +11,7 @@ async function publicAvailability(path, options) {
 export function useShopLeaseAvailability(enabled = true, client = request) {
   const { data, loading, error } = useApi(enabled ? "/agreement-types" : null, client);
   const type = data?.agreementTypes?.find(({ code }) => code === "SHOP_LEASE");
-  return { languages: type?.languages ?? ["TAMIL", "ENGLISH"], loading, error };
+  return { purchasableLanguages: type?.purchasableLanguages ?? [], languages: type?.languages ?? (data ? [] : ["TAMIL", "ENGLISH"]), loading, error };
 }
 
 export function usePublicShopLeaseAvailability() {

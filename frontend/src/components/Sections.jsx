@@ -1,3 +1,4 @@
+import { CUSTOMER_SUPPORT_HREF } from "../shared/support.js";
 ﻿import React from "react";
 import { getAccessToken } from "../customer/api.js";
 import { usePublicShopLeaseAvailability } from "../customer/shop-lease.js";
@@ -73,7 +74,7 @@ export function HowItWorks() {
   );
 }
 export function Agreements({ notify }) {
-  const { languages } = usePublicShopLeaseAvailability();
+  const { purchasableLanguages, loading } = usePublicShopLeaseAvailability();
   return (
     <section className="agreements section" id="agreements">
       <div className="container">
@@ -82,72 +83,45 @@ export function Agreements({ notify }) {
           title="Choose the Agreement You Need"
         />
         <div className="agreement-grid">
-          <article className="agreement-card">
-            <div>
-              <p className="document-kicker">Information-Based Preparation</p>
-              <h3>
-                Rental & Lease
-                <br />
-                Agreements
-              </h3>
-              <p className="card-description">
-                Prepare a rental or lease agreement by providing the required
-                owner, tenant, property and agreement details.
-              </p>
-              <BulletList
-                items={[
-                  "Owner / Landlord details",
-                  "Tenant details",
-                  "Property details",
-                  "Rent / deposit details",
-                  "Agreement duration and other required terms",
-                ]}
-              />
-            </div>
-          </article>
-          <article className="agreement-card">
-            <div>
-              <h3>Shop Lease Agreement</h3>
-              <p lang="ta">கடை குத்தகை ஒப்பந்தம்</p>
-              <p className="card-description">Prepare a commercial shop lease with a lease advance, agreed term and business purpose.</p>
-              {languages.length ? (
-                <a className="button" data-route href={getAccessToken()
-                  ? "/customer/agreements/shop-lease"
-                  : "/customer/login?next=%2Fcustomer%2Fagreements%2Fshop-lease"}>
-                  Create Shop Lease Agreement
+          {[
+            {
+              name: "Rental & Lease Agreements",
+              description: "Create a rental or lease agreement for your home, or a rental agreement for your shop.",
+              items: ["Owner and tenant details", "Property address and rental period", "Rent, deposit and notice terms"],
+              action: "Choose Rental or Lease",
+              path: "/customer/dashboard",
+            },
+            {
+              name: "Shop Lease Agreement",
+              description: "Set out the terms for leasing a shop or commercial premises.",
+              items: ["Shop owner and tenant details", "Property and permitted business use", "Lease advance, duration and notice period"],
+              action: "Start Shop Lease",
+              path: "/customer/agreements/shop-lease",
+            },
+            {
+              name: "Customized Legal Agreement",
+              description: "Send an existing document to our team for preparation and printing.",
+              items: ["Upload a PDF or image", "Add printing instructions", "Review your quote before payment"],
+              action: "Upload Document",
+              path: "/customer/agreements/customized-legal",
+            },
+          ].map(({ name, description, items, action, path }) => (
+            <article key={path} className="agreement-card">
+              <h3>{name}</h3>
+              <p className="card-description">{description}</p>
+              <BulletList items={items} />
+              {path.endsWith("shop-lease") && !loading && !purchasableLanguages.length ? (
+                <>
+                  <p className="card-description">Online ordering is currently unavailable.</p>
+                  <a className="button" href={CUSTOMER_SUPPORT_HREF}>Contact Support</a>
+                </>
+              ) : (
+                <a className="button" data-route href={getAccessToken() ? path : "/customer/login?next=" + encodeURIComponent(path)}>
+                  {action}
                 </a>
-              ) : <p>Pending approval</p>}
-            </div>
-          </article>
-          <article className="agreement-card custom-card">
-            <div>
-              <p className="document-kicker">Document-Based Preparation</p>
-              <h3>
-                Customized Legal
-                <br />
-                Agreements
-              </h3>
-              <p className="card-description">
-                Have an existing agreement or legal document? Upload your PDF
-                and our team will use it to prepare your agreement.
-              </p>
-              <BulletList
-                items={[
-                  "Upload the required document as a PDF",
-                  "Submit the document for preparation",
-                  "Provide any required information related to the document",
-                ]}
-              />
-              <button
-                className="dropzone"
-                onClick={() => notify("Document Upload")}
-              >
-                <img src="/assets/document.png" alt="" />
-                <strong>Upload PDF or Document</strong>
-                <span>Max 25MB</span>
-              </button>
-            </div>
-          </article>
+              )}
+            </article>
+          ))}
         </div>
       </div>
     </section>

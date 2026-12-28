@@ -470,11 +470,11 @@ h1 {
   max-width: 100%;
 }
 .agreement-grid {
-  max-width: 896px;
-  margin: 64px auto 0;
+  max-width: 1200px;
+  margin: 40px auto 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
 }
 .agreement-card {
   padding: 40px;
@@ -989,7 +989,7 @@ dialog p {
     max-width: 448px;
   }
   .agreement-card {
-    min-height: 600px;
+    min-height: 0;
     padding: 28px;
   }
   .agreement-card h3 {
@@ -1106,4 +1106,33 @@ dialog p {
 .language-section .eyebrow img {
   width: 16.575px;
   height: 15px;
+}
+
+#agreements .agreement-card {
+  padding: clamp(22px, 2vw, 32px);
+  min-height: 0;
+  gap: 18px;
+  justify-content: flex-start;
+  border-radius: 12px;
+}
+#agreements .agreement-card h3 {
+  margin: 0;
+  font-size: clamp(25px, 2.05vw, 32px);
+  line-height: 1.22;
+  text-wrap: balance;
+}
+#agreements .card-description, #agreements .bullet-list { margin: 0; }
+#agreements .agreement-card .button {
+  width: 100%;
+  justify-content: center;
+  margin-top: auto;
+  text-align: center;
+}
+@media (max-width: 960px) {
+  #agreements .agreement-grid { grid-template-columns: 1fr; max-width: 540px; }
+}
+
+@media (min-width: 961px) {
+  #agreements .agreement-card h3 { min-height: 2.44em; }
+  #agreements .card-description:first-of-type { min-height: 3.2em; }
 }

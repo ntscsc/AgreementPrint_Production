@@ -20,6 +20,7 @@ describe('Official Razorpay SDK Test Mode adapter', () => {
   it('fetches order and associated authoritative payment states for safe reconciliation', async () => {
     const gateway = new RazorpayGateway({ keyId: 'rzp_test_unit', keySecret: 'unit-only-secret' });
     fetchGatewayOrder.mockResolvedValueOnce({
+      attempts: 1, amount_paid: 0,
       id: 'order_reconcile',
       amount: '155000',
       currency: 'INR',
@@ -27,6 +28,8 @@ describe('Official Razorpay SDK Test Mode adapter', () => {
       receipt: 'fixture',
     });
     expect(await gateway.fetchOrder('order_reconcile')).toEqual({
+      attempts: 1,
+      amountPaid: 0,
       id: 'order_reconcile',
       amount: 155000,
       currency: 'INR',

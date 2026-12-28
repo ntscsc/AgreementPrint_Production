@@ -1,3 +1,4 @@
+import { CUSTOMER_SUPPORT_HREF } from "../shared/support.js";
 ﻿import React, { useEffect, useRef, useState } from "react";
 import { request } from "./api.js";
 import { Shell, useProfile } from "./Pages.jsx";
@@ -25,7 +26,7 @@ const field = (key, label, type = "text", optional = false) => ({
 });
 export default function Collection({ type, agreementId }) {
   const shopLease = type === "shop-lease";
-  const { languages: shopLeaseLanguages, loading: shopLeaseLoading, error: availabilityError } = useShopLeaseAvailability(shopLease);
+  const { languages: shopLeaseLanguages, purchasableLanguages, loading: shopLeaseLoading, error: availabilityError } = useShopLeaseAvailability(shopLease);
   const lease = type === "lease" || shopLease,
     shop = type === "shop-rental" || shopLease,
     name = shopLease ? "Shop Lease Agreement" : lease
@@ -114,7 +115,7 @@ export default function Collection({ type, agreementId }) {
       ),
       field(
         "tenantAge",
-        "Tenant age (where present in selected source)",
+        "Tenant Age",
         "number",
         !shopLease,
       ),
@@ -435,7 +436,7 @@ export default function Collection({ type, agreementId }) {
     <Shell rental customer={profile}>
       <main className="collection">
         <h1>Shop Lease Agreement</h1>
-        <p role="status">{availabilityError?.message || "Shop Lease Agreement is pending approval."}</p>
+        <p role="status">Online ordering for this agreement is currently unavailable. Please contact our team for assistance.</p>
       </main>
     </Shell>
   );
@@ -462,7 +463,15 @@ export default function Collection({ type, agreementId }) {
             </button>
           ))}
         </nav>
-        {shopLease && <p role="status">Tamil and English draft templates are available for verification and pending approval. Purchase requires template and pricing approval.</p>}
+        {shopLease && !readonly && (
+          availabilityError || !purchasableLanguages.length ||
+          (data.agreementLanguage && !purchasableLanguages.includes(data.agreementLanguage))
+        ) && <p className="shop-availability" role="status">
+          Online ordering for this agreement is currently unavailable. <a href={CUSTOMER_SUPPORT_HREF}>Contact our team for assistance.</a>
+        </p>}
+        {shopLease && !data.agreementLanguage && purchasableLanguages.length === 1 && (
+          <p className="shop-availability">Online ordering is available in {purchasableLanguages[0] === "TAMIL" ? "Tamil" : "English"} only.</p>
+        )}
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         <div className="collection-layout">

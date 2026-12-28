@@ -4,7 +4,10 @@
  */
 
 import { Request, Response, NextFunction } from 'express';
-import { shopLeaseLanguages } from '../config/shop-lease';
+import { pricingService } from '../services/pricing.service';
+import { AppError } from '../utils/AppError';
+import { activePricing } from '../services/pricing-configuration.service';
+import { approvedShopLeaseLanguages, shopLeaseLanguages } from '../config/shop-lease';
 import { AgreementTypeService } from '../services/agreement-type.service';
 
 export class AgreementTypeController {
@@ -28,6 +31,25 @@ export class AgreementTypeController {
 
       // Return only customer-safe fields
       const languages = shopLeaseLanguages();
+      // Draft languages remain visible even when checkout is unavailable.
+      let purchasableLanguages: string[] = [];
+      if (agreementTypes.some((type) => type.code === 'SHOP_LEASE')) {
+        const [revision, stamps] = await Promise.all([
+          activePricing().catch((error: unknown) => {
+            if (error instanceof AppError && error.code === 'PRICING_NOT_CONFIGURED') return null;
+            throw error;
+          }),
+          pricingService.listOptionsForType('SHOP_LEASE'),
+        ]);
+        const config = revision?.configuration;
+        if (
+          config?.shopLeasePricingApproved &&
+          config.standard.SHOP_LEASE &&
+          [100, 200].every((value) => stamps.some((stamp) => stamp.stampValue === value))
+        ) {
+          purchasableLanguages = approvedShopLeaseLanguages();
+        }
+      }
       const safeAgreementTypes = agreementTypes
         .sort((a, b) => {
           const order = ['HOUSE_RENTAL', 'LEASE', 'SHOP_RENTAL', 'SHOP_LEASE', 'CUSTOMIZED_LEGAL'];
@@ -38,7 +60,7 @@ export class AgreementTypeController {
         name: type.name,
         code: type.code,
         description: type.description,
-        ...(type.code === 'SHOP_LEASE' ? { languages } : {}),
+        ...(type.code === 'SHOP_LEASE' ? { languages, purchasableLanguages } : {}),
       }));
 
       res.status(200).json({

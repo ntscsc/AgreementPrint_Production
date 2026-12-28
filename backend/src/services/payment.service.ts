@@ -167,7 +167,7 @@ export class PaymentService {
     const gateway = this.gateway();
     if (!gateway.fetchOrder || !gateway.fetchOrderPayments)
       throw new AppError('Payment status unavailable', 503, 'RECONCILIATION_UNAVAILABLE');
-    let status = 'READY';
+    let status: 'READY' | 'FAILED' | 'PENDING' = 'READY';
     for (const payment of attempts) {
       if (payment.status === 'COMPLETED' || payment.status === 'REFUNDED')
         return { status: 'LOCKED' };
@@ -195,7 +195,17 @@ export class PaymentService {
         return { status: latest.paidAt ? 'LOCKED' : 'PENDING' };
       }
       // The order can reflect capture before its payment list catches up.
-      if (actual.status === 'paid') {
+      if (
+        !['created', 'attempted'].includes(actual.status) ||
+        (actual.amountPaid !== undefined && actual.amountPaid !== 0) ||
+        (actual.attempts !== undefined &&
+          (!Number.isSafeInteger(actual.attempts) || actual.attempts < 0 || actual.attempts > items.length)) ||
+        // A signed failure can arrive before the attempt appears in the list.
+        // An unmatched authorization, unlike a failed attempt, must keep its lock.
+        (payment.status !== 'FAILED' &&
+          payment.razorpayPaymentId &&
+          !items.some((item) => item.id === payment.razorpayPaymentId))
+      ) {
         status = 'PENDING';
         continue;
       }
@@ -219,7 +229,7 @@ export class PaymentService {
         (!items.length && actual.status !== 'created')
       ) {
         status = 'PENDING';
-      } else if (items.length && status === 'READY') {
+      } else if ((items.length || payment.status === 'FAILED') && status === 'READY') {
         status = 'FAILED';
       }
     }

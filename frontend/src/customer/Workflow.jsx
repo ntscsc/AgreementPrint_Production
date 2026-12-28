@@ -83,7 +83,7 @@ function Notice({ error, success }) {
     </>
   );
 }
-function Heading({ title, custom = false, preview = false }) {
+function Heading({ title, custom = false, preview = false, unavailable = false }) {
   return (
     <div className="flow-heading">
       <div className="eyebrow">
@@ -93,8 +93,8 @@ function Heading({ title, custom = false, preview = false }) {
       </div>
       <h1>{title}</h1>
       <p>
-        {preview
-          ? "Review your agreement carefully and select your stamp paper before proceeding to payment."
+        {unavailable ? "Review your draft or contact our team for help." : preview
+          ? "Review the details below before you continue."
           : custom
             ? "Upload the document you want NetTimeSystems to prepare. Add any special printing instructions for the legal desk."
             : "Review the particulars below to prepare and preview your agreement. You can save an incomplete draft."}
@@ -702,8 +702,7 @@ export function CustomUpload({ type = "customized-legal", agreementId }) {
                       </button>
                     </p>
                     <small>
-                      Supported formats: PDF, JPEG, PNG. Server upload limits
-                      apply.
+                      Accepted formats: PDF, JPEG and PNG.
                     </small>
                     <input
                       ref={input}
@@ -1309,6 +1308,7 @@ export function AgreementPreview({ type, agreementId }) {
           title={`Preview Your ${custom ? "Customized Agreement" : cfg.title}`}
           custom={custom}
           preview
+          unavailable={pricing?.awaitingShopLeaseApproval}
         />
         <Notice error={error || loaded.error} success={success} />
         {loading || loaded.loading ? (
@@ -1331,9 +1331,7 @@ export function AgreementPreview({ type, agreementId }) {
           <>
             <div className="flow-preview-heading">
               <h2>
-                {custom
-                  ? "Select Statutory Stamp Paper Denomination"
-                  : "Statutory Non-Judicial Stamp Paper Selection"}
+                {pricing?.awaitingShopLeaseApproval ? "Review Your Draft" : "Select Your Stamp Paper"}
               </h2>
               <a
                 href={route(type, agreementId)}
@@ -1345,12 +1343,19 @@ export function AgreementPreview({ type, agreementId }) {
                   : "View Agreement Details"}
               </a>
             </div>
+            {pricing?.awaitingShopLeaseApproval ? (
+              <p className="flow-note" role="status">Online ordering is currently unavailable. <a href={CUSTOMER_SUPPORT_HREF}>Contact support</a></p>
+            ) : <p className="flow-stamp-help">Choose the stamp paper value required for your agreement.</p>}
+            {(checkoutLocked || pricing?.frozen) && <p role="status" className="flow-note">
+              Stamp selection is locked for this existing order.{" "}
+              {order && <a data-route href={"/customer/orders/" + order.id}>View order and payment options</a>}
+            </p>}
             <div
               className="flow-stamps"
               role="group"
               aria-label="Stamp paper selection"
             >
-              {options.map((o) => (
+              {!pricing?.awaitingShopLeaseApproval && options.map((o) => (
                 <button
                   key={o.code}
                   type="button"
@@ -1358,29 +1363,21 @@ export function AgreementPreview({ type, agreementId }) {
                   aria-pressed={displayedPricing?.stampPaper?.code === o.code}
                   onClick={() => select(o)}
                 >
-                  <span className="flow-radio" />
+                  <span className="flow-radio" aria-hidden="true" />
                   <div>
-                    <strong>{o.label}</strong>
-                    <p>Stamp value {money(o.stampValue)}</p>
-                    <small>
-                      Agreement price {money(o.agreementPrice)} (includes stamp
-                      paper)
-                    </small>
+                    <strong>{money(o.stampValue).replace(/\.00$/, "")} Stamp Paper</strong>
+                    <p>Stamp value: {money(o.stampValue)}</p>
+                    <small>Agreement total, including stamp paper</small>
+                    <b>{money(o.agreementPrice)}</b>
+                    {displayedPricing?.stampPaper?.code === o.code && <span className="stamp-selected">Selected</span>}
                   </div>
                 </button>
               ))}
             </div>
-            {!options.length && (
-              <p className="flow-note">
-                {pricing?.awaitingShopLeaseApproval
-                  ? "Shop Lease checkout is awaiting wording and pricing approval."
-                  : "No stamp options are currently available for this agreement type."}
-              </p>
+            {!options.length && !pricing?.awaitingShopLeaseApproval && (
+              <p className="flow-note">No stamp options are currently available. <a href={CUSTOMER_SUPPORT_HREF}>Contact support</a></p>
             )}
-            {type === "shop-lease" && <p className="flow-note" role="status">
-              Tamil and English templates are pending approval for verification.
-              {pricing?.awaitingShopLeaseApproval && " This agreement is currently unavailable for purchase until the selected template and pricing are approved."}
-            </p>}
+
             <div className="flow-columns">
               {custom ? <section ref={viewer} className="flow-viewer">
                 <div className="flow-toolbar">
@@ -1464,11 +1461,10 @@ export function AgreementPreview({ type, agreementId }) {
                 }
                 entries={entries}
               >
-                <p className="flow-note">
-                  Agreement price includes stamp paper and preparation. Courier
-                  charges will be calculated based on the delivery location.
-                </p>
-                <div className="flow-pricing">
+                {!pricing?.awaitingShopLeaseApproval && (
+                  <p className="flow-note">Agreement price includes stamp paper and preparation. Courier charges depend on your delivery location.</p>
+                )}
+                {!pricing?.awaitingShopLeaseApproval && <div className="flow-pricing">
                   <div>
                     <span>Stamp Paper Value</span>
                     <strong>
@@ -1482,22 +1478,22 @@ export function AgreementPreview({ type, agreementId }) {
                     <strong>{money(displayedPricing?.stampPaperCost)}</strong>
                   </div>
                   <div>
-                    <span>Service Fee</span>
+                    <span>Preparation Fee</span>
                     <strong>{money(displayedPricing?.serviceFee)}</strong>
                   </div>
                   <div className="flow-total">
                     <span>Total Payable</span>
                     <strong>{money(displayedPricing?.totalAmount)}</strong>
                   </div>
-                </div>
-                {a.status === "DRAFT" && (
+                </div>}
+                {a.status === "DRAFT" && !pricing?.awaitingShopLeaseApproval && (
                   <p className="flow-note">
                     Courier charges will be calculated from your delivery
                     location at checkout. Your agreement is a draft. It will be
                     completed and locked when you continue to payment.
                   </p>
                 )}
-                <button
+                {!pricing?.awaitingShopLeaseApproval && <button
                   className="customer-button flow-full"
                   disabled={
                     busy || rulesChanged || (a.status === "DRAFT" && rules.length > 0 && !confirmedRules) || pricing?.awaitingShopLeaseApproval ||
@@ -1514,7 +1510,7 @@ export function AgreementPreview({ type, agreementId }) {
                   }}
                 >
                   {checkoutLocked ? "Track Order" : "Proceed to Payment \u2192"}
-                </button>
+                </button>}
                 <a
                   className="flow-return"
                   href={route(type, agreementId)}

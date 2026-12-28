@@ -807,3 +807,46 @@
 .customer-app .agreement-text .agreement-text-draft {
   color: #962c37;
 }
+
+.flow-stamp-help { margin: 0 0 16px; color: #40494a; }
+.flow-stamps > button {
+  position: relative;
+  min-width: 0;
+  border: 2px solid #b8c4c3;
+  border-radius: 12px;
+  padding: 20px;
+  background: #fff;
+  gap: 14px;
+  color: #182727;
+  transition: background .15s, border-color .15s;
+}
+.flow-stamps > button:enabled:hover { border-color: #56817d; background: #f8fbfa; }
+.flow-stamps > button:enabled:focus-visible { outline: 3px solid #885e28; outline-offset: 4px; }
+.flow-stamps > button:focus-visible { outline: 3px solid #a76f25; outline-offset: 4px; }
+.flow-stamps > button[aria-pressed="true"] {
+  border-color: #165557;
+  background: #edf7f5;
+  padding: 20px;
+  box-shadow: 0 2px 6px #133d3b12;
+}
+.flow-stamps .flow-radio { width: 22px; height: 22px; border: 2px solid #647b7c; }
+.flow-stamps > button[aria-pressed="true"] .flow-radio {
+  background: #165557;
+  border-color: #165557;
+  box-shadow: inset 0 0 0 4px #fff;
+}
+.flow-stamps strong { font-size: 19px; font-weight: 600; line-height: 1.35; }
+.flow-stamps p, .flow-stamps small { font-size: 14px; color: #374849; line-height: 1.45; }
+.flow-stamps b { display: block; color: #114749; font-size: 22px; margin-top: 4px; }
+.flow-stamps .stamp-selected { background: #165557; color: white; font-size: 13px; font-weight: 600; border-radius: 18px; padding: 4px 12px; display: inline-block; margin-top: 10px; }
+.flow-stamps button:disabled { cursor: default; opacity: 1; }
+.flow-stamps + .flow-note a, .shop-availability a { text-decoration: underline; }
+.shop-availability { margin: 16px 0; background: #f6f4ed; color: #333; padding: 16px; border-left: 3px solid #976e32; }
+@media(max-width: 660px) { .flow-stamps { grid-template-columns: 1fr; gap: 12px; } }
+
+.flow-stamps > button > div { flex: 1; min-width: 0; }
+.flow-stamps > button { align-items: flex-start; }
+.flow-stamps .stamp-selected { line-height: 1.4; }
+.flow-stamps strong, .flow-stamps small { display:block; }
+.flow-stamps small { margin-top: 9px; }
+.flow-pricing a, .flow-note a { text-decoration: underline; }

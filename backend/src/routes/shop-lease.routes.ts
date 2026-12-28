@@ -59,7 +59,7 @@ function toData(input: z.output<typeof body>, existing?: ShopLeaseAgreementDetai
   const language = fields.agreementLanguage === undefined ? existing?.agreementLanguage : fields.agreementLanguage;
   if (language) assertShopLeaseLanguage(language);
   else if (!shopLeaseLanguages().length)
-    throw new AppError('Shop Lease Agreement is pending approval.', 409, 'SHOP_LEASE_UNAVAILABLE');
+    throw new AppError("Online ordering for this agreement is currently unavailable. Please contact our team for assistance.", 409, 'SHOP_LEASE_UNAVAILABLE');
   const startDate = supplied === undefined ? (existing?.startDate ?? null)
     : supplied === null ? null : new Date(supplied.slice(0, 10) + 'T00:00:00Z');
   const endDate = shopLeaseEndDate(startDate, fields.durationMonths ?? existing?.durationMonths ?? 11);

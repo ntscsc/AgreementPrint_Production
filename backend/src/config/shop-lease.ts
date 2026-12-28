@@ -11,5 +11,5 @@ export function approvedShopLeaseLanguages() {
 
 export function assertShopLeaseLanguage(language: string | null | undefined) {
   if (!shopLeaseLanguages().some((available) => available === language))
-    throw new AppError('This Shop Lease language is pending approval.', 409, 'SHOP_LEASE_LANGUAGE_UNAVAILABLE');
+    throw new AppError("Online ordering for this agreement is currently unavailable. Please contact our team for assistance.", 409, 'SHOP_LEASE_LANGUAGE_UNAVAILABLE');
 }

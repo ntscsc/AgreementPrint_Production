@@ -184,7 +184,7 @@ export function buildClientReplacements(
       if (!rule.optional && !errors.some((error) => error.field === rule.field))
         errors.push({
           field: rule.field,
-          message: `${labels[rule.field] || 'This particular'} is required by the selected client template`,
+          message: `${labels[rule.field] || 'This particular'} is required for this agreement`,
         });
       return {
         ...rule,
@@ -303,7 +303,7 @@ export function buildClientReplacements(
   });
   if (errors.length)
     throw new AppError(
-      'Complete the particulars required by the selected client template.',
+      'Complete the particulars marked as required.',
       400,
       'INCOMPLETE_AGREEMENT',
       { errors },

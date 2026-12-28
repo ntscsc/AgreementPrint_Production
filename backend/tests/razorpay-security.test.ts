@@ -208,6 +208,62 @@ describe('Razorpay security and reconciliation regressions (fake provider, real 
     }).expect(400);
     expect((await stored()).status).toBe('COMPLETED');
   });
+  describe('attempted orders with multiple bank failures', () => {
+    const reconcile = () =>
+      request(app).post(root + '/status').set(auth()).send({ orderId });
+    const declined = () => {
+      const failed = gateway.pay(gatewayOrderId, { status: 'failed' });
+      const payment = gateway.payments.get(failed.razorpayPaymentId)!;
+      Object.assign(payment, {
+        errorCode: 'GATEWAY_ERROR',
+        errorSource: 'bank',
+        errorStep: 'payment_authorization',
+        errorReason: 'bank_technical_error',
+      });
+    };
+
+    it('permits the same checkout after two failed attempts and no captures', async () => {
+      declined();
+      declined();
+      const order = gateway.orders.get(gatewayOrderId)!;
+      Object.assign(order, { status: 'attempted', attempts: 2, amountPaid: 0 });
+      expect((await reconcile().expect(200)).body.data.status).toBe('FAILED');
+      await assertUnpaid();
+      expect((await initialize().expect(201)).body.data.checkout.razorpayOrderId).toBe(gatewayOrderId);
+      expect(gateway.createOrderCalls).toBe(1);
+      expect(await prisma.payment.count({ where: { orderId } })).toBe(1);
+      expect((await reconcile().expect(200)).body.data.status).toBe('FAILED');
+      await assertUnpaid();
+    });
+
+    it('settles a capture after three failures and prevents another checkout', async () => {
+      for (let n = 0; n < 3; n++) declined();
+      const captured = gateway.pay(gatewayOrderId);
+      const order = gateway.orders.get(gatewayOrderId)!;
+      Object.assign(order, { status: 'paid', attempts: 4, amountPaid: order.amount });
+      expect((await reconcile().expect(200)).body.data.status).toBe('LOCKED');
+      expect((await stored()).razorpayPaymentId).toBe(captured.razorpayPaymentId);
+      expect((await stored()).status).toBe('COMPLETED');
+      await initialize().expect(409);
+      expect(gateway.createOrderCalls).toBe(1);
+      expect(await prisma.commission.count({ where: { orderId } })).toBe(1);
+      expect(await prisma.orderStatusHistory.count({ where: { orderId, toStatus: 'PAYMENT_CONFIRMED' } })).toBe(1);
+    });
+
+    it('does not unlock a partial list, a missing payment or an authorization', async () => {
+      declined();
+      const order = gateway.orders.get(gatewayOrderId)!;
+      Object.assign(order, { status: 'attempted', attempts: 2, amountPaid: 0 });
+      expect((await reconcile().expect(200)).body.data.status).toBe('PENDING');
+      await initialize().expect(409);
+      gateway.pay(gatewayOrderId, { status: 'authorized' });
+      expect((await reconcile().expect(200)).body.data.status).toBe('PENDING');
+      await initialize().expect(409);
+      await assertUnpaid();
+      expect(gateway.createOrderCalls).toBe(1);
+    });
+  });
+
   it('cancellation is informational and reuses the same attempt', async () => {
     await request(app)
       .post(root + '/failure')

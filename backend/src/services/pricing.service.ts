@@ -115,7 +115,7 @@ export class PricingService {
         : null;
       if (!type.isActive || !revision.configuration.shopLeasePricingApproved
         || !approvedShopLeaseLanguages().some((language) => language === details?.agreementLanguage))
-        throw new AppError('Shop Lease checkout is awaiting wording and pricing approval.', 409, 'SHOP_LEASE_PRICING_PENDING');
+        throw new AppError('Online ordering for this agreement is currently unavailable. Please contact our team for assistance.', 409, 'SHOP_LEASE_PRICING_PENDING');
     }
     const details =
       customized && agreementId
@@ -134,7 +134,7 @@ export class PricingService {
     const standard =
       revision.configuration.standard[type.code as keyof typeof revision.configuration.standard];
     if (!customized && !standard)
-      throw new AppError(type.code === 'SHOP_LEASE' ? 'Shop Lease prices are not configured.' : 'Unsupported agreement pricing', 400, 'UNSUPPORTED_PRICING');
+      throw new AppError(type.code === 'SHOP_LEASE' ? 'Online ordering for this agreement is currently unavailable. Please contact our team for assistance.' : 'Unsupported agreement pricing', 400, 'UNSUPPORTED_PRICING');
     const denomination = option?.stampValue as 100 | 200 | undefined;
     if (option && denomination !== 100 && denomination !== 200)
       throw new AppError('Unsupported stamp denomination', 400, 'UNSUPPORTED_STAMP');

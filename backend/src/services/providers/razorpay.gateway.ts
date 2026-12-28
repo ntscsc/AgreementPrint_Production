@@ -3,6 +3,8 @@ import Razorpay from 'razorpay';
 import { AppError } from '../../utils/AppError';
 
 export interface GatewayOrder {
+  attempts?: number;
+  amountPaid?: number;
   id: string;
   amount: number; // paise
   currency: string;
@@ -157,6 +159,8 @@ export class RazorpayGateway implements PaymentGateway {
     try {
       const order = await this.sdk().orders.fetch(orderId);
       return {
+        attempts: Number(order.attempts),
+        amountPaid: Number(order.amount_paid),
         id: order.id,
         amount: Number(order.amount),
         currency: order.currency,

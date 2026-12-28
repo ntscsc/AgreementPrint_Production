@@ -356,7 +356,7 @@ export function Checkout({ agreementId }) {
     if (lock.current || refLock.current || locked || restoringDelivery) return;
     if (!payable) {
       setError(
-        "Pricing is not configured for this agreement. Please contact support.",
+        "We cannot display the price right now. Please contact support.",
       );
       return;
     }
@@ -473,8 +473,8 @@ export function Checkout({ agreementId }) {
                           ? "The lease advance is agreed between the parties. The amount below covers agreement preparation and stamp paper."
                           : "Rental amounts and security deposits are private covenants between the parties. The amount below is the service and stamp-paper price returned by NetTimeSystems."}
                     </div>
-                    <Fees pricing={p} customized={customized} />
-                    {p?.awaitingShopLeaseApproval && <p>Shop Lease checkout is awaiting wording and pricing approval.</p>}
+                    {!p?.awaitingShopLeaseApproval && <Fees pricing={p} customized={customized} />}
+                    {p?.awaitingShopLeaseApproval && <p>Online ordering is currently unavailable. <a href={CUSTOMER_SUPPORT_HREF}>Contact support for assistance.</a></p>}
                     {p?.awaitingQuotation && (
                       <p>Awaiting confirmation and pricing from our team.</p>
                     )}
@@ -604,7 +604,7 @@ export function Checkout({ agreementId }) {
                           {fields.confirmation}
                         </p>
                       )}
-                      {locked ? (
+                      {p?.awaitingShopLeaseApproval ? null : locked ? (
                         <a
                           data-route
                           className="ops-primary"
@@ -649,11 +649,10 @@ export function Checkout({ agreementId }) {
     </Shell>
   );
 }
-export function PaymentResult({ orderId }) {
-  const customer = useProfile(),
-    state = useApi(`/orders/${orderId}`),
-    order = state.data?.order?.id === orderId ? state.data.order : null,
-    paid = paidOrder(order);
+function usePaymentRecovery(order, customer, reload) {
+  const orderId = order?.id, paid = paidOrder(order);
+  const [busy, setBusy] = useState(false);
+  const running = useRef(false);
   const [status, setStatus] = useState("PENDING");
   const [revision, refresh] = useState(0);
   useEffect(() => {
@@ -671,11 +670,11 @@ export function PaymentResult({ orderId }) {
             setStatus("UNAVAILABLE");
             return;
           }
-          state.reload();
+          reload();
           return;
         }
-        if (result.status === "FAILED" || (result.status === "READY" && !sessionStorage.getItem("payment-pending:" + orderId))) {
-          sessionStorage.removeItem("payment-pending:" + orderId);
+        if (["FAILED", "READY"].includes(result.status)) {
+          try { window.sessionStorage?.removeItem("payment-pending:" + orderId); } catch { /* Private browsing */ }
           setStatus(result.status);
           return;
         }
@@ -684,14 +683,42 @@ export function PaymentResult({ orderId }) {
         if (stopped) return;
         const snapshot = await request("/orders/" + orderId).catch(() => null);
         if (stopped) return;
-        if (paidOrder(snapshot?.order)) { state.reload(); return; }
+        if (paidOrder(snapshot?.order)) { reload(); return; }
         setStatus("UNAVAILABLE");
       }
       if (++attempts < 8) timer = setTimeout(check, Math.min(10000, attempts * 2500));
     }
     check();
     return () => { stopped = true; clearTimeout(timer); };
-  }, [orderId, order?.status, paid, revision, state.reload]);
+  }, [orderId, order?.status, paid, revision, reload]);
+
+  function checkAgain() {
+    setStatus("PENDING");
+    refresh(n => n + 1);
+  }
+  async function retry() {
+    if (running.current || !orderId || !["READY", "FAILED"].includes(status)) return;
+    running.current = true;
+    setBusy(true);
+    try {
+      await payOrder(orderId, customer, true);
+    } catch {
+      // A lost response can follow a capture. Always reconcile with the server.
+    } finally {
+      running.current = false;
+      setBusy(false);
+      checkAgain();
+    }
+  }
+  return { status, retry, busy, checkAgain };
+}
+
+export function PaymentResult({ orderId }) {
+  const customer = useProfile(),
+    state = useApi(`/orders/${orderId}`),
+    order = state.data?.order?.id === orderId ? state.data.order : null,
+    paid = paidOrder(order);
+  const { status, retry, busy, checkAgain } = usePaymentRecovery(order, customer, state.reload);
   return (
     <Shell workflow customer={customer}>
       <main className="ops-main result-page">
@@ -725,8 +752,8 @@ export function PaymentResult({ orderId }) {
                     : order.status === "CANCELLED"
                       ? "Order Cancelled"
                       : status === "FAILED"
-                        ? "Payment Unsuccessful"
-                        : "Payment Pending"}
+                        ? "Payment Failed"
+                        : status === "READY" ? "Payment Cancelled" : status === "UNAVAILABLE" ? "Check Payment Status" : "Payment Pending"}
                 </h1>
                 <p>
                   {paid
@@ -734,7 +761,7 @@ export function PaymentResult({ orderId }) {
                     : order.status === "CANCELLED" ? "Check the order details or contact support."
                     : status === "FAILED" ? "Payment unsuccessful. You may retry your payment."
                     : status === "UNAVAILABLE" ? "We are unable to confirm your payment at the moment. Please check your order status before trying again."
-                    : status === "READY" ? "Checkout is available."
+                    : status === "READY" ? "Your payment was not completed. You can continue with your existing order whenever you are ready."
                     : "We are verifying your payment. Please do not make another payment."}
                 </p>
                 <div className="ops-note">
@@ -745,7 +772,7 @@ export function PaymentResult({ orderId }) {
                         "Payment Status",
                         <Badge
                           value={
-                            paid ? "COMPLETED" : status === "FAILED" ? "FAILED" : "PENDING"
+                            paid ? "COMPLETED" : status === "READY" ? "CANCELLED" : status === "FAILED" ? "FAILED" : "PENDING"
                           }
                         />,
                       ],
@@ -755,25 +782,18 @@ export function PaymentResult({ orderId }) {
                   />
                 </div>
                 <Fees order={order} />
-                <a
-                  className="ops-primary"
-                  href={`/customer/orders/${order.id}`}
-                  data-route
-                >
-                  Track Order →
-                </a>
-                {!paid && ["READY", "FAILED"].includes(status) && order.status === "PENDING_PAYMENT" && (
-                  <a
-                    className="ops-back"
-                    href={`/customer/agreements/${order.agreement.id}/payment`}
-                    data-route
-                  >
-                    Return to Payment
-                  </a>
+                {order.status === "PENDING_PAYMENT" && ["READY", "FAILED"].includes(status) && (
+                  <button className="ops-primary" disabled={busy} onClick={retry}>
+                    {busy ? "Opening checkout..." : "Retry Payment"}
+                  </button>
                 )}
-                <button className="ops-link" onClick={() => { setStatus("PENDING"); state.reload(); refresh(n => n + 1); }}>
+                <a className={["READY", "FAILED"].includes(status) && !paid ? "ops-back" : "ops-primary"}
+                  href={`/customer/orders/${order.id}`} data-route>
+                  Track Order
+                </a>
+                {!paid && order.status === "PENDING_PAYMENT" && <button className="ops-link" disabled={busy} onClick={() => { state.reload(); checkAgain(); }}>
                   Check Payment Status
-                </button>
+                </button>}
                 <PolicyReferences payment />
               </>
             )}
@@ -797,6 +817,7 @@ export function OrderTracking({ orderId }) {
   );
   const order = orderState.data?.order,
     agreement = useApi(order ? `/agreements/${order.agreement.id}` : null);
+  const recovery = usePaymentRecovery(order?.id === orderId ? order : null, customer, orderState.reload);
   async function download(doc) {
     try {
       await saveBlob(
@@ -1085,13 +1106,19 @@ export function OrderTracking({ orderId }) {
                       />
                       <Fees order={order} />
                       {order.status === "PENDING_PAYMENT" && (
-                        <a
-                          className="ops-primary"
-                          href={`/customer/orders/${order.id}/payment`}
-                          data-route
-                        >
-                          Check Payment Status →
-                        </a>
+                        <p role="status">
+                          {recovery.status === "READY" ? "Payment cancelled. You can retry on this order."
+                            : recovery.status === "FAILED" ? "Payment failed. You can retry on this order."
+                            : recovery.status === "UNAVAILABLE" ? "We could not verify the payment. Check its status before paying again."
+                            : "Payment verification is in progress. Please do not pay again."}
+                        </p>
+                      )}
+                      {order.status === "PENDING_PAYMENT" && (
+                        ["READY", "FAILED"].includes(recovery.status) ?
+                          <button className="ops-primary" disabled={recovery.busy} onClick={recovery.retry}>
+                            {recovery.busy ? "Opening checkout..." : "Retry Payment"}
+                          </button> :
+                          <a className="ops-primary" href={`/customer/orders/${order.id}/payment`} data-route>Check Payment Status</a>
                       )}
                     </section>
                     <section className="ops-card">
