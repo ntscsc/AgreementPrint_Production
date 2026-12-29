@@ -27,6 +27,15 @@ import { checkRuntimeDatabase } from '../scripts/lib/runtime-database.cjs';
       });
     });
 
+    it('limits visitor activity updates to the last-seen timestamp', async () => {
+      const grants = await runtime.$queryRaw`
+        SELECT has_table_privilege(current_user, 'public.visitor_activity', 'UPDATE') AS full_update,
+          has_column_privilege(current_user, 'public.visitor_activity', 'hash', 'UPDATE') AS hash_update,
+          has_column_privilege(current_user, 'public.visitor_activity', 'seen', 'UPDATE') AS seen_update
+      `;
+      expect(grants).toEqual([{ full_update: false, hash_update: false, seen_update: true }]);
+    });
+
     it('passes production schema readiness without any migration metadata access', async () => {
       await assertSchemaReady(runtime);
       await expect(
@@ -52,6 +61,8 @@ import { checkRuntimeDatabase } from '../scripts/lib/runtime-database.cjs';
       'ALTER DEFAULT PRIVILEGES FOR ROLE postgres GRANT SELECT ON TABLES TO anon',
       'UPDATE public.admins SET "passwordHash"=\'forbidden\'',
       "INSERT INTO public.admins(id,email,\"passwordHash\",\"fullName\",\"updatedAt\") VALUES ('forbidden','forbidden@example.com','forbidden','forbidden',now())",
+      'UPDATE public.visitor_activity SET hash=hash WHERE false',
+      'DELETE FROM public.visitor_activity WHERE false',
       'UPDATE public.activity_logs SET action=action',
       'DELETE FROM public.payments',
       'UPDATE public._prisma_migrations SET checksum=checksum',

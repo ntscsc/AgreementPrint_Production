@@ -9,6 +9,11 @@ const appendOnly = new Set([
   'pricing_revisions',
   'rent_receipt_batches',
 ]);
+// Column-scoped UPDATE still requires an RLS UPDATE policy.
+const updateColumns = new Map([
+  ['admins', ['lastLoginAt', 'updatedAt']],
+  ['visitor_activity', ['seen']],
+]);
 const deletable = new Set([
   'agreements',
   'agreement_types',
@@ -18,11 +23,15 @@ const deletable = new Set([
   'otp_challenges',
 ]);
 
-async function checkRuntimeDatabase(db) {
+class RuntimeValidationError extends Error {}
+
+async function checkRuntimeDatabase(db, progress = () => {}) {
+  progress("transaction");
   return db.$transaction(
     async (tx) => {
       await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
       await tx.$executeRawUnsafe("SET LOCAL statement_timeout='15s'");
+      progress("login and membership");
       const [role] =
         await tx.$queryRawUnsafe(`SELECT (session_user=current_user) AS original_login,r.oid,r.rolsuper,r.rolcreatedb,r.rolcreaterole,r.rolreplication,r.rolbypassrls,r.rolcanlogin,r.rolinherit,
       has_database_privilege(current_user,current_database(),'CREATE,TEMPORARY') AS database_ddl
@@ -38,21 +47,22 @@ async function checkRuntimeDatabase(db) {
         role.rolbypassrls ||
         role.database_ddl
       )
-        throw new Error(
+        throw new RuntimeValidationError(
           'Candidate must be an inheriting login without administrative, bypass or database DDL privileges'
         );
       if (!role.original_login)
-        throw new Error('Candidate must connect directly as its dedicated login, without SET ROLE');
+        throw new RuntimeValidationError('Candidate must connect directly as its dedicated login, without SET ROLE');
       const parents = await tx.$queryRawUnsafe(
         `SELECT r.oid,r.rolname,r.rolcanlogin,(r.rolsuper OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolbypassrls) AS elevated FROM pg_roles r WHERE r.oid<>$1 AND pg_has_role($1,r.oid,'MEMBER')`,
         role.oid
       );
       if (parents.length !== 1 || parents[0].rolname !== 'agreementprint_runtime')
-        throw new Error(
+        throw new RuntimeValidationError(
           'Candidate must inherit only the reviewed agreementprint_runtime privilege group'
         );
       if (parents[0].rolcanlogin || parents[0].elevated)
-        throw new Error('Candidate privilege group must remain non-login and non-administrative');
+        throw new RuntimeValidationError('Candidate privilege group must remain non-login and non-administrative');
+      progress("ownership and DDL");
       const owned = await tx.$queryRawUnsafe(
         `SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE c.relowner IN ($1::oid,$2::oid) AND n.nspname NOT IN ('pg_catalog','information_schema')
@@ -62,23 +72,26 @@ async function checkRuntimeDatabase(db) {
         role.oid,
         parents[0].oid
       );
-      if (owned.length) throw new Error('Candidate must not own database objects');
+      if (owned.length) throw new RuntimeValidationError('Candidate must not own database objects');
       const writableSchemas = await tx.$queryRawUnsafe(
         `SELECT n.oid FROM pg_namespace n WHERE has_schema_privilege(current_user,n.oid,'CREATE')`
       );
       if (writableSchemas.length)
-        throw new Error('Candidate has schema DDL access; review direct and inherited grants');
+        throw new RuntimeValidationError('Candidate has schema DDL access; review direct and inherited grants');
+      progress("migration metadata privileges");
       const [metadata] = await tx.$queryRawUnsafe(`SELECT
       has_table_privilege(current_user,'public._prisma_migrations','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') OR
       has_any_column_privilege(current_user,'public._prisma_migrations','SELECT,INSERT,UPDATE,REFERENCES') AS access`);
       if (metadata.access)
-        throw new Error(
+        throw new RuntimeValidationError(
           'Runtime must have no migration metadata privileges; verify history separately using DIRECT_URL'
         );
 
       const models = Prisma.dmmf.datamodel.models;
       for (const model of models) {
         const table = model.dbName || model.name;
+        progress("schema", table);
+        const allowedUpdates = updateColumns.get(table);
         const qualified = 'public.' + quote(table);
         await tx.$queryRawUnsafe(
           'SELECT ' +
@@ -90,6 +103,7 @@ async function checkRuntimeDatabase(db) {
             qualified +
             ' LIMIT 0'
         );
+        progress("table privileges and RLS", table);
         const [rights] = await tx.$queryRawUnsafe(
           `SELECT c.relrowsecurity,c.relforcerowsecurity,
         has_table_privilege(current_user,c.oid,'SELECT') AS read,
@@ -100,17 +114,20 @@ async function checkRuntimeDatabase(db) {
         FROM pg_class c WHERE c.oid=$1::regclass`,
           qualified
         );
-        if (
-          !rights ||
-          !rights.relrowsecurity ||
-          rights.relforcerowsecurity ||
-          !rights.read ||
-          rights.admin ||
-          rights.insert !== (table !== 'admins') ||
-          rights.update !== (!appendOnly.has(table) && table !== 'admins') ||
-          rights.delete !== deletable.has(table)
-        )
-          throw new Error('Unexpected runtime application grants or RLS configuration');
+        const expected = {
+          relrowsecurity: true,
+          relforcerowsecurity: false,
+          read: true,
+          admin: false,
+          insert: table !== 'admins',
+          update: !appendOnly.has(table) && !allowedUpdates,
+          delete: deletable.has(table),
+        };
+        for (const [permission, required] of Object.entries(expected)) {
+          if (rights?.[permission] !== required)
+            throw new RuntimeValidationError(`Unexpected runtime application grants or RLS configuration: ${table} ${permission} expected ${required}`);
+        }
+        progress("column privileges", table);
         const columns = await tx.$queryRawUnsafe(
           `SELECT a.attname,
         has_column_privilege(current_user,a.attrelid,a.attnum,'UPDATE') AS update,
@@ -119,17 +136,17 @@ async function checkRuntimeDatabase(db) {
         FROM pg_attribute a WHERE a.attrelid=$1::regclass AND a.attnum>0 AND NOT a.attisdropped`,
           qualified
         );
-        if (
-          columns.some(
-            (c) =>
-              c.admin ||
-              c.insert !== (table !== 'admins') ||
-              c.update !==
-                (!appendOnly.has(table) &&
-                  (table !== 'admins' || ['lastLoginAt', 'updatedAt'].includes(c.attname)))
-          )
-        )
-          throw new Error('Unexpected runtime column privileges');
+        for (const column of columns) {
+          const canUpdate = !appendOnly.has(table) &&
+            (!allowedUpdates || allowedUpdates.includes(column.attname));
+          const name = /^[a-zA-Z0-9_]+$/.test(column.attname) ? column.attname : '[unexpected column]';
+          if (column.admin) throw new RuntimeValidationError(`Unexpected runtime column privileges: ${table}.${name} delegation or REFERENCES`);
+          if (column.insert !== (table !== 'admins'))
+            throw new RuntimeValidationError(`Unexpected runtime column privileges: ${table}.${name} INSERT`);
+          if (column.update !== canUpdate)
+            throw new RuntimeValidationError(`Unexpected runtime column privileges: ${table}.${name} UPDATE expected ${canUpdate}`);
+        }
+        progress("policies", table);
         const policies = await tx.$queryRawUnsafe(
           `SELECT p.polname,p.polcmd,p.polpermissive,
         p.polroles=ARRAY[(SELECT oid FROM pg_roles WHERE rolname='agreementprint_runtime')]::oid[] AS backend_only
@@ -143,14 +160,17 @@ async function checkRuntimeDatabase(db) {
           ...(deletable.has(table) ? ['d'] : []),
         ];
         const authorizers = policies.filter((p) => p.polpermissive);
-        if (
-          !policies.some((p) => p.polname === 'agreementprint_backend_guard' && !p.polpermissive) ||
-          authorizers.length !== commands.length ||
-          commands.some((cmd) => !authorizers.some((p) => p.polcmd === cmd && p.backend_only))
-        )
-          throw new Error('Unexpected authorizing policy scope or required operation missing');
+        if (!policies.some((p) => p.polname === 'agreementprint_backend_guard' && !p.polpermissive))
+          throw new RuntimeValidationError(`${table}: missing restrictive agreementprint_backend_guard`);
+        for (const cmd of commands) {
+          if (!authorizers.some((p) => p.polcmd === cmd && p.backend_only))
+            throw new RuntimeValidationError(`${table}: missing runtime-only policy for ${cmd}`);
+        }
+        if (authorizers.length !== commands.length)
+          throw new RuntimeValidationError(`${table}: unexpected additional permissive policies`);
       }
       const modelTables = models.map((model) => model.dbName || model.name);
+      progress("other public objects");
       const unsafeObjects = await tx.$queryRawUnsafe(
         `SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND (
@@ -167,7 +187,7 @@ async function checkRuntimeDatabase(db) {
         modelTables
       );
       if (unsafeObjects.length)
-        throw new Error(
+        throw new RuntimeValidationError(
           'Runtime has unnecessary public table, view, sequence or routine privileges'
         );
       return {
@@ -187,4 +207,4 @@ async function checkRuntimeDatabase(db) {
     { timeout: 30000 }
   );
 }
-module.exports = { checkRuntimeDatabase };
+module.exports = { checkRuntimeDatabase, RuntimeValidationError };
